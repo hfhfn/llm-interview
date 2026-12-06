@@ -146,8 +146,6 @@ main.tsx
 
 Vercel 会自动检测你的项目类型，配置构建命令，非常智能 。部署完成后，你就有了一个可以访问的网站链接，可以分享给别人看。
 
-
-
 ## 作品二：Markdown笔记
 
 > 做一个 Markdown 笔记应用可以让你学习如何处理文本编辑 、实时预览等功能。
@@ -234,8 +232,6 @@ AI 会配置 react-syntax-highlighter， 当 Markdown 中有代码块时，会�
 
 这个项目的关键是实现 Markdown 的实时预览 。当用户在左侧编辑时，右侧要实时显示渲染后的效果 。这个功能用 react-markdown 库可以很容易实现。
 
-
-
 ## 作品三：AI情绪治愈平台
 
 <callout emoji="🔔">
@@ -319,8 +315,6 @@ WorkBuddy 自动完成了关键词拆解、页面抓取、内容清洗和分类�
 - **为什么用 Python FastAPI 而不是 Next.js API Routes？**  — Python 生态对 AI/数据采集（Hermes Agent）更友好，DeepSeek SDK 原生支持
 - **为什么用 PostgreSQL 而不是 SQLite？**  — Docker 容器重启后 SQLite 数据丢失，PostgreSQL 命名卷持久化是生产环境的底线
 - **为什么前端用 Next.js 而不是纯 HTML？**  — App Router 的路由系统、SSR/SSG、PWA 支持、Vercel 一键部署，对 Vibe Coding 极度友好
-
-
 
 ## 作品四：AI聊天助手
 
@@ -502,8 +496,6 @@ highlighter。
 ```
 
 这些细节虽然小 ，但能大幅提升用户体验。
-
-
 
 ### 开发技巧
 

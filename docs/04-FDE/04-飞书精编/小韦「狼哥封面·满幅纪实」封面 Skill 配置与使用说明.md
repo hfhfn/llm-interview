@@ -96,4 +96,6 @@ Skill 文件夹内的 `SKILL.md`、`scripts`、`assets`、`references` 等内容
 
 最终封面保存到对应单期剪辑项目根目录，文件名写清主题、风格及34／43比例。选图缩略图、试制图和参数记录放在单独的过程目录，方便后续修改。
 
-<figure view-type="Card"><source name="小韦封面Skill交接包_20261015.zip" mime="application/zip" size="51808085" token="XcVJb6jVooUhQBxTGBpcOtEDnVd"/></figure>
+**附件**（原始文件未随站点发布）：
+
+- `小韦封面Skill交接包_20261015.zip`

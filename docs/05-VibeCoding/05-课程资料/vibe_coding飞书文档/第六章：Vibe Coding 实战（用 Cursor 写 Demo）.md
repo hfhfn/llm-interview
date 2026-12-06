@@ -47,21 +47,11 @@ DELETE /api/todos/:id：删除待办
 
 ![图片展示了在Cursor中生成Node.js Express待办事项后端项目时的代码生成界面。上方显示了package.json和server.js文件内容，package.json中项目名称为“todo-list-backend”，version为“1.0.0”，description为“Todo List backend service with Node.js and Express”。server.js中引入了express、cors和todoRoutes等模块。下方是创建routes目录的提示，有“Allowlist 'mkdir'”和“Run”按钮。该图片与上下文紧密相关，直观呈现了使用Cursor生成后端代码的步骤和结果。](assets/WxlNbfUJzoXeS7xVXimcDnKtnNc.webp)
 
-
-
-
-
 1. 执行 AI 生成的代码
 
 Cursor 会自动生成 server.js、routes/todo.js、package.json 等文件
 
-
-
-
-
 打开终端cmd，执行：
-
-
 
 npm install
 
@@ -77,16 +67,6 @@ bash
 
 看到 Server running on http://localhost:3001 说明后端启动成功
 
-
-
-
-
-
-
-
-
-
-
 可以用 Postman 或浏览器访问 http://localhost:3001/api/todos 测试接口
 
 浏览器 返回的 [ ] 是一个空的 JSON 数组，这是完全正常的：
@@ -97,19 +77,11 @@ bash
 
 因为还没有添加任何待办事项，所以返回空数组
 
-
-
-
-
-
-
 四、Step 2：用 Cursor 写前端代码
 
 1. 生成前端页面
 
 在 Cursor 聊天框，输入：
-
-
 
 帮我写一个 Todo List 的前端页面，要求：
 
@@ -159,25 +131,13 @@ Cursor 会生成 index.html 文件
 
 但是现在出现了问题，下面的已添加项目无法加载：
 
-
-
-
-
-
-
 让cursor自主解决其修改并回复如下:
-
-
 
 我发现你现在的症状很像：初次 GET /api/todos 的加载动画没有正确结束，但 POST/新增还能工作。为了彻底避开“加载卡住导致体验变差”，我会改成本地状态（前端数组）管理 + 从 POST/PUT/DELETE 的返回结果直接更新 UI，这样页面不会依赖“每次操作都重新 GET 列表”，也能保证增删改实时生效。
 
 我看你截图里转圈遮罩还在，但列表区域已经有内容——这通常是前端的“加载状态”没正确结束、并且你之前的实现还会在每次新增/勾选/删除后再触发一次 GET 刷新，一旦 GET 在浏览器端卡住，就会出现你说的“只能用添加功能、但一直转圈/模糊”。
 
-
-
 我已经把 index.html 做了两类修复（都已落到代码里）：
-
-
 
 不再依赖“每次操作都重新 GET 列表”
 
@@ -201,27 +161,13 @@ Cursor 会生成 index.html 文件
 
 结果成功加载：
 
-
-
-
-
-
-
 后端数据已同步：
-
-
-
-
-
-
 
 后面内容可根据自己需要让cursor优化代码。
 
 五、Step 3：一键优化与迭代（Vibe Coding 核心）
 
 如果页面/接口有问题，或者想加功能，直接用自然语言给 Cursor 提需求，比如：
-
-
 
 「把前端页面的主题色改成蓝色，按钮改成圆角」
 
@@ -233,13 +179,9 @@ Cursor 会生成 index.html 文件
 
 AI 会自动修改对应文件的代码，你只需要刷新页面/重启服务看效果，不满意再继续提需求。
 
-
-
 六、Step 4：项目打包与部署（可选）
 
 在 Cursor 聊天框输入：
-
-
 
 帮我把这个前后端 Todo 项目整合成一个可一键启动的项目，要求：
 

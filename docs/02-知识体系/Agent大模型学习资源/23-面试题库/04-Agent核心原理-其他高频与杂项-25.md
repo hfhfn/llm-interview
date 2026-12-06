@@ -486,7 +486,7 @@ while (true):
 
 ---
 
-> 出处：[`zero2Agent/learn-claude-code/01-agent-loop/index.md`](../09-AI编程与CodingAgent/知识点/8-Claude Code源码实证/09-8-027-messages-是累积的.md)
+> 出处：`zero2Agent/learn-claude-code/01-agent-loop/index.md`
 
 ## 28. 为什么会误调用
 
@@ -753,7 +753,7 @@ K2.7-Code 是 1T 总参数的 MoE，激活 32B，384 个专家（每次选 8 个
 
 Gemini 的 **1M token 上下文**和 **Google 搜索 Grounding** 是独特优势；Anthropic 的 **Extended Thinking** 在复杂推理上有优势；OpenAI 的 **Agents SDK** 多 Agent 支持最完整。
 
-> 出处：[`zero2Agent/learn-sdk-frameworks/04-sdk-comparison/index.md`](../08-框架与开发平台/知识点/3-Agent SDK与框架对比/08-3-004-Tool-Calling-对比.md)
+> 出处：`zero2Agent/learn-sdk-frameworks/04-sdk-comparison/index.md`
 
 ## 41. Agent场景的I/O瓶颈
 
@@ -880,7 +880,7 @@ Worker 完成后，结果作为 **user-role 消息** 回来，包裹在 `<task-n
 
 ```
 
-> 出处：[`zero2Agent/learn-claude-code/11-autonomous-agents/index.md`](../09-AI编程与CodingAgent/知识点/8-Claude Code源码实证/09-8-001-Coordinator-Mode-源码实证.md)
+> 出处：`zero2Agent/learn-claude-code/11-autonomous-agents/index.md`
 
 ## 45. 如何理解vue的响应式
 
@@ -1650,7 +1650,7 @@ $$L_{\text{sym}} = I - D^{-\frac{1}{2}} A D^{-\frac{1}{2}}$$
 
 ---
 
-> 出处：[`zero2Agent/learn-claude-code/03-todo-write/index.md`](../09-AI编程与CodingAgent/知识点/8-Claude Code源码实证/09-8-023-V2：Task-工具族.md)
+> 出处：`zero2Agent/learn-claude-code/03-todo-write/index.md`
 
 ## 88. 为什么这个问题值得关注
 

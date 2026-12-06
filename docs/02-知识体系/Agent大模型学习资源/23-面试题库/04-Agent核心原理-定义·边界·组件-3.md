@@ -223,7 +223,7 @@ Final Answer: 明天北京中雨，14-20°C，记得带伞
 
 ---
 
-> 出处：[`zero2Agent/learn-claude-code/01-agent-loop/index.md`](../09-AI编程与CodingAgent/知识点/8-Claude Code源码实证/09-8-027-messages-是累积的.md)
+> 出处：`zero2Agent/learn-claude-code/01-agent-loop/index.md`
 
 ## 8. GPU架构基础：SM、Warp相关理解
 

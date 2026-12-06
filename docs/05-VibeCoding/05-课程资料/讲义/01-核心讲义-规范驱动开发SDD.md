@@ -610,7 +610,6 @@ async def login(body: LoginRequest, request: Request):
     result = await auth_service.authenticate(body.user, body.pass_, request.client.host)
     return LoginResponse(access_token=result.token, expires_in=1800)
 
-
 # services/auth_service.py —— 业务规则集中在这里，一条一条对 FR
 class AuthService:
     MAX_FAIL = 5

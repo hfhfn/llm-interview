@@ -961,4 +961,7 @@ g.compile(checkpointer=MemorySaver())     # 管记忆 / 留日志 / 做交接的
 
 判断标准就一句：**这个错会不会反复、且代价大地发生？** 会 → 值得断根；不会 → 重跑就行，别工程化。这也是 Hashimoto 第一条标准"针对反复发生的问题"的反面。
 课堂代码:
-<figure view-type="Preview"><source name="interview_demo.zip" mime="application/zip" size="18948" token="XHcUb4QIRoCkC3x7VEWci3QfnNg"/></figure>
+
+**附件**（原始文件未随站点发布）：
+
+- `interview_demo.zip`

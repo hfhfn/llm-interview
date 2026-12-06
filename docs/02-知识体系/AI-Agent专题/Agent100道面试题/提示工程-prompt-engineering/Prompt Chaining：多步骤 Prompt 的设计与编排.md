@@ -37,7 +37,7 @@ class PromptChain:
             # 调用 LLM
             response = await self.llm.invoke(prompt)
             # 解析输出并加入上下文
-            parsed = step["parser"](response)
+            parsed = step"parser"
             context[step["name"]] = parsed
         return context
 

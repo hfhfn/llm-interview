@@ -55,7 +55,7 @@ await meta_knowledge_service.build(config_path)
 
 学会原厂 SDK，再用封装框架时也能理解底层在做什么。
 
-> 出处：[`zero2Agent/learn-sdk-frameworks/index.md`](../08-框架与开发平台/知识点/3-Agent SDK与框架对比/08-3-007-SDK-框架.md)
+> 出处：`zero2Agent/learn-sdk-frameworks/index.md`
 
 ## 4. 什么是随机森林算法
 
@@ -405,7 +405,7 @@ $t$ 小时（低噪声）：只需要去除少量噪声，优化图像的细节�
 
 ---
 
-> 出处：[`zero2Agent/learn-claude-code/04-subagent/index.md`](../09-AI编程与CodingAgent/知识点/8-Claude Code源码实证/09-8-029-源码实证：Claude-Code-真实的-AgentTool.md)
+> 出处：`zero2Agent/learn-claude-code/04-subagent/index.md`
 
 ## 27. Annotated：给字段加解释说明
 

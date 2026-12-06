@@ -4,7 +4,7 @@
 
 ## 文档
 
-- [AI 编程环境搭建指南 (Claude Gemini OpenAI)](AI 编程环境搭建指南 (Claude Gemini OpenAI).md)
+- AI 编程环境搭建指南 (Claude Gemini OpenAI).md)
 - [Vibe coding 项目实战专栏](Vibe coding 项目实战专栏.md)
 - [第一章：VibeCoding 从0到1保姆级教程](第一章：VibeCoding 从0到1保姆级教程.md)
 - [第七章：Vibe Coding：数据库 云数据库平台](第七章：Vibe Coding：数据库 云数据库平台.md)
@@ -44,17 +44,17 @@
   - [VibeCoding零基础教程（三）：准备与部署](VibeCoding全栈零基础教程（附开源和提示词）/VibeCoding零基础教程（三）：准备与部署.md)
   - [VibeCoding零基础教程（二）：技术栈、PRD实操](VibeCoding全栈零基础教程（附开源和提示词）/VibeCoding零基础教程（二）：技术栈、PRD实操.md)
   - [从0开始的Vibe Coding保姆级教程](VibeCoding全栈零基础教程（附开源和提示词）/从0开始的Vibe Coding保姆级教程.md)
-- [VibeCoding实战 个人作品集网站](VibeCoding实战 个人作品集网站/_index.md) — 23 篇
+- [VibeCoding实战 个人作品集网站](VibeCoding实战 个人作品集网站/README.md) — 23 篇
 - **第 1 章：什么是 Vibe Coding？** — 16 篇
-  - [⚡️ Vibe Coding 提示词库 (Prompt Library)](第 1 章：什么是 Vibe Coding？/⚡️ Vibe Coding 提示词库 (Prompt Library).md)
+  - ⚡️ Vibe Coding 提示词库 (Prompt Library).md)
   - [第 1 章：什么是 Vibe Coding？](第 1 章：什么是 Vibe Coding？/第 1 章：什么是 Vibe Coding？.md)
   - [第 2 章：工具链配置与环境搭建](第 1 章：什么是 Vibe Coding？/第 2 章：工具链配置与环境搭建.md)
   - [第 3 章：提示词基础](第 1 章：什么是 Vibe Coding？/第 3 章：提示词基础.md)
   - [第 4 章：进阶提示词技巧](第 1 章：什么是 Vibe Coding？/第 4 章：进阶提示词技巧.md)
-  - [第 5 章：特定场景的提示词模板 (Cheat Sheet)](第 1 章：什么是 Vibe Coding？/第 5 章：特定场景的提示词模板 (Cheat Sheet).md)
-  - [第 6 章：实战项目 1 - 个人待办事项应用 (Vibe Todo)](第 1 章：什么是 Vibe Coding？/第 6 章：实战项目 1 - 个人待办事项应用 (Vibe Todo).md)
-  - [第 7 章：实战项目 2 - 天气查询 Web 应用 (Vibe Weather)](第 1 章：什么是 Vibe Coding？/第 7 章：实战项目 2 - 天气查询 Web 应用 (Vibe Weather).md)
-  - [第 8 章：实战项目 3 - 全栈博客系统 (Vibe Blog)](第 1 章：什么是 Vibe Coding？/第 8 章：实战项目 3 - 全栈博客系统 (Vibe Blog).md)
+  - 第 5 章：特定场景的提示词模板 (Cheat Sheet).md)
+  - 第 6 章：实战项目 1 - 个人待办事项应用 (Vibe Todo).md)
+  - 第 7 章：实战项目 2 - 天气查询 Web 应用 (Vibe Weather).md)
+  - 第 8 章：实战项目 3 - 全栈博客系统 (Vibe Blog).md)
   - [第 9 章：建立你的 Vibe Coding 工作流](第 1 章：什么是 Vibe Coding？/第 9 章：建立你的 Vibe Coding 工作流.md)
   - [第 10 章：Agent 模式与自动化](第 1 章：什么是 Vibe Coding？/第 10 章：Agent 模式与自动化.md)
   - [第 11 章：代码质量与安全](第 1 章：什么是 Vibe Coding？/第 11 章：代码质量与安全.md)
@@ -62,4 +62,4 @@
   - [第 13 章：特定领域应用](第 1 章：什么是 Vibe Coding？/第 13 章：特定领域应用.md)
   - [第 14 章：底层能力的重要性](第 1 章：什么是 Vibe Coding？/第 14 章：底层能力的重要性.md)
   - [第 15 章：Vibe Coding 的未来](第 1 章：什么是 Vibe Coding？/第 15 章：Vibe Coding 的未来.md)
-- [补充资料](补充资料/_index.md) — 24 篇
+- [补充资料](补充资料/README.md) — 24 篇

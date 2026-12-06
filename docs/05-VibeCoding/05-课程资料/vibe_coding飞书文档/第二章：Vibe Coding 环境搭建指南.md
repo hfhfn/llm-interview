@@ -39,13 +39,9 @@
 每完成一步，问我是否成功，然后再继续下一步
 ```
 
-
-
 方式 B：手动配置
 
 如果你更习惯自主操作，核心步骤如下：
-
-
 
 步骤        操作        关键动作
 
@@ -61,17 +57,11 @@
 
 💡TUN 模式是关键：仅开启系统代理时，部分终端应用可能不走代理。TUN（虚拟网卡）模式通过操作系统网络层拦截所有流量，确保终端中的 git、npm、curl 等命令也能正常访问外网。如果终端命令超时，第一反应应检查 TUN 是否已开启。
 
-
-
 验证通过后，即可进入下一步。
-
-
 
 3.第二步：开发环境搭建
 
 网络就绪后，需要安装基础开发工具链。项目为每种操作系统提供了完整的 AI 引导提示词——你只需复制粘贴，AI 会逐步带你走完整个流程。
-
-
 
 1.操作系统与方案选择
 
@@ -89,8 +79,6 @@
 
 无论哪种方案，最终安装的工具栈是一致的：
 
-
-
 工具        用途        安装方式
 
 Git        版本控制，克隆仓库        系统包管理器 / winget
@@ -107,8 +95,6 @@ AI CLI 工具        Codex / Claude Code / Gemini CLI        npm / 官网安装
 
 环境搭建完成后，配置 AI CLI 的核心思路是 “全权限 + 单字母启动”：
 
-
-
 alias c='codex --enable web_search_request -m gpt-5.3-codex-max -c model_reasoning_effort="high" --dangerously-bypass-approvals-and-sandbox'
 
 alias cc='claude --dangerously-skip-permissions'
@@ -121,17 +107,11 @@ bash
 
 配置后执行 source \~/.bashrc 生效，之后一个字母即可启动对应的 AI 编程助手。
 
-
-
 💡为什么推荐全权限模式？ Vibe Coding 的核心是“让 AI 干活”。每次操作都手动确认会严重破坏心流。--dangerously-bypass-approvals-and-sandbox 等标志跳过确认对话框，让 AI 像真正的结对编程伙伴一样自主执行。仅在你不信任的代码库中才应使用保守模式。
-
-
 
 4.第三步：IDE 配置
 
 开发工具链就绪后，选择并配置你的代码编辑器。项目支持三种主流方案，其中 VS Code 是最通用的选择，Cursor 和 Windsurf 则是 AI 原生的替代品。
-
-
 
 1.IDE 对比
 
@@ -151,8 +131,6 @@ AI 能力        通过扩展实现        内置（Cmd+K 编辑 / Cmd+L 聊天 
 
 无论使用哪种操作系统，以下扩展是 Vibe Coding 开发的标配：
 
-
-
 扩展        用途
 
 Remote - WSL        Windows 用户连接 WSL2 环境（方案 A 必装）
@@ -167,13 +145,9 @@ Local History        本地文件历史回溯
 
 与之前一样，每种操作系统都有对应的 AI 引导提示词可直接使用——复制粘贴到 AI 对话框，AI 会逐步指导你完成 VS Code 或 Cursor / Windsurf 的安装与配置。
 
-
-
 5.第四步：OpenCode CLI 配置（免费 AI 编程入口）
 
 如果你暂时没有 AI 订阅服务，OpenCode 是一个完全免费的开源替代方案。它支持 75+ 模型，无需信用卡，是进入 Vibe Coding 世界成本最低的入口。
-
-
 
 1.安装方式
 
@@ -181,19 +155,13 @@ Local History        本地文件历史回溯
 
 curl -fsSL https://opencode.ai/install | bash
 
-
-
 # 或使用 npm
 
 npm install -g opencode-ai
 
-
-
 # macOS/Linux Homebrew
 
 brew install anomalyco/tap/opencode
-
-
 
 # Windows Scoop
 
@@ -202,8 +170,6 @@ scoop bucket add extras && scoop install extras/opencode
 一键获取完整项目代码
 
 bash
-
-
 
 2.免费模型提供商
 
@@ -235,8 +201,6 @@ Tab        切换 Plan 模式（只规划不执行）
 
 OpenCode 的设计哲学与 Vibe Coding 完全一致——把所有配置任务交给 AI。以下是实际使用场景的示例提示词：
 
-
-
 帮我安装 filesystem MCP 服务器，配置到 opencode
 
 克隆 https://github.com/xxx/yyy 项目，阅读 README，帮我完成所有依赖安装和环境配置
@@ -249,13 +213,9 @@ bash
 
 这种“用自然语言驱动环境配置”的模式，正是 Vibe Coding 从传统开发中解放出来的关键一步。
 
-
-
 6.第五步：项目仓库配置
 
 开发环境就绪后，最后一步是将本仓库克隆到本地并完成项目级配置。
-
-
 
 1.克隆仓库
 
@@ -275,13 +235,9 @@ bash
 
 本项目运行 make lint 需要 Node.js 环境和 markdownlint-cli：
 
-
-
 # 安装 markdownlint-cli（全局）
 
 npm install -g markdownlint-cli
-
-
 
 # 验证 lint 是否可用
 
@@ -293,8 +249,6 @@ bash
 
 prompts-library 工具（Excel ↔ Markdown 互转）需要 Python 依赖：
 
-
-
 pip install pandas openpyxl PyYAML rich InquirerPy
 
 一键获取完整项目代码
@@ -304,8 +258,6 @@ bash
 3.项目级配置同步
 
 项目在 assets/config/.codex/ 中提供了 Codex CLI 的配置基线，可一键同步到本地：
-
-
 
 # 将仓库内的 Codex 配置复制到用户目录
 
@@ -321,13 +273,9 @@ bash
 
 配置文件 config.toml 包含模型选择（默认 gpt-5.2）、推理强度（xhigh）、沙箱模式（danger-full-access）、审批策略（never）等关键参数，以及多个 MCP 服务器的模板配置（默认注释关闭，按需启用）。这种“仓库内管理基线 → 复制到本地生效”的模式确保了团队配置的一致性。
 
-
-
 4.项目目录结构一览
 
 环境就绪后，你面前的仓库结构如下：
-
-
 
 vibe-coding-cn/
 
@@ -365,13 +313,9 @@ vibe-coding-cn/
 
 bash
 
-
-
 5.环境验证清单
 
 完成以上所有步骤后，使用以下清单验证你的环境是否就绪：
-
-
 
 检查项        验证命令        期望结果
 
@@ -395,8 +339,6 @@ Lint 工具        make lint        无错误输出
 
 全部通过后，你的 Vibe Coding 工作站就完全就绪了。
 
-
-
 6.常见问题排查
 
 问题        可能原因        解决方案
@@ -416,8 +358,6 @@ AI CLI 无法连接        API Key 未配置或网络问题        检查 AI CLI
 7.下一步
 
 环境搭建只是起点。以下是推荐的阅读路线，帮助你从“环境就绪”快速进入“Vibe Coding 实战”：
-
-
 
 Tool Ecosystem Primer — 了解项目中的 AI CLI 工具、MCP 服务器、编辑器扩展等完整工具生态
 

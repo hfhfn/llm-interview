@@ -741,7 +741,7 @@ Group Convolution 将输入特征图和卷积核分成多个组，每组独立�
 
 Leader 发 “请关机” → Coder 可能正在执行重要任务，直接关掉会丢失工作。需要一个询问-确认流程。
 
-> 出处：[`zero2Agent/learn-claude-code/10-team-protocols/index.md`](../09-AI编程与CodingAgent/知识点/8-Claude Code源码实证/09-8-018-消息类型定义.md)
+> 出处：`zero2Agent/learn-claude-code/10-team-protocols/index.md`
 
 ## 65. 如何让多个agent协同工作的？举个具体的协同机制例子。
 

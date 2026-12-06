@@ -83,8 +83,6 @@ AI 能安装依赖、执行命令、修复报错、提交 Git；你负责确认�
 
 1. **学习地图** - 新手、开发者、团队、Prompt、Skill、质量门禁和 GEO/SEO 的路线选择。（点击展开/收起）
 
-
-
 ## **学习地图**
 
 > 用一张地图把 `vibe-coding-cn` 的学习路线串起来：先从零开始跑通，再按目标进入 Prompt、Skill、工程质量和 GEO/SEO 路线。
@@ -221,8 +219,6 @@ AI 能安装依赖、执行命令、修复报错、提交 Git；你负责确认�
 
 1. **网络环境配置** - OpenAI、GitHub、文档和依赖源访问。（点击展开/收起）
 
-
-
 ## **网络环境配置**
 
 > Vibe Coding 的前置条件：确保能正常访问 GitHub、Google、Claude 等服务。
@@ -328,8 +324,6 @@ GitHub 下载：[https://github.com/chen08209/FlClash/releases](https://github.c
 
 curl -I https://www.google.com
 
-
-
 # 测试 GitHub 连通性
 
 curl -I https://github.com
@@ -357,8 +351,6 @@ export http_proxy=http://127.0.0.1:7890
 网络配置完成后，继续阅读 [开发环境搭建](https://github.com/tukuaiai/vibe-coding-cn/blob/develop/docs/getting-started/README.md#development-environment)。
 
 1. **CLI 配置** - Codex CLI 默认路线与 OpenCode 备选路线。（点击展开/收起）
-
-
 
 ## **CLI 配置**
 
@@ -757,13 +749,9 @@ OpenCode 是开源 AI 编程代理，支持终端、桌面应用和 IDE 扩展�
 
 curl -fsSL https://opencode.ai/install | bash
 
-
-
 # 或使用 npm
 
 npm install -g opencode-ai
-
-
 
 # 或使用 Homebrew（macOS/Linux）
 
@@ -774,8 +762,6 @@ Windows 可用 Scoop 或 Chocolatey：
 scoop bucket add extras
 
 scoop install extras/opencode
-
-
 
 choco install opencode
 
@@ -832,8 +818,6 @@ opencode
 → [开发环境搭建](https://github.com/tukuaiai/vibe-coding-cn/blob/develop/docs/getting-started/README.md#development-environment) - 回看基础环境
 
 1. **开发环境搭建** - 让 Agent 主动配置开发依赖、编辑器建议和测试命令。（点击展开/收起）
-
-
 
 ## **开发环境搭建**
 
@@ -1059,13 +1043,9 @@ codex --search -m gpt-5.5 -c model_reasoning_effort="xhigh"# Codex - 高权限�
 
 codex --search -m gpt-5.5 -c model_reasoning_effort="xhigh" --dangerously-bypass-approvals-and-sandbox
 
-
-
 # Claude Code - 跳过所有确认
 
 claude --dangerously-skip-permissions
-
-
 
 # OpenCode - 备选方案
 

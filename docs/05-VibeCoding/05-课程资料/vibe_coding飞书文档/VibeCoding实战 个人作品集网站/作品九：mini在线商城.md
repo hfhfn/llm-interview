@@ -10,8 +10,6 @@
 - **用户地址管理** 
 - **不用实现支付功能，订单创建后显示为待支付状态即可**
 
-
-
 **这样可以降低开发难度，专注于核心业务流程。**
 
 ![](../assets/FoWvbEMyWoAMc7xuw11c7am3nud.webp)
@@ -21,8 +19,6 @@
 <callout emoji="💚">
 技术栈和前面的项目类似，前端用 **React + TypeScript + Vite** ，后端用 **Node.js + Express** ，数据库用**MySQL**
 </callout>
-
-
 
 ## 开发步骤
 

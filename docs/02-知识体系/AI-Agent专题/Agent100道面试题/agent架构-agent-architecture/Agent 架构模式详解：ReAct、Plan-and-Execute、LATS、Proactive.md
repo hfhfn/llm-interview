@@ -117,7 +117,7 @@ def react_agent(question: str, max_steps: int = 10) -> str:
         action_match = re.search(r"Action: (\w+)\nAction Input: (.+)", text)
         if action_match:
             tool, tool_input = action_match.groups()
-            observation = TOOLS[tool](tool_input.strip())
+            observation = TOOLStool)
             prompt += f"Observation: {observation}\n"
     return "达到最大步数限制，未能得出结论。"
 

@@ -474,3 +474,10 @@
 @media screen and (min-width: 76.25em) {
   body { padding-bottom: 0; }
 }
+
+/* ============ 失效链接提示 ============ */
+.broken-link {
+  color: var(--md-default-fg-color--light);
+  border-bottom: 1px dotted var(--md-default-fg-color--lighter);
+  cursor: help;
+}

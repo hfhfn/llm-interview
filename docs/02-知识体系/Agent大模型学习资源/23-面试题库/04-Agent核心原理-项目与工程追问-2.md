@@ -615,7 +615,7 @@ AI 的默认倾向是完成任务。如果你只说“修好”，它可能会�
 需求来了，直接让 AI 开始改代码。改完能跑就算完成。
 这样干一个月，项目就变成黑盒了。你自己都不知道这个功能是怎么实现的，换个 AI 工具更是抓瞎。
 
-> 出处：[`llm-master/docs/interview/llm/vibe_coding_backup_engineering.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-012-不会-Git-别让-AI-大规模改代码.md)
+> 出处：`llm-master/docs/interview/llm/vibe_coding_backup_engineering.md`
 
 ## 19. Agent项目2，对比项目1，在Agent设计层面有什么差异
 

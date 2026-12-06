@@ -12,7 +12,7 @@
 - [Codex+ImageGen+HyperFrames：Vibecoding 一条10分钟的AI漫画视频](Codex+ImageGen+HyperFrames：Vibecoding 一条10分钟的AI漫画视频.md)
 - [Harness Engineering：同一个模型，从42%到78%——Vibe Coding时代真正的护城河](Harness Engineering：同一个模型，从42%到78%——Vibe Coding时代真正的护城河.md)
 - [Part 4：AI Native Agent Vibe Coding](Part 4：AI Native Agent Vibe Coding.md)
-- [Vibe Coding 工具盘点与选型(2026 年中)](Vibe Coding 工具盘点与选型(2026 年中).md)
+- Vibe Coding 工具盘点与选型(2026 年中).md)
 - [Vibe Coding 是什么 AI PM 该不该自己写代码](Vibe Coding 是什么 AI PM 该不该自己写代码.md)
 - [Vibe Coding 网页动效词典（上篇）：准确描述页面交互](Vibe Coding 网页动效词典（上篇）：准确描述页面交互.md)
 - [Vibe Coding 网页动效词典（下篇）：组件反馈、布局过渡与页面转场](Vibe Coding 网页动效词典（下篇）：组件反馈、布局过渡与页面转场.md)

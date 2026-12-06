@@ -66,7 +66,7 @@ async function initializeTranslator()
 ```JavaScript
 
 async function translateText(engine, text, targetLanguage)
-  // 注意：处理多语言时，确保输入的文本编码正确// 你可以使用 QubitTool 的 [文本编码转换](/tools/url-encoder) 工具进行测试const messages =
+  // 注意：处理多语言时，确保输入的文本编码正确// 你可以使用 QubitTool 的 文本编码转换 工具进行测试const messages =
 
       role: "system",
       content: `你是一个专业的翻译引擎。请将用户输入的文本翻译为${targetLanguage}。只输出翻译结果，不要包含任何解释。`

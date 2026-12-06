@@ -184,7 +184,7 @@ def validate_and_execute(tool_name: str, llm_args: dict):
     if contains_injection(llm_args):
         return {"error": "检测到潜在注入攻击"}
     # 3. 执行
-    return tools[tool_name](**llm_args)
+    return toolstool_name
 
 ```
 

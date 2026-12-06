@@ -107,7 +107,7 @@ export type DreamTaskState = TaskStateBase &
 
 …（代码块因答案过长被截断）
 
-> ⚠️ 答案较长（11770 字），此处截断，完整原文见 \[zero2Agent/learn-claude-code/11-autonomous-agents/index.md\](../09-AI编程与CodingAgent/知识点/8-Claude Code源码实证/09-8-001-Coordinator-Mode-源码实证.md)
+> ⚠️ 答案较长（11770 字），此处截断，完整原文见 zero2Agent/learn-claude-code/11-autonomous-agents/index.md
 
 ## 3. 场景 2：危险操作
 
@@ -187,4 +187,4 @@ if (input.to === '*')
 `SendMessageTool.call()` 中用 switch 分发结构化消息：
 …（代码块因答案过长被截断）
 
-> ⚠️ 答案较长（11280 字），此处截断，完整原文见 \[zero2Agent/learn-claude-code/10-team-protocols/index.md\](../09-AI编程与CodingAgent/知识点/8-Claude Code源码实证/09-8-018-消息类型定义.md)
+> ⚠️ 答案较长（11280 字），此处截断，完整原文见 zero2Agent/learn-claude-code/10-team-protocols/index.md

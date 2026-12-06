@@ -1393,7 +1393,7 @@ Grafana 提供更美观的仪表盘，可通过插件集成Zabbix数据，弥补
 
 这是最关键的差异。
 
-> 出处：[`zero2Agent/learn-sdk-frameworks/04-sdk-comparison/index.md`](../08-框架与开发平台/知识点/3-Agent SDK与框架对比/08-3-004-Tool-Calling-对比.md)
+> 出处：`zero2Agent/learn-sdk-frameworks/04-sdk-comparison/index.md`
 
 ## 50. 考察重点：你如何与 AI 工具协作开发
 

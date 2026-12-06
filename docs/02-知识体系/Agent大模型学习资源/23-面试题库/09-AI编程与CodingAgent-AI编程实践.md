@@ -358,7 +358,7 @@ Vibe Coding 可以用，而且要用。但别裸奔。
 你不建这些东西，AI 就会更快地把项目改乱。
 先把安全绳系好，再让 AI 加速。
 
-> 出处：[`llm-master/docs/interview/llm/vibe_coding_backup_engineering.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-012-不会-Git-别让-AI-大规模改代码.md)
+> 出处：`llm-master/docs/interview/llm/vibe_coding_backup_engineering.md`
 
 ## 9. AI 增强开发和 Vibe Coding 的区别是什么
 
@@ -396,7 +396,7 @@ AI 增强开发不一样。
 面试官问这个问题，不是在问你会不会用工具。
 他是在问你：**你用 AI 写代码，是不是还保留工程判断力。**
 
-> 出处：[`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-004-AI-增强开发和-Vibe-Coding-的区别是什么.md)
+> 出处：`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`
 
 ## 10. 普通用户和开发者到底怎么选
 
@@ -573,7 +573,7 @@ Agent 负责执行。
 
 ---
 
-> 出处：[`llm-master/docs/interview/llm/vibe_coding_interview.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-001-AI-越来越强-你的优势到底是什么.md)
+> 出处：`llm-master/docs/interview/llm/vibe_coding_interview.md`
 
 ## 16. 规约驱动开发为什么会在 AI 编程时代重新火起来
 
@@ -604,7 +604,7 @@ Agent 负责执行。
 
 **如果没有规格和验证，AI 越强，越可能把错误快速放大。**
 
-> 出处：[`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-004-AI-增强开发和-Vibe-Coding-的区别是什么.md)
+> 出处：`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`
 
 ## 18. gstack 为什么强调 Review 和 QA
 
@@ -614,7 +614,7 @@ Agent 负责执行。
 
 **因为 AI 生成代码最危险的地方是“看起来完成了”。代码能编译、测试能过，不代表用户流程真的没问题。gstack 把 Review、Browser QA、Ship、Retro 纳入交付闭环，防止 AI 写完代码后直接跳过人工团队原本会做的工程检查。**
 
-> 出处：[`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-004-AI-增强开发和-Vibe-Coding-的区别是什么.md)
+> 出处：`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`
 
 ## 19. 为什么 OpenSpec 比一个详细 Prompt 更可靠
 
@@ -624,7 +624,7 @@ Agent 负责执行。
 
 **详细 Prompt 只能服务当前聊天窗口，OpenSpec 把需求规格放进仓库，能被版本管理、Review，也能跨会话复用。对 Agent 来说，它不是临时上下文，而是长期上下文。对团队来说，它不只是给 AI 看，也是给人审查需求变化用的。**
 
-> 出处：[`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-004-AI-增强开发和-Vibe-Coding-的区别是什么.md)
+> 出处：`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`
 
 ## 20. 让 Review 从“看起来行不行”变成“是否符合约定”
 

@@ -516,7 +516,7 @@ Eino框架通过Checkpoint（检查点）机制优雅地实现了Human In The Lo
 ```Go
 
 func main()
-  _ = compose.RegisterSerializableType[myState]("state")
+  _ = compose.RegisterSerializableTypemyState
   ctx := context.Background()
   g := compose.NewGraph[map[string]any, *schema.Message](
     compose.WithGenLocalState(

@@ -130,6 +130,7 @@ nav:
 
 hooks:
   - hooks/search_trim.py
+  - hooks/fix_links.py
 
 plugins:
   - search:

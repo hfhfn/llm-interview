@@ -379,24 +379,24 @@ pass@10 = 1 - C(180,10)/C(200,10) ≈ 1 - (180/200)^10 ≈ 1 - 0.107 = 0.893
 
 **本主题知识点（部分）**
 
-- \[一、Coordinator Mode 源码实证\](知识点/8-Claude Code源码实证/09-8-001-Coordinator-Mode-源码实证.md)
-- \[二、Dream Task 源码实证\](知识点/8-Claude Code源码实证/09-8-002-Dream-Task-源码实证.md)
-- \[三、Memory Extraction 源码实证\](知识点/8-Claude Code源码实证/09-8-003-Memory-Extraction-源码实证.md)
-- \[四、从零实现：自治 Agent 系统\](知识点/8-Claude Code源码实证/09-8-004-从零实现：自治-Agent-系统.md)
-- \[五、架构对比\](知识点/8-Claude Code源码实证/09-8-005-架构对比.md)
-- \[六、设计哲学：协调器是指挥家，不是演奏者\](知识点/8-Claude Code源码实证/09-8-006-设计哲学：协调器是指挥家-不是演奏者.md)
-- \[源码实证：三条加载路径\](知识点/8-Claude Code源码实证/09-8-007-源码实证：三条加载路径.md)
+- 一、Coordinator Mode 源码实证
+- 二、Dream Task 源码实证
+- 三、Memory Extraction 源码实证
+- 四、从零实现：自治 Agent 系统
+- 五、架构对比
+- 六、设计哲学：协调器是指挥家，不是演奏者
+- 源码实证：三条加载路径
 - 设计哲学：三层可扩展性
 - Third-Party Attribution
-- \[源码实证：EnterWorktreeTool 的真实实现\](知识点/8-Claude Code源码实证/09-8-008-源码实证：EnterWorktreeTool-的真实实现.md)
-- \[源码实证：AgentTool 的 worktree 隔离集成\](知识点/8-Claude Code源码实证/09-8-009-源码实证：AgentTool-的-worktree-隔离集成.md)
-- \[设计哲学：安全是默认，便利是可选\](知识点/8-Claude Code源码实证/09-8-010-设计哲学：安全是默认-便利是可选.md)
-- \[1 | TeamCreate：团队是怎么诞生的\](知识点/8-Claude Code源码实证/09-8-011-TeamCreate：团队是怎么诞生的.md)
-- \[2 | InProcessTeammateTask：Teammate 的状态模型\](知识点/8-Claude Code源码实证/09-8-012-InProcessTeammateTask：Teammate-的状态模型.md)
-- \[3 | SendMessage：消息路由的三条路径\](知识点/8-Claude Code源码实证/09-8-013-SendMessage：消息路由的三条路径.md)
-- \[8 | 设计哲学：可观察性驱动的多 Agent 架构\](知识点/8-Claude Code源码实证/09-8-014-设计哲学：可观察性驱动的多-Agent-架构.md)
-- \[源码实证：LocalShellTask 的完整生命周期\](知识点/8-Claude Code源码实证/09-8-015-源码实证：LocalShellTask-的完整生命周期.md)
-- \[源码实证：输出流与面板驱逐\](知识点/8-Claude Code源码实证/09-8-016-源码实证：输出流与面板驱逐.md)
+- 源码实证：EnterWorktreeTool 的真实实现
+- 源码实证：AgentTool 的 worktree 隔离集成
+- 设计哲学：安全是默认，便利是可选
+- 1 | TeamCreate：团队是怎么诞生的
+- 2 | InProcessTeammateTask：Teammate 的状态模型
+- 3 | SendMessage：消息路由的三条路径
+- 8 | 设计哲学：可观察性驱动的多 Agent 架构
+- 源码实证：LocalShellTask 的完整生命周期
+- 源码实证：输出流与面板驱逐
 - 本主题题库：30-统一题库
 - 本主题导读：00-导读
 

@@ -1380,7 +1380,7 @@ AI 如果只看本地项目，它默认会按本地逻辑生成方案。
 建表、删表、改字段、导入导出、数据清洗、初始化脚本，都算高危。
 动手前必须问三个问题：
 
-> 出处：[`llm-master/docs/interview/llm/vibe_coding_backup_engineering.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-012-不会-Git-别让-AI-大规模改代码.md)
+> 出处：`llm-master/docs/interview/llm/vibe_coding_backup_engineering.md`
 
 ## 22. 先抓主线：savetablestometadb(...) 到底做了什么
 

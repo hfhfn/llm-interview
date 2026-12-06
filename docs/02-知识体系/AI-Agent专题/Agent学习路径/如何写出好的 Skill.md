@@ -334,9 +334,9 @@ Extract text with pdfplumber:
 
 ## Advanced features
 
-- **Form filling**: See [FORMS.md](FORMS.md) for complete guide
-- **API reference**: See [REFERENCE.md](REFERENCE.md) for all methods
-- **Examples**: See [EXAMPLES.md](EXAMPLES.md) for common patterns
+- **Form filling**: See FORMS.md for complete guide
+- **API reference**: See REFERENCE.md for all methods
+- **Examples**: See EXAMPLES.md for common patterns
 
 ```
 
@@ -379,13 +379,13 @@ Pattern 3：条件性细节
 
 ## Creating documents
 
-Use docx-js for new documents. See [DOCX-JS.md](DOCX-JS.md).
+Use docx-js for new documents. See DOCX-JS.md.
 
 ## Editing documents
 
 For simple edits, modify the XML directly.
-**For tracked changes**: See [REDLINING.md](REDLINING.md)
-**For OOXML details**: See [OOXML.md](OOXML.md)
+**For tracked changes**: See REDLINING.md
+**For OOXML details**: See OOXML.md
 
 ```
 

@@ -4,7 +4,10 @@
 
 小韦先下载下方 ZIP。包内包含完整 Skill、16 个音效和 4 首 BGM 及分类索引、ASR 依赖、首次配置指令和历史日志。版本为 20260930 交接配置快照，约 14.23 MB。
 
-<figure view-type="Card"><source name="小韦-文字稿剪辑Skill交接包-20260930.zip" mime="application/zip" size="14926462" token="JLpzbxnbyoxBjXxfkFjcd5Nmn0e"/></figure>
+**附件**（原始文件未随站点发布）：
+
+- `小韦-文字稿剪辑Skill交接包-20260930.zip`
+
 <source name="小伟剪辑Skill审查结论.md" mime="text/markdown; charset=utf-8" size="9818" token="PxU6bQyOfowTfIx9GHxc4cuQnjd"/>
 下载后解压，先看“先读我.md”，再把“交给Agent-首次安装配置.txt”发给你的 Agent。让它备份比较现有版本，配置本机声音库根目录、BGM 和音效子目录；库内分类索引一起保留，不照搬 Mac 路径。Windows 默认采用已对齐分轨媒体＋SRT。
 
@@ -181,33 +184,69 @@ Codex 这次检查到，全片第二版的分轨文件已经实际生成：主�
 <source name="豆包工作日志.md" mime="text/markdown; charset=utf-8" size="9769" token="Y2xlbVwrUo5oebxlExAcQAe8nZd"/>
 <source name="04_full_v1自检日志.md" mime="text/markdown; charset=utf-8" size="2944" token="HS24b2ezRowwtCx9xtCcjJ3unFf"/>
 <source name="04_full_v2自检日志.md" mime="text/markdown; charset=utf-8" size="3645" token="LUqKbQHSEooQRkxkKX3cYLSEn8d"/>
-<figure view-type="Card"><source name="03-豆包日志原文.md" mime="text/markdown; charset=utf-8" size="17103" token="Kb8yb4nDlouhTixHPsBc9Fu6nqg"/></figure>
+
+**附件**（原始文件未随站点发布）：
+
+- `03-豆包日志原文.md`
 
 ## 3.3 交付文件与参数核对
 
 包括本次文件核对、轨道清单和效果参数。它们是当时项目的检查材料，不是可独立导入的媒体包。
 
 <source name="本次文件核对记录.md" mime="text/markdown; charset=utf-8" size="2069" token="QSt9bp8wCotGgixvgoAc9DHrncb"/>
-<figure view-type="Card"><source name="track-manifest.json" mime="application/json" size="1547" token="FnvobvokeoeHLFxKpRfcJnAUnbg"/></figure>
+
+**附件**（原始文件未随站点发布）：
+
+- `track-manifest.json`
+
 <source name="效果参数参考.md" mime="text/markdown; charset=utf-8" size="1427" token="D89XbglKro84JzxiYuecfuGenjc"/>
 
 ## 3.4 沟通过程与完整实录
 
 需要看完整原话时查看“02-完整对话实录”；HTML 是离线合订版，其余为过程说明、当前正文的历史备份和提取校验资料。
 
-<figure view-type="Card"><source name="02-完整对话实录.md" mime="text/markdown; charset=utf-8" size="192368" token="Cc2BbQjXQohljvx2eNMc0TlLngf"/></figure>
-<figure view-type="Card"><source name="00-给小韦的修改过程文档.html" mime="text/html" size="3338599" token="ILPGbe4PiomgMzx6nipcFeYGnQg"/></figure>
-<figure view-type="Card"><source name="01-修改过程与当前交接说明.md" mime="text/markdown; charset=utf-8" size="18602" token="PpDXb1lEPoDzDwx9wcac6n7nnve"/></figure>
-<figure view-type="Card"><source name="04-飞书正文-我的推进过程.md" mime="text/markdown; charset=utf-8" size="14877" token="FTzabqMUsoqOuNxIdG1cnq6Mnme"/></figure>
+**附件**（原始文件未随站点发布）：
+
+- `02-完整对话实录.md`
+
+**附件**（原始文件未随站点发布）：
+
+- `00-给小韦的修改过程文档.html`
+
+**附件**（原始文件未随站点发布）：
+
+- `01-修改过程与当前交接说明.md`
+
+**附件**（原始文件未随站点发布）：
+
+- `04-飞书正文-我的推进过程.md`
+
 <source name="实录提取核对.json" mime="application/json" size="19958" token="REAAbXRcHoTPQVxP0aHcgjdnnke"/>
-<figure view-type="Card"><source name="飞书发布后读取.json" mime="application/json" size="15412" token="CDTjbNuXJo3v5cxvzx7cVMzHn6f"/></figure>
+
+**附件**（原始文件未随站点发布）：
+
+- `飞书发布后读取.json`
 
 ## 3.5 问题截图
 
 按预览差异反馈、豆包原因分析、Windows 导入受阻、分轨方案成功、导出流程偏差的顺序排列。文件名为当时自动生成，截图内容保留原样。
 
-<figure view-type="Card"><source name="codex-clipboard-b39c2e89-62e7-4b1f-9c16-1708f1662920.png" mime="image/png" size="108289" token="ML8GbbRAxozjtcxuhv4cd5tfnef"/></figure>
-<figure view-type="Card"><source name="codex-clipboard-89f2d106-c346-4f18-88be-3f944b529ec4.png" mime="image/png" size="134200" token="BHchb0RJroexD4xX7gKcfJL3nxe"/></figure>
-<figure view-type="Card"><source name="codex-clipboard-73493962-f949-4e2b-b995-2429fc121672.png" mime="image/png" size="438476" token="BC5lbxUShoy441xAA0mc4cWMnQf"/></figure>
-<figure view-type="Card"><source name="codex-clipboard-e18a4553-aeac-45bc-bcb0-9db8d4ec453f.png" mime="image/png" size="473730" token="JaIxbRbiFoqvqMxb3ywc0eLmnxb"/></figure>
-<figure view-type="Card"><source name="codex-clipboard-87592859-ea02-4a5d-b69b-72239be9ceec.png" mime="image/png" size="382775" token="JHNMboq1doePdKxPI5GcTjyQnlP"/></figure>
+**附件**（原始文件未随站点发布）：
+
+- `codex-clipboard-b39c2e89-62e7-4b1f-9c16-1708f1662920.png`
+
+**附件**（原始文件未随站点发布）：
+
+- `codex-clipboard-89f2d106-c346-4f18-88be-3f944b529ec4.png`
+
+**附件**（原始文件未随站点发布）：
+
+- `codex-clipboard-73493962-f949-4e2b-b995-2429fc121672.png`
+
+**附件**（原始文件未随站点发布）：
+
+- `codex-clipboard-e18a4553-aeac-45bc-bcb0-9db8d4ec453f.png`
+
+**附件**（原始文件未随站点发布）：
+
+- `codex-clipboard-87592859-ea02-4a5d-b69b-72239be9ceec.png`

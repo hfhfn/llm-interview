@@ -1,22 +1,22 @@
 # Vibe coding 项目实战专栏
 
-- [VibeCoding全栈零基础教程（附开源和提示词）](<VibeCoding全栈零基础教程（附开源和提示词）/VibeCoding全栈零基础教程（附开源和提示词）.md>)
-- [第一章：VibeCoding 从0到1保姆级教程](<第一章：VibeCoding 从0到1保姆级教程.md>)
-- [第二章：Vibe Coding 环境搭建指南](<第二章：Vibe Coding 环境搭建指南.md>)
-- [第三章：Vibe coding入门指南](<第三章：Vibe coding入门指南.md>)
-- [第四章：Vibe Coding 适用场景](<第四章：Vibe Coding 适用场景.md>)
-- [第五章：VibeCoding 实战](<第五章：VibeCoding 实战.md>)
-- [第六章：Vibe Coding 实战（用 Cursor 写 Demo）](<第六章：Vibe Coding 实战（用 Cursor 写 Demo）.md>)
-- [第七章：Vibe Coding：数据库 / 云数据库平台](<第七章：Vibe Coding：数据库 云数据库平台.md>)
-- [第九章：Vibe Coding 不翻车：用这个Skill效率翻倍](<第九章：Vibe Coding 不翻车：用这个Skill效率翻倍.md>)
-- [第十一章：Vibe Coding 的提示词](<第十一章：Vibe Coding 的提示词.md>)
-- [第十章：vibe coding起步之Claude Code的skills是什么](<第十章：vibe coding起步之Claude Code的skills是什么.md>)
-- [第八章：vibe coding一个产品项目全流程指南](<第八章：vibe coding一个产品项目全流程指南.md>)
-- [Vibe Coding实战](<Vibe Coding实战/Vibe Coding实战.md>)
-- [Vibe Coding学习手册](<Vibe Coding学习手册/Vibe Coding学习手册.md>)
-- [VibeCoding实战 个人作品集网站](<VibeCoding实战 个人作品集网站/VibeCoding实战 个人作品集网站.md>)
-- [第 1 章：什么是 Vibe Coding？](<第 1 章：什么是 Vibe Coding？/第 1 章：什么是 Vibe Coding？.md>)
-- [AI 编程环境搭建指南 (Claude / Gemini / OpenAI)](<AI 编程环境搭建指南 (Claude Gemini OpenAI).md>)
+- VibeCoding全栈零基础教程（附开源和提示词）
+- 第一章：VibeCoding 从0到1保姆级教程
+- 第二章：Vibe Coding 环境搭建指南
+- 第三章：Vibe coding入门指南
+- 第四章：Vibe Coding 适用场景
+- 第五章：VibeCoding 实战
+- 第六章：Vibe Coding 实战（用 Cursor 写 Demo）
+- 第七章：Vibe Coding：数据库 / 云数据库平台
+- 第九章：Vibe Coding 不翻车：用这个Skill效率翻倍
+- 第十一章：Vibe Coding 的提示词
+- 第十章：vibe coding起步之Claude Code的skills是什么
+- 第八章：vibe coding一个产品项目全流程指南
+- Vibe Coding实战
+- Vibe Coding学习手册
+- VibeCoding实战 个人作品集网站
+- 第 1 章：什么是 Vibe Coding？
+- AI 编程环境搭建指南 (Claude / Gemini / OpenAI).md>)
 - 速览指南
 
 ## Codex专栏

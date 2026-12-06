@@ -372,7 +372,7 @@ type State =
 
 每轮循环结束时，状态机通过 `transition.reason` 决定下一步。终止时返回 `Terminal`：
 
-> 出处：[`zero2Agent/learn-claude-code/01-agent-loop/index.md`](../09-AI编程与CodingAgent/知识点/8-Claude Code源码实证/09-8-027-messages-是累积的.md)
+> 出处：`zero2Agent/learn-claude-code/01-agent-loop/index.md`
 
 ## 10. 为什么面试官最爱问 ReAct
 

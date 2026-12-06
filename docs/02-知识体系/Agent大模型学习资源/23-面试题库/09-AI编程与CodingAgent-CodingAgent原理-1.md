@@ -2206,7 +2206,7 @@ AI 增强开发三件套，就是把这些工程动作外化出来。
 
 **模型负责生成，三件套负责约束生成。**
 
-> 出处：[`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-004-AI-增强开发和-Vibe-Coding-的区别是什么.md)
+> 出处：`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`
 
 ## 41. Claude Code 为什么把检索拆成三件套
 

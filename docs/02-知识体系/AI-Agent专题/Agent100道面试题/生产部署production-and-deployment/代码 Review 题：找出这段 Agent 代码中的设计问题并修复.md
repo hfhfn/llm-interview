@@ -47,7 +47,7 @@ class SimpleAgent:
                     name = tool_call.function.name
                     args = json.loads(tool_call.function.arguments)
                     try:
-                        result = self.tools[name](**args)
+                        result = self.toolsname
                     except Exception as e:
                         result = f"Error: {e}"
                         print(f"工具调用失败: {e}")
@@ -126,7 +126,7 @@ resp = httpx.get("https://api.search.com/v1/search",
 # ✅ 修复：分层捕获 + 结构化返回
 
 try:
-    result = self.tools[name](**args)
+    result = self.toolsname
 except KeyError:
     result = json.dumps({"error": "tool_not_found", "name": name})
     logger.error("未知工具: %s", name)
@@ -185,7 +185,7 @@ def _execute_tool(self, name: str, args: dict) -> str:
     if name in SENSITIVE_TOOLS:
         if not self._request_human_approval(name, args):
             return json.dumps({"error": "rejected", "detail": "用户拒绝了此操作"})
-    return self.tools[name](**args)
+    return self.toolsname
 
 ```
 
@@ -254,7 +254,7 @@ class ProductionAgent:
         # ✅ 分层错误处理
         try:
             t0 = time.monotonic()
-            result = self.tools[name](**args)
+            result = self.toolsname
             logger.info("[%s] tool=%s | %.2fs", trace_id, name, time.monotonic()-t0)
             return str(result)
         except KeyError:

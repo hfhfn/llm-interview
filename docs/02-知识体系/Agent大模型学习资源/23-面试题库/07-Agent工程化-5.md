@@ -561,7 +561,7 @@ Codex 的选择适合"大多数情况下规则不变"的场景。如果你需要
 
 Hooks 是确定性的"必须做"规则，补充 CLAUDE.md 中的"应该做"建议。
 
-> 出处：[`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`](../07-Agent工程化/知识点/21-Coding Agent最佳实践/07-21-001-核心配置.md)
+> 出处：`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`
 
 ## 44. 监控方案选型：Prometheus + Grafana vs LangSmith vs LangFuse
 

@@ -1,3 +1,27 @@
 # Agent大模型学习资源
 
-<sub-page-list space-id="7687104096158878649" wiki-token="KNwFw7WDaiN8BKkJUWgcUk3cnjd"><sub-page doc-id="UN52d2dh5onocdx6WGzc2evznLe" file-type="docx" title="01-大模型基础"/><sub-page doc-id="NU1SdFDSxoZ7n9xEQDucVas7nMf" file-type="docx" title="02-提示词与上下文工程"/><sub-page doc-id="RLidd7er6oUzKKxanwDcNOn8npd" file-type="docx" title="03-RAG与检索增强"/><sub-page doc-id="Wu4Mdw8P8oyRAcx2z3ucxEvenTV" file-type="docx" title="04-Agent核心原理"/><sub-page doc-id="K4JLdiPXWo4dMgxAMcocUUA7nae" file-type="docx" title="05-工具调用与MCP"/><sub-page doc-id="CwHMd1hLboWHNdxrxP4ctsZdnmh" file-type="docx" title="06-多智能体系统"/><sub-page doc-id="OBiQdKbRnoV2lJxoolJcbuVFnRb" file-type="docx" title="07-Agent工程化"/><sub-page doc-id="CMgOd9Ic0owQqPxL2N8cGCQpnBf" file-type="docx" title="08-框架与开发平台"/><sub-page doc-id="XoubdK36toPIf1xR2a3cO8H1nLg" file-type="docx" title="09-AI编程与CodingAgent"/><sub-page doc-id="WWaOdzxV7oN7TbxvG3oc3aYinPb" file-type="docx" title="10-微调与训练"/><sub-page doc-id="T7wEdDAuHoc4JNxCIBLc54LKn3f" file-type="docx" title="11-推理部署与成本"/><sub-page doc-id="XDfmdsuKpo9BWmxy852cmr1gnCd" file-type="docx" title="12-评估与可观测"/><sub-page doc-id="EnlzdYU8UoVnPyx4ILBc8bXxnNc" file-type="docx" title="13-系统设计"/><sub-page doc-id="KqtmdY5VMoYybaxqGf4c32N0n7d" file-type="docx" title="14-手撕代码与算法"/><sub-page doc-id="HWs2dL9nhocti8xq0OEcm2kBnje" file-type="docx" title="15-多模态与生成模型"/><sub-page doc-id="X51hdMWo0onfGRxo6DBcQd57nRg" file-type="docx" title="16-机器学习与深度学习基础"/><sub-page doc-id="Zf3ddCRRzo9jz5xdFbBcfcOKnGc" file-type="docx" title="17-编程与计算机基础"/><sub-page doc-id="TKVFd47UvoyAJDxSlhnc91wNnpf" file-type="docx" title="18-求职与面试策略"/><sub-page doc-id="X6yMdXfESokgtUxI5kMccXxtnGb" file-type="docx" title="19-大厂面经实录"/><sub-page doc-id="OavxdLDJIot3SjxsAnPcnayJnkc" file-type="docx" title="20-实战项目与案例"/><sub-page doc-id="DPlCdLvLKobuYYxu2uDcbyryn5e" file-type="docx" title="21-术语与速查"/><sub-page doc-id="A8SsdGJRpobLMExw2YMccS0BnWe" file-type="docx" title="22-行业趋势与前沿"/><sub-page doc-id="SRFqdiVG1oUVm6xwMc9cliIwnSb" file-type="docx" title="23-面试题库"/></sub-page-list>
+## 子文档
+
+- 01-大模型基础
+- 02-提示词与上下文工程
+- 03-RAG与检索增强
+- 04-Agent核心原理
+- 05-工具调用与MCP
+- 06-多智能体系统
+- 07-Agent工程化
+- 08-框架与开发平台
+- 09-AI编程与CodingAgent
+- 10-微调与训练
+- 11-推理部署与成本
+- 12-评估与可观测
+- 13-系统设计
+- 14-手撕代码与算法
+- 15-多模态与生成模型
+- 16-机器学习与深度学习基础
+- 17-编程与计算机基础
+- 18-求职与面试策略
+- 19-大厂面经实录
+- 20-实战项目与案例
+- 21-术语与速查
+- 22-行业趋势与前沿
+- 23-面试题库

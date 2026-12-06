@@ -54,7 +54,7 @@ Claude Code 的 memory 有多种层级，比如用户级、项目级、企业级
 
 **README 告诉人怎么理解项目，Prompt 告诉模型这次要做什么，CLAUDE.md 告诉 Claude Code 在这个项目里怎么干活。**
 
-> 出处：[`llm-master/docs/llm/claude/claude_md.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-012-为什么你总是在重复教育-Claude-Code.md)
+> 出处：`llm-master/docs/llm/claude/claude_md.md`
 
 ## 2. 什么是 Context Engineering？它和 Prompt Engineering 有什么本质区别
 
@@ -99,7 +99,7 @@ Hooks 会在 Claude Code 生命周期的特定事件上触发，比如：
 ![图片展示了Claude Code中Hooks的作用。画面左侧是机器人角色，推着装有代码文件的车；右侧是人角色，端着咖啡杯。中间是带有“自动检查”标识的机器，上方有“必须执行的动作，交给Hooks”字样。机器下方有“格式化”“测试”“危险命令”三个标识，其中“危险命令”标识被红色框突出显示。该图与上下文内容相呼应，说明格式化、测试和危险命令检查等动作应由Hooks自动执行，而非靠人追着提醒。](images/OfAebqYUxo00KIxAIXmcMGvTnee.webp)
 这张图讲的是：格式化、测试和危险命令检查不该靠人追着提醒。Hook 像自动门禁，命中事件就执行，该通过的通过，该拦的拦住。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 5. 扩展性与生态对比
 
@@ -189,7 +189,7 @@ Claude Code 的选择适合它的主战场：
 自动 Memory 是 Claude 在使用过程中积累的本机经验，适合保存调试发现和个人工作习惯。
 团队制度写进 `CLAUDE.md`，不要等自动 Memory 自己猜。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 13. 追问 3：压缩会不会导致幻觉
 
@@ -220,7 +220,7 @@ Claude Code 的选择适合它的主战场：
 
 生产环境避免使用。
 
-> 出处：[`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`](../07-Agent工程化/知识点/21-Coding Agent最佳实践/07-21-001-核心配置.md)
+> 出处：`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`
 
 ## 15. 记忆机制对比：各自怎么管理状态
 

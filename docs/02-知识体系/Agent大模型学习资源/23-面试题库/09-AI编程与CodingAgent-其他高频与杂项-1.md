@@ -110,7 +110,7 @@ flowchart TD
     subgraph CLEAN["清理阶段"]
         P --> Q[清理 agent MCP servers]
         Q --> R[清理 session hooks]
-        R --> S[释放 fileStateCache 内存
+        R --> S释放 fileStateCache 内存
         S --> T[释放 Perfetto trace 注册
         T --> U[kill 后台 bash 任务
     end
@@ -119,7 +119,7 @@ flowchart TD
 
 关键设计：**sync Agent 共享父的 abortController（Ctrl+C 同时停掉），async Agent 用独立的 AbortController。**
 
-> 出处：[`zero2Agent/learn-claude-code/04-subagent/index.md`](../09-AI编程与CodingAgent/知识点/8-Claude Code源码实证/09-8-029-源码实证：Claude-Code-真实的-AgentTool.md)
+> 出处：[`zero2Agent/learn-claude-code/04-subagent/index.md`
 
 ## 5. Plugins、MCP、LSP、Subagents 分别解决什么问题
 
@@ -235,7 +235,7 @@ Auto-Compact 不是简单总结聊天记录，而是保留用户目标、约束�
 
 这句话很适合面试。
 
-> 出处：[`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-004-AI-增强开发和-Vibe-Coding-的区别是什么.md)
+> 出处：`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`
 
 ## 8. 跑分很猛，但先看清它测的是什么
 
@@ -293,7 +293,7 @@ git diff | codex exec "检查这次修改是否引入并发问题"
 
 交互工具因此变成了脚本组件，可以进 CI、定时任务和无人值守流程。网页聊天框很难自然做到这一点。
 
-> 出处：[`llm-master/docs/llm/claude/agent_cli.md`](../09-AI编程与CodingAgent/知识点/8-Claude Code源码实证/09-8-031-CLI-的前世今生：它从来不只是“黑框里敲字”.md)
+> 出处：`llm-master/docs/llm/claude/agent_cli.md`
 
 ## 10. 为什么 Agent 跑起来分分钟爆窗口
 
@@ -438,7 +438,7 @@ Do not deploy. Only produce a release-readiness report.
 
 个人通用 Skill 可以放在 `~/.claude/skills/`，项目共享 Skill 放在 `.claude/skills/`。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 13. Plan Mode 为什么不能靠“删掉写入工具”实现
 
@@ -572,7 +572,7 @@ Claude Code 读到它之后，里面的规则会参与后续推理。
 不是越长越好。
 ![这张图围绕“项目规则为什么不能只靠聊天记住”展开，清晰呈现了两种规则处理路径的差异。上方红色路径代表仅在聊天中留存的项目规则，会引发上下文不断膨胀，后续出现规则被噪音淹没、压缩时原话丢失的问题，最终导致行动漂移；下方蓝色路径则代表将规则写入CLAUDE.md的方式，这类规则每次启动自动加载，压缩后仍可恢复，能始终参与推理，最终让行动受到约束，直观展现了依靠CLAUDE.md留存规则的价值，也呼应了前文关于CLAUDE.md特性的说明。](images/Woc5bisEpox8IPx0wEkcEQFznog.webp)
 
-> 出处：[`llm-master/docs/llm/claude/claude_md.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-012-为什么你总是在重复教育-Claude-Code.md)
+> 出处：`llm-master/docs/llm/claude/claude_md.md`
 
 ## 16. Auto-Compact 什么时候触发
 
@@ -636,7 +636,7 @@ Claude Code 里你也可以通过 `/context` 看当前上下文使用情况，�
 
 这就是"让 AI 做更贵"的典型场景：**你已经知道问题在哪、怎么改，这时候直接改就是最优解。**
 
-> 出处：[`llm-master/docs/interview/llm/vibe_coding_interview.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-001-AI-越来越强-你的优势到底是什么.md)
+> 出处：`llm-master/docs/interview/llm/vibe_coding_interview.md`
 
 ## 18. 为什么非得这么折腾？单个 context 扛不动
 
@@ -729,7 +729,7 @@ repo/
 
 ![图片展示了大项目拆分CLAUDE.md，减少无关上下文占用的流程。从一个巨大根CLAUDE.md出发，可选择集中式（问题）或模块化（推荐）方式。集中式需全局塞入，模块化只取全局，再取当前模块。最终形成干净上下文，全局规则+前端规则，减少噪音，更易执行。该图与上下文紧密相关，直观呈现了大项目拆分的两种方式及对应操作，强调不是让模型看见更多，而是让它看见更有价值的信息。](images/LE4PbmpL2obikuxcUN9cj1yDn7f.webp)
 
-> 出处：[`llm-master/docs/llm/claude/claude_md.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-012-为什么你总是在重复教育-Claude-Code.md)
+> 出处：`llm-master/docs/llm/claude/claude_md.md`
 
 ## 21. 一个 Skill 长什么样
 
@@ -799,7 +799,7 @@ CLI 也不是所有工具的最佳协议。API 和 MCP 有明确 Schema，通常
 
 CLI 只是最早准备好的那一个。
 
-> 出处：[`llm-master/docs/llm/claude/agent_cli.md`](../09-AI编程与CodingAgent/知识点/8-Claude Code源码实证/09-8-031-CLI-的前世今生：它从来不只是“黑框里敲字”.md)
+> 出处：`llm-master/docs/llm/claude/agent_cli.md`
 
 ## 23. 什么时候该用，什么时候别用
 
@@ -831,7 +831,7 @@ CLI 只是最早准备好的那一个。
 不是和 AI 比谁敲代码快。
 是你能不能把 AI 管成一个靠谱的工程队友。
 
-> 出处：[`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-004-AI-增强开发和-Vibe-Coding-的区别是什么.md)
+> 出处：`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`
 
 ## 24. 面试怎么讲这段经历
 
@@ -851,7 +851,7 @@ CLI 只是最早准备好的那一个。
 这段回答比”我会用 Cursor”强太多。
 因为它体现的是工程判断力。
 
-> 出处：[`llm-master/docs/interview/llm/vibe_coding_backup_engineering.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-012-不会-Git-别让-AI-大规模改代码.md)
+> 出处：`llm-master/docs/interview/llm/vibe_coding_backup_engineering.md`
 
 ## 25. 怎么创建一个 Subagent
 
@@ -896,7 +896,7 @@ If no issue is found, list what you checked. Do not return only "looks good".
 
 也可以运行 `/agents` 查看和管理。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 26. Loop 到底是什么
 
@@ -948,7 +948,7 @@ Claude Code 里，模型不是只回答你。
 但面试官想听的不是"工具自动做了"，而是**你理解为什么这么做**。
 **面试怎么说**："我们团队做了模型路由策略——简单补全用小模型，复杂任务才用大模型。70% 的日常编码任务其实不需要最强模型，这样整体 Token 成本能降 60% 以上。"
 
-> 出处：[`llm-master/docs/interview/llm/vibe_coding_interview.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-001-AI-越来越强-你的优势到底是什么.md)
+> 出处：`llm-master/docs/interview/llm/vibe_coding_interview.md`
 
 ## 28. 为什么大代码库不是小项目放大版
 
@@ -1289,7 +1289,7 @@ const queryTracking = toolUseContext.queryTracking
 
 这意味着 **Claude Code 支持 Agent 嵌套调用**：Agent A 调用 Agent B，Agent B 再调用 Agent C，depth 从 0 → 1 → 2 递增。`chainId` 保持不变，用于遥测和调试时追踪整条调用链。
 
-> 出处：[`zero2Agent/learn-claude-code/04-subagent/index.md`](../09-AI编程与CodingAgent/知识点/8-Claude Code源码实证/09-8-029-源码实证：Claude-Code-真实的-AgentTool.md)
+> 出处：`zero2Agent/learn-claude-code/04-subagent/index.md`
 
 ## 41. Function Calling 和 ReAct 有什么关系？它们是互斥的还是互补的
 
@@ -1342,7 +1342,7 @@ const queryTracking = toolUseContext.queryTracking
 三个答案都是“是”，再写。
 发布清单、安全审查步骤、几十页 API 文档，不要全塞进来。那是 Skill 的活。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 43. Copilot 如何在不暴露用户隐私的前提下利用企业内部数据增强回答质量
 
@@ -1401,7 +1401,7 @@ claude --plugin-dir ./team-toolkit
 
 **Plugin 解决的是分发，不会自动修复里面写得很差的 Skill、过宽的 Hook 或权限过大的 MCP。**
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 45. 团队里怎么维护 CLAUDE.md
 
@@ -1453,7 +1453,7 @@ claude --plugin-dir ./team-toolkit
 
 越短越准，越有用。
 
-> 出处：[`llm-master/docs/llm/claude/claude_md.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-012-为什么你总是在重复教育-Claude-Code.md)
+> 出处：`llm-master/docs/llm/claude/claude_md.md`
 
 ## 46. 怎么用这一页
 
@@ -1490,7 +1490,7 @@ MCP Server 把能力暴露出来，Claude Code 作为 MCP Client 连接并调用
 ![这张图直观展示了MCP（Model Context Protocol）的作用，文字标注“外部系统，通过MCP接入”点明核心主题，整体画面呈现出AI相关的场景：带有笑脸的机器人正在操作标有“MCP”的核心转接装置，旁侧的戴眼镜人物手持标注“最小权限”的钥匙，对应上下文里“权限钥匙掌握在人和系统策略手里”的内容。MCP装置还连接着存储代码的箱子、展示内容的电脑、存有数份数据的书架，左侧柜子里还有被锁起来的AI形象，呼应了MCP作为受控转接器，让Claude Code能接入仓库外代码平台、数据库和浏览器的功能，清晰呈现了MCP的作用逻辑。](images/DnLYby7XOoB2VTx36sKcHNJanHm.webp)
 这张图讲的是：MCP 像受控转接器，让 Claude Code 够到仓库外的代码平台、数据库和浏览器；权限钥匙仍然应该掌握在人和系统策略手里。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 48. 如何设计跨模型兼容的 Agent 系统？当需要切换底层 LLM 时如何最小化改动
 
@@ -1537,7 +1537,7 @@ MCP Server 把能力暴露出来，Claude Code 作为 MCP Client 连接并调用
 这个回答就不只是"我会用工具"。
 它说明你理解 AI Coding 背后的工程化问题。
 
-> 出处：[`llm-master/docs/llm/claude/claude_md.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-012-为什么你总是在重复教育-Claude-Code.md)
+> 出处：`llm-master/docs/llm/claude/claude_md.md`
 
 ## 51. 全行业涨价，DeepSeek凭什么降
 
@@ -1606,7 +1606,7 @@ Hooks 通常写在 `.claude/settings.json` 或用户级 `~/.claude/settings.json
 
 这样脚本能进 Git、能单独测试，也不用把一长串 shell 塞进 JSON。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 54. 怎么开、怎么存、怎么分享
 
@@ -1641,7 +1641,7 @@ README 面向人，重点是项目是什么、怎么启动。
 ![这张图片呼应了“长期规则该以项目说明书形式写入CLAUDE.md”的内容，核心是展示将命令、架构、禁区这些长期规则整理到项目说明书中，为AI助手（图中标识的卡码大模型）提供稳定的工作起点。画面里，戴眼镜的程序员和拟人化的机器人助手共处办公场景，机器人手持扳手和检查板，周围的便签分别标注了“命令”“架构”“禁区”，中间打开的书本明确写着“项目说明书”，直观呈现了把规则整理成说明供AI参考的逻辑。](images/RI2bbHWeLoWR8PxZ276c9yDHnTZ.webp)
 这张图讲的是：长期规则不该靠程序员一遍遍口头提醒。把命令、架构和禁区写成项目说明书，Claude 每次进项目就有稳定起点。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 56. 为什么有 Skill 还需要 Subagent
 
@@ -1656,7 +1656,7 @@ Subagent 的价值是：**另开一个独立上下文，让一个专门角色完
 ![图片展示了探索、测试和审查由独立角色完成的场景。画面中有四个机器人，分别手持“探索”“测试”“审查”“只带回结论”字样。左侧机器人在整理书籍，中间机器人在操作设备，右侧机器人在审查文件，最右侧机器人在查看数据图表。背景有书架、文件、植物等元素。上方文字为“大任务，交给独立角色”，强调让独立角色完成任务，只带回结论，与上下文介绍Subagent价值相呼应。](images/LcmObrIrzoBjeCxd0micQiMonsd.webp)
 这张图讲的是：探索、测试和审查可以由独立角色分别完成。过程噪音留在各自上下文，主 Agent 只接收有证据的结果。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 57. Skill 解决什么问题
 
@@ -1679,7 +1679,7 @@ Subagent 的价值是：**另开一个独立上下文，让一个专门角色完
 ![图片展示了“重复流程，封装成Skill”的内容。画面中，一位戴眼镜的男孩手持“发布任务”纸条，旁边是一个机器人，机器人打开工具箱，箱内有“发布流程”字样。工具箱旁的书架上摆放着多个工具箱，每个工具箱上都有不同的图标。男孩和机器人对话，机器人说“这次只加载它”。图片与上下文的关系是，通过形象化表达，说明Skill不是把所有资料永久堆在桌面，而是面对发布、评审、排障等具体任务时，只拿当前需要的工具箱。](images/I9oVbPaNmoewE6xLGwacnhjZnMe.webp)
 这张图讲的是：Skill 不是把所有资料永久堆在桌面，而是面对发布、评审、排障等具体任务时，只拿当前需要的工具箱。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 58. 正文要写清楚什么
 
@@ -1819,7 +1819,7 @@ Codex CLI 的定位和 Claude Code 高度重叠：都是终端里的 Coding Agen
 
 **写 CLAUDE.md，不是为了显得你很懂 AI，而是为了让 AI 少猜。**
 
-> 出处：[`llm-master/docs/llm/claude/claude_md.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-012-为什么你总是在重复教育-Claude-Code.md)
+> 出处：`llm-master/docs/llm/claude/claude_md.md`
 
 ## 63. 面试官到底想考什么
 
@@ -1894,7 +1894,7 @@ SDK 的核心抽象是 **Thread**（线程/会话），每个 Thread 由多个 *
 
 大仓库不要把所有模块规则都塞进根文件。根目录管全局，前端、支付、数据等模块各放自己的 `CLAUDE.md`。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 67. 第一步：先写“做什么”和“为什么”
 
@@ -2036,7 +2036,7 @@ MCP 只负责“能连接、能调用”。
 
 想继续理解协议层，可以看 MCP 协议详解。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 73. 一张图理解 Skill 化
 
@@ -2158,7 +2158,7 @@ Anthropic用隐私保护工具分析完整会话，再结合代码增删、Git�
 
 两者可以组合：在 Subagent 的 `skills` 字段里预加载安全规范或测试方法。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 80. Plugin：把成熟方案发给全团队
 
@@ -2179,4 +2179,4 @@ Plugin：把前面几层打包给团队
 
 ```
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`

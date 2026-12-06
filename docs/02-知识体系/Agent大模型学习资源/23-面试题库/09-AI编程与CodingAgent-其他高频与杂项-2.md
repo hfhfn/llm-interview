@@ -81,7 +81,7 @@ Agent 如果直接开写，就必须为每个空白做一次假设。
 
 **那你的优势到底在哪？不是"AI 做不了什么"，而是"AI 做什么都需要你先做对什么"。**
 
-> 出处：[`llm-master/docs/interview/llm/vibe_coding_interview.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-001-AI-越来越强-你的优势到底是什么.md)
+> 出处：`llm-master/docs/interview/llm/vibe_coding_interview.md`
 
 ## 6. grep 结果天然可解释
 
@@ -120,7 +120,7 @@ Hook 是自动执行的，所以要比普通 Prompt 更谨慎。
 最适合 Hook 的，是“发生到这里就必须做”的动作。
 最不适合 Hook 的，是需要阅读大量上下文、权衡多个方案的开放问题。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 8. 什么时候该做 Skill
 
@@ -138,7 +138,7 @@ Skill 不是越多越好。
 描述写得过宽，会在不相关任务里乱触发；内容太大，加载后一样会挤占上下文。
 关于 Skill 的分类、渐进式披露和团队实践，可以继续看 Claude Skills 实战。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 9. 给 AI 任务时，要写“不能做什么”
 
@@ -162,7 +162,7 @@ AI 的默认倾向是完成任务。如果你只说“修好”，它可能会�
 
 **让 AI 干活，不只是告诉它目标，还要告诉它边界。**
 
-> 出处：[`llm-master/docs/interview/llm/vibe_coding_backup_engineering.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-012-不会-Git-别让-AI-大规模改代码.md)
+> 出处：`llm-master/docs/interview/llm/vibe_coding_backup_engineering.md`
 
 ## 10. 三：任务太大，Agent 容易一路跑偏
 
@@ -191,7 +191,7 @@ SDD 会把工作拆成可以单独验证的小任务。
 因为它说明你不是工具党。
 你知道什么时候该加流程，什么时候不要过度工程化。
 
-> 出处：[`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-004-AI-增强开发和-Vibe-Coding-的区别是什么.md)
+> 出处：`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`
 
 ## 12. 脚本和资源怎么放
 
@@ -346,7 +346,7 @@ Pi、Claude Code 和 DeepSeek Harness 代表三种不同的产品边界。比较
 先看清插件提供什么组件、需要什么权限、会连接哪些外部系统。
 安装插件不是给它无限授权。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 22. 谁决定某次动作是否允许
 
@@ -377,7 +377,7 @@ Pi、Claude Code 和 DeepSeek Harness 代表三种不同的产品边界。比较
 
 **最好的 Claude Code 配置，不是组件最多，而是每一层都在解决真实问题。**
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 25. Human-in-the-Loop 和全自动模式各有什么优缺点？企业应该怎么选择
 
@@ -488,7 +488,7 @@ http://localhost:8000
 
 **不是。Superpowers 解决的是 Agent 工作习惯问题。强模型也会急着开写、跳过澄清、测试写得不严谨。Superpowers 用 skills 和方法论让 Agent 先澄清、再设计、再计划、按 TDD 和任务拆分执行，核心是把工程纪律变成默认行为。**
 
-> 出处：[`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-004-AI-增强开发和-Vibe-Coding-的区别是什么.md)
+> 出处：`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`
 
 ## 35. 追问 4：项目规则应该放对话里，还是 CLAUDE.md 里
 
@@ -546,7 +546,7 @@ Claude Code不是只用一个模型，而是用两个模型配合工作。这是
 4. 查看会话历史：`~/.claude/projects/`
 5. 迭代优化提示和 CLAUDE.md
 
-> 出处：[`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`](../07-Agent工程化/知识点/21-Coding Agent最佳实践/07-21-001-核心配置.md)
+> 出处：`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`
 
 ## 40. 二：“它解决了 AI 编程里的什么问题？”
 
@@ -579,7 +579,7 @@ Claude Code不是只用一个模型，而是用两个模型配合工作。这是
 如果只对当前一次任务有效，就放 prompt。
 如果只是给人看的背景，就放 README。
 
-> 出处：[`llm-master/docs/llm/claude/claude_md.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-012-为什么你总是在重复教育-Claude-Code.md)
+> 出处：`llm-master/docs/llm/claude/claude_md.md`
 
 ## 43. 如何处理大型代码库的性能问题
 
@@ -593,7 +593,7 @@ Claude Code不是只用一个模型，而是用两个模型配合工作。这是
 4. 使用 `--add-dir` 限制工作目录
 5. 定期查看 `/context` 监控使用情况
 
-> 出处：[`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`](../07-Agent工程化/知识点/21-Coding Agent最佳实践/07-21-001-核心配置.md)
+> 出处：`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`
 
 ## 44. Fable 5、Mythos 5 应怎样解释
 
@@ -623,7 +623,7 @@ Fable 5 是可供一般使用的 Mythos-class 模型；对于部分高风险请�
 
 除非有非常特定的需求，否则使用 Task(...)。
 
-> 出处：[`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`](../07-Agent工程化/知识点/21-Coding Agent最佳实践/07-21-001-核心配置.md)
+> 出处：`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`
 
 ## 47. 追问 2：RAG 能不能替代 Auto-Compact
 
@@ -644,7 +644,7 @@ RAG 适合问"相关代码在哪里"，Auto-Compact 适合保留"当前任务做
 这个问题面试官越来越爱问，因为这是**团队用 AI 编程最实际的问题**。
 不控制成本，一个月 Token 账单可能比工程师工资还高。控制得太狠，AI 产出质量又下降。**关键是在成本和质量之间找到平衡点。**
 
-> 出处：[`llm-master/docs/interview/llm/vibe_coding_interview.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-001-AI-越来越强-你的优势到底是什么.md)
+> 出处：`llm-master/docs/interview/llm/vibe_coding_interview.md`
 
 ## 49. 8700 token的系统提示词里写了什么
 
@@ -688,7 +688,7 @@ AI 理解错一个方向，几分钟就能把错误扩散到接口、数据库�
 
 如果可以写成简单的 CLI，就不要用 MCP。
 
-> 出处：[`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`](../07-Agent工程化/知识点/21-Coding Agent最佳实践/07-21-001-核心配置.md)
+> 出处：`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`
 
 ## 53. 什么时候使用 /compact vs /clear
 
@@ -700,7 +700,7 @@ AI 理解错一个方向，几分钟就能把错误扩散到接口、数据库�
 - **避免 /compact**：不可靠，容易丢失上下文
 - **Document & Clear**：大型任务，需要持久化进度
 
-> 出处：[`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`](../07-Agent工程化/知识点/21-Coding Agent最佳实践/07-21-001-核心配置.md)
+> 出处：`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`
 
 ## 54. 三：“为什么现在它特别重要？”
 
@@ -741,7 +741,7 @@ npx serve .
 
 原则：保持简洁，只记录 30%+ 工程师使用的工具和规范。
 
-> 出处：[`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`](../07-Agent工程化/知识点/21-Coding Agent最佳实践/07-21-001-核心配置.md)
+> 出处：`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`
 
 ## 57. Skill 和 Hook 到底怎么选
 
@@ -751,7 +751,7 @@ npx serve .
 命中事件就必须执行，而且结果应该稳定可验证，用 Hook。
 例如“按团队标准审查 PR”是 Skill，“编辑后自动格式化”是 Hook。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 58. 什么是 Hooks
 
@@ -769,7 +769,7 @@ Hooks 是 Agentic Coding 工具提供的**事件钩子机制**，允许在 AI Ag
 希望把长过程隔离出去，只拿结果回来，用 Subagent。
 如果一个安全角色需要固定审查方法，就让 Subagent 预加载对应 Skill。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 60. 六种能力怎么组合？看一个真实项目
 
@@ -779,7 +779,7 @@ Hooks 是 Agentic Coding 工具提供的**事件钩子机制**，允许在 AI Ag
 这个功能涉及业务规则、数据库、权限、测试、工单和发布。
 正确做法不是把所有要求塞进一个超级 Prompt，而是按问题分层。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 61. 面试官追问：为什么不加一个专门的 loadskill 工具
 
@@ -798,7 +798,7 @@ Hooks 是 Agentic Coding 工具提供的**事件钩子机制**，允许在 AI Ag
 MCP 是连接协议，解决“Claude 怎么调用外部系统”。
 Plugin 是分发包，解决“怎么把 MCP 配置连同 Skills、Agents、Hooks 一起发给别人”。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 63. 适合什么场景
 
@@ -819,7 +819,7 @@ Plugin 是分发包，解决“怎么把 MCP 配置连同 Skills、Agents、Hook
 配置越多，冲突、权限和上下文成本也越高。
 建议按问题出现的顺序来：
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 65. SDD 为什么重要
 
@@ -839,7 +839,7 @@ Plugin 是分发包，解决“怎么把 MCP 配置连同 Skills、Agents、Hook
 而是很多人越写越长，最后变成项目垃圾场。
 以下内容不建议写进去。
 
-> 出处：[`llm-master/docs/llm/claude/claude_md.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-012-为什么你总是在重复教育-Claude-Code.md)
+> 出处：`llm-master/docs/llm/claude/claude_md.md`
 
 ## 67. 三个框架是什么？怎么冒出来的
 
@@ -856,7 +856,7 @@ Plugin 是分发包，解决“怎么把 MCP 配置连同 Skills、Agents、Hook
 优先做安全审查或大范围只读探索。
 运行 `/agents` 检查它能用哪些工具、模型和 Skills。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 69. CLAUDE.md 应该放在哪里
 
@@ -866,7 +866,7 @@ Plugin 是分发包，解决“怎么把 MCP 配置连同 Skills、Agents、Hook
 Claude Code 的 memory 不是只有一个位置。
 常见位置有这几类。
 
-> 出处：[`llm-master/docs/llm/claude/claude_md.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-012-为什么你总是在重复教育-Claude-Code.md)
+> 出处：`llm-master/docs/llm/claude/claude_md.md`
 
 ## 70. 第二步：把重复出现的流程做成一个 Skill
 
@@ -875,7 +875,7 @@ Claude Code 的 memory 不是只有一个位置。
 从最常复制的发布、评审或排障流程开始。
 运行 `/skills` 检查描述和作用域。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 71. 什么时候选哪个
 
@@ -891,7 +891,7 @@ Claude Code 的 memory 不是只有一个位置。
 
 下面给几组面试高频问题。
 
-> 出处：[`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-004-AI-增强开发和-Vibe-Coding-的区别是什么.md)
+> 出处：`llm-master/docs/interview/llm/ai_enhanced_development_openspec_superpowers_gstack.md`
 
 ## 73. 为什么需要 Skills
 

@@ -22,8 +22,6 @@ Happy Coder 是一款专为Codex 及 Gemini 等 AI 命令行助手打造的开�
 
 > Happy Coder 的神不在于它的模型比别人强，而在于它让 AI 开发变得像呼吸一样随时随地，而且像保险柜一样安全。
 
-
-
 ### 1、Happy Coder 解决了什么痛点
 
 传统 AI 编程开发模式 与 Happy Coder 开发模式的痛点对比

@@ -35,7 +35,7 @@ flowchart TD
 
 ---
 
-> 出处：[`zero2Agent/learn-claude-code/08-background-tasks/index.md`](../09-AI编程与CodingAgent/知识点/8-Claude Code源码实证/09-8-015-源码实证：LocalShellTask-的完整生命周期.md)
+> 出处：`zero2Agent/learn-claude-code/08-background-tasks/index.md`
 
 ## 3. 系统究竟能改什么
 
@@ -1834,7 +1834,7 @@ Chatflow 可理解为一个**专为对话设计的“智能大脑”**。它的�
 
 下一篇：Background Tasks：非阻塞工具执行
 
-> 出处：[`zero2Agent/learn-claude-code/07-task-system/index.md`](../09-AI编程与CodingAgent/知识点/8-Claude Code源码实证/09-8-020-源码实证：真实的任务框架.md)
+> 出处：`zero2Agent/learn-claude-code/07-task-system/index.md`
 
 ## 103. 感知机的几何解释
 

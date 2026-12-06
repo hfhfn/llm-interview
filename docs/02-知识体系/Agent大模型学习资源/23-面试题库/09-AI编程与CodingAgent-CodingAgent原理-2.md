@@ -60,7 +60,7 @@ Claude 要读几十个文件、跑一堆命令、处理测试失败，还可能�
 
 下面逐个拆。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 3. 压完之后，Claude Code 怎么接续对话
 
@@ -424,7 +424,7 @@ Claude Code 也是一样。
 你不能指望它每次都自己摸索一遍。
 摸索会浪费 token，也会制造风险。
 
-> 出处：[`llm-master/docs/llm/claude/claude_md.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-012-为什么你总是在重复教育-Claude-Code.md)
+> 出处：`llm-master/docs/llm/claude/claude_md.md`
 
 ## 15. MCP（Model Context Protocol）协议的架构设计和工作流程？它解决了什么核心问题
 
@@ -476,7 +476,7 @@ Agentic Coding 定义：不是'AI 帮你补全代码'（Copilot 1.0），而是'
 
 **CLAUDE.md 的目标不是大而全，而是让 Claude Code 进入项目后少踩坑。**
 
-> 出处：[`llm-master/docs/llm/claude/claude_md.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-012-为什么你总是在重复教育-Claude-Code.md)
+> 出处：`llm-master/docs/llm/claude/claude_md.md`
 
 ## 18. 如何设计一个企业级 Copilot Agent？与消费者 Agent 的架构差异在哪
 
@@ -562,7 +562,7 @@ claude mcp get issue-tracker
 进入 Claude Code 后，用 `/mcp` 查看连接和认证状态。
 团队共享的项目级 MCP 配置可以写进 `.mcp.json`。从仓库拉下来的配置需要经过信任和审批，不要因为文件进了 Git 就默认它安全。
 
-> 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
+> 出处：`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`
 
 ## 22. 对 Codex 的评价
 
@@ -765,7 +765,7 @@ Codex CLI 的官方定位是"one focused terminal loop for interactive work, aut
 
 这是操作化 Claude Code 的最强大方式。
 
-> 出处：[`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`](../07-Agent工程化/知识点/21-Coding Agent最佳实践/07-21-001-核心配置.md)
+> 出处：`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`
 
 ## 36. 与 Claude Code 的 MCP 审批对比
 
@@ -848,7 +848,7 @@ Claude Code 被放在 Adopt 环，意味着 ThoughtWorks 认为它已经在真�
 
 从入职流程开始，让新人用 Claude Code 学习代码库。
 
-> 出处：[`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`](../07-Agent工程化/知识点/21-Coding Agent最佳实践/07-21-001-核心配置.md)
+> 出处：`AgentGuide/docs/02-tech-stack/17-claude-code-best-practices.md`
 
 ## 45. Claude Code 的应用层方案
 

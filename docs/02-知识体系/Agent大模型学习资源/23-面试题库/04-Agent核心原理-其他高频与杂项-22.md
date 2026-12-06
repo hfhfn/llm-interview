@@ -237,7 +237,7 @@ batch_operations.append(asdict(value_info))
 - 多人协作时，文档是统一理解的基础
 - 面试时，你能清晰讲出每个模块的设计思路
 
-> 出处：[`llm-master/docs/interview/llm/vibe_coding_backup_engineering.md`](../19-大厂面经实录/知识点/13-Vibe Coding与AI增强开发面经/19-13-012-不会-Git-别让-AI-大规模改代码.md)
+> 出处：`llm-master/docs/interview/llm/vibe_coding_backup_engineering.md`
 
 ## 7. 面试追问怎么答
 

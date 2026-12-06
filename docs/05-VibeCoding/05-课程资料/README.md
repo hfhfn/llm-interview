@@ -9,7 +9,7 @@
 ## 子目录
 
 - **vibe_coding收藏夹资料** — 3 篇
-- [vibe_coding飞书文档](vibe_coding飞书文档/_index.md) — 111 篇
+- [vibe_coding飞书文档](vibe_coding飞书文档/README.md) — 111 篇
 - **讲义** — 3 篇
   - [核心讲义-规范驱动开发SDD](讲义/01-核心讲义-规范驱动开发SDD.md)
   - [工具篇-SpecKit与OpenSpec双线实操](讲义/03-工具篇-SpecKit与OpenSpec双线实操.md)
