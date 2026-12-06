@@ -1,6 +1,7 @@
 # llm_interview · AI 大模型应用开发 / FDE 资料库
 
-> 🌐 **在线访问**：https://hfhfn.github.io/llm-interview/
+> 🌐 **在线访问**：https://llm-interview-4sg.pages.dev/
+> 🌐 **备用地址**：https://hfhfn.github.io/llm-interview/
 > 📦 **仓库**：https://github.com/hfhfn/llm-interview
 > 🚀 **部署说明**：[DEPLOY.md](DEPLOY.md)
 
