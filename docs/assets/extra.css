@@ -91,22 +91,35 @@
 #progress-panel ul {
   list-style: none;
   padding-left: 0;
+  margin: 0;
 }
 #progress-panel li {
-  padding: 0.45em 0.7em;
-  margin: 0.3em 0;
+  padding: 0.5em 0.8em;
+  margin: 0.35em 0;
   border-radius: 6px;
   background: var(--md-default-fg-color--lightest);
-  transition: opacity .2s;
+  transition: opacity .2s, background .2s;
+}
+#progress-panel li label {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  cursor: pointer;
+  width: 100%;
 }
 #progress-panel li input[type="checkbox"] {
-  margin-right: 0.6em;
-  transform: scale(1.15);
+  width: 1.05em;
+  height: 1.05em;
   cursor: pointer;
+  accent-color: var(--md-primary-fg-color);
+  flex-shrink: 0;
 }
 #progress-panel li.done {
   opacity: 0.55;
   text-decoration: line-through;
+}
+#progress-summary {
+  color: var(--md-primary-fg-color);
 }
 
 /* ============ 导航侧栏 ============ */

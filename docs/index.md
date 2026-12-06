@@ -5,16 +5,18 @@ hide:
   - toc
   - path
 title: 首页
-
 ---
 
 <style>.md-typeset h1:first-of-type{display:none}</style>
+
 <div class="hero" markdown>
+
 **就业冲刺期，时间不够按周学。这份资料按「面试会被问什么」倒排，先保命，再补深度。**
-<div class="hero-actions" markdown>
-[🚀 3 天速成路线](#3-天速成路线){ .md-button .md-button--primary
-[🎯 按岗位选路线](#按岗位选路线){ .md-button
-[📊 高频统计](#高频统计长什么样){ .md-button
+
+<div class="hero-actions">
+<a class="md-button md-button--primary" href="#3-天速成路线">🚀 3 天速成路线</a>
+<a class="md-button" href="#按岗位选路线">🎯 按岗位选路线</a>
+<a class="md-button" href="#高频统计长什么样">📊 高频统计</a>
 </div>
 </div>
 
@@ -56,29 +58,40 @@ title: 首页
 > 适用：**明天/后天就要面试**，没有时间系统学。只做"能被问到不翻车"的最低准备。
 
 === "Day 1 · 项目 + RAG（最重要）"
+
     **目标**：能把自己的项目讲 15 分钟，RAG 追问到第 3 层不卡。
+
     | 时段 | 做什么 | 材料 |
     |---|---|---|
     | 上午 2h | 把项目写成「九问九答」：背景/架构/你的模块/难点/指标/上线/团队/重做/缺口 | [项目与求职](00-速成总纲/02-AI大模型应用开发-系统知识手册.md#13-项目与求职) |
     | 下午 3h | RAG 全链路 + 切块 + 混合检索 + Rerank + 幻觉治理 | [RAG 章](00-速成总纲/02-AI大模型应用开发-系统知识手册.md#3-rag检索增强生成) |
     | 晚上 2h | 出声讲 RAG 的 32 个高频题骨架（不是看，是说） | [RAG 精编](00-速成总纲/01-高频面试题库-分类统计版.md#c-rag-与知识库116-题-覆盖-519-公司) |
+
     **过关标准**：能脱稿说清 chunk 大小、topK、RRF 的 k、rerank 为什么需要、权限为什么必须检索前过滤。
+
 === "Day 2 · Agent + 工具"
+
     **目标**：Agent 追问到「死循环怎么办」「状态怎么存」能答。
+
     | 时段 | 做什么 | 材料 |
     |---|---|---|
     | 上午 2h | Agent 四组件 + ReAct/Plan 对比 + 死循环三道闸 | [Agent 章](00-速成总纲/02-AI大模型应用开发-系统知识手册.md#4-agent-核心) |
     | 下午 2h | Function Calling 四步 + MCP 三原语 + 工具数量治理 | [工具章](00-速成总纲/02-AI大模型应用开发-系统知识手册.md#5-工具调用-mcp-skill-ai-编程) |
     | 晚上 2h | 上下文管理：预算模型 + 压缩四法 + 缓存命中 | [上下文章](00-速成总纲/02-AI大模型应用开发-系统知识手册.md#2-提示词上下文与-harness) |
+
     **过关标准**：能说清"大模型不执行工具，执行永远在应用层"，能画出 FC 的四次网络交互。
+
 === "Day 3 · 补漏 + 模拟"
+
     **目标**：把最容易翻车的三块补齐——评估、部署、HR。
+
     | 时段 | 做什么 | 材料 |
     |---|---|---|
     | 上午 1.5h | 评估：准确率怎么算、测试集怎么来、LLM-as-Judge 怎么防偏 | [评估章](00-速成总纲/02-AI大模型应用开发-系统知识手册.md#9-评估与可观测) |
     | 上午 1.5h | 部署：vLLM 为什么快、KV 显存怎么算、自建 vs API | [部署章](00-速成总纲/02-AI大模型应用开发-系统知识手册.md#8-推理部署与成本) |
     | 下午 2h | 自我介绍 90 秒 + 离职原因 + 期望薪资 + 反问 | [HR 精编](00-速成总纲/01-高频面试题库-分类统计版.md#m-hr-与求职67-题-覆盖-338-公司) |
     | 晚上 2h | 完整模拟一遍，录音，只听自己的"然后…""就是…" | [模拟面试题](01-面试真题/模拟面试参考题.md) |
+
     **过关标准**：自我介绍不超 90 秒；每个数字都能说出样本量和口径。
 
 ---
@@ -154,17 +167,17 @@ title: 首页
 
 > 勾选后自动保存在浏览器本地（换设备/清缓存会丢）。用于自己掌握节奏，不是给别人看的。
 
-<div id="progress-panel" markdown>
-
-- [ ] Day 1：项目九问九答写完
-- [ ] Day 1：RAG 32 题能脱稿
-- [ ] Day 2：Agent + 工具能讲到第 3 层
-- [ ] Day 2：上下文管理能说清预算与压缩
-- [ ] Day 3：评估口径能说出样本量
-- [ ] Day 3：部署显存能现场算
-- [ ] Day 3：自我介绍压到 90 秒
-- [ ] Day 3：完整模拟一次并录音复盘
-
+<div id="progress-panel">
+<ul>
+<li><label><input type="checkbox" data-progress="0"> Day 1：项目九问九答写完</label></li>
+<li><label><input type="checkbox" data-progress="1"> Day 1：RAG 32 题能脱稿</label></li>
+<li><label><input type="checkbox" data-progress="2"> Day 2：Agent + 工具能讲到第 3 层</label></li>
+<li><label><input type="checkbox" data-progress="3"> Day 2：上下文管理能说清预算与压缩</label></li>
+<li><label><input type="checkbox" data-progress="4"> Day 3：评估口径能说出样本量</label></li>
+<li><label><input type="checkbox" data-progress="5"> Day 3：部署显存能现场算</label></li>
+<li><label><input type="checkbox" data-progress="6"> Day 3：自我介绍压到 90 秒</label></li>
+<li><label><input type="checkbox" data-progress="7"> Day 3：完整模拟一次并录音复盘</label></li>
+</ul>
 </div>
 
 ---
