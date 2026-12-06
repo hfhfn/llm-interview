@@ -27,7 +27,7 @@ llm-interview/
 ├── mkdocs.yml                站点配置与导航
 ├── requirements.txt          Python 依赖
 ├── DEPLOY.md                 部署说明
-└── _大文件归档/               >10MB 的文件（不发布）
+└── _大文件归档/               原始大文件备份（已压缩，不发布）
 ```
 
 ---

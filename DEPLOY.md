@@ -20,48 +20,60 @@ gh workflow run deploy.yml
 
 ---
 
-## 二、Cloudflare Pages（推荐，绑定自定义域名）
+## 二、Cloudflare Pages（wrangler 直传）
 
-### 方式 A：Git 集成（推荐）
+**站点地址**：https://llm-interview-4sg.pages.dev/
+**自定义域名**：https://llm.hfhfn.dpdns.org/
 
-1. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**
-2. 授权 GitHub，选择仓库 `hfhfn/llm-interview`
-3. 构建设置：
+### 已创建的项目
 
-   | 项 | 值 |
-   |---|---|
-   | Production branch | `master` |
-   | Framework preset | `None` |
-   | Build command | `pip install -r requirements.txt && mkdocs build` |
-   | Build output directory | `site` |
-   | Root directory | `/` |
+| 项 | 值 |
+|---|---|
+| 项目名 | `llm-interview` |
+| 生产分支 | `master` |
+| Account ID | `20265cf496a87fcaafdaa97937089998` |
+| 构建方式 | 本地构建 + wrangler 直传（无 Git 集成） |
 
-4. 环境变量（可选）：
-
-   | 变量 | 值 |
-   |---|---|
-   | `PYTHON_VERSION` | `3.11` |
-   | `SITE_URL` | `https://你的域名/` |
-
-5. 点 **Save and Deploy**，首次构建约 2–3 分钟
-
-> 注意：仓库约 132MB，Cloudflare 构建时克隆会比较慢，首次可能 3–5 分钟。
-
-### 方式 B：wrangler 直接上传（跳过构建）
+### 部署命令
 
 ```bash
-pip install -r requirements.txt
-mkdocs build
-npx wrangler pages deploy site --project-name llm-interview
+# 需要 Cloudflare API Token（Pages:Edit 权限）
+export CLOUDFLARE_API_TOKEN="你的token"
+./deploy-cf.sh
 ```
 
-需要先在浏览器完成 `wrangler login`，或用 `CLOUDFLARE_API_TOKEN` 环境变量。
+或手动：
+
+```bash
+mkdocs build
+npx wrangler pages deploy site --project-name llm-interview --branch master --commit-dirty=true
+```
+
+> 注意：`wrangler pages deploy` **不支持 OAuth 登录**，必须用 `CLOUDFLARE_API_TOKEN`。
+> 创建 Token：Dashboard → My Profile → API Tokens → Create Custom Token
+> Permissions: `Account` → `Cloudflare Pages` → `Edit`
+
+### 大文件处理
+
+原仓库有 7 个 >10MB 的文件，已全部压缩到 20MB 以下并放回 `docs/`：
+
+| 文件 | 原大小 | 压缩后 | 方法 |
+|---|---:|---:|---|
+| Hello-Agents 教材 | 98MB | 16.8MB | PDF 图片重采样 |
+| FDE 模式行业观察（腾讯研究院） | 43MB | 9.6MB | PDF 图片重采样 |
+| AI 大模型就业资料（面试题）.xlsx | 32MB | 0.2MB | 移除嵌入 OLE 对象，保留全部 1,214 行 |
+| Agentic Design Patterns | 21MB | 4.7MB | PDF 图片重采样 |
+
+原始文件保留在 `_大文件归档/`（已在 .gitignore 中排除，不推送）。
+
+> 压缩仅影响 PDF 内嵌图片分辨率与 Excel 的嵌入附件，**正文文字、表格数据完整保留**。
 
 ### 绑定自定义域名
 
-Cloudflare Pages 项目 → **Custom domains** → **Set up a custom domain** → 输入你的域名 → 按提示添加 CNAME 记录（Cloudflare 托管的域名会自动配置）。
-
----
+1. Cloudflare Dashboard → Workers & Pages → `llm-interview` → **Custom domains**
+2. **Set up a custom domain** → 输入 `llm.hfhfn.dpdns.org`
+3. 若 `dpdns.org` 托管在同一账户，CNAME 会自动创建；否则手动添加：
+   `llm` → CNAME → `llm-interview-4sg.pages.dev`
 
 ## 三、本地预览
 
