@@ -1,7 +1,7 @@
 site_name: AI 大模型应用开发 · 速成面试站
 site_description: RAG / Agent / FDE / 微调 / 部署 —— 从速成路线到高频真题，一页找到该学什么
 site_author: llm_interview
-site_url: https://llm-interview.pages.dev/
+site_url: !ENV [SITE_URL, 'https://llm-interview.pages.dev/']
 docs_dir: docs
 site_dir: site
 
