@@ -169,7 +169,7 @@
 }
 
 /* ============ 题库：问答区分 ============ */
-/* 问题：加粗 + 左侧色条（排除 hero 与卡片） */
+/* 问题：加粗 + 左侧色条 */
 .md-typeset p > strong:only-child {
   display: block;
   padding: 0.55em 0.9em;
@@ -181,13 +181,10 @@
   line-height: 1.6;
 }
 
-/* 高优先级覆盖：hero / 卡片 / 引用块内恢复普通强调 */
-.md-typeset .hero p > strong:only-child,
-.md-typeset .grid p > strong:only-child,
-.md-typeset .grid.cards p > strong:only-child,
-.md-typeset blockquote p > strong:only-child,
-.hero p > strong,
-.grid p > strong {
+/* 仅在首页 hero 与卡片内恢复普通强调（用父级容器限定，不影响正文） */
+.md-typeset .hero > p > strong:only-child,
+.md-typeset .grid.cards > div > p > strong:only-child,
+.md-typeset .grid.cards > div > h3 > strong {
   display: inline;
   padding: 0;
   margin: 0;
