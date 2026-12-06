@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>约面试核心技巧 · 你都做到了吗？</title>
+<style>
+  :root{
+    --paper:#f6f2e9;
+    --paper-2:#efe9db;
+    --paper-3:#e8e1d0;
+    --ink:#1c2321;
+    --ink-soft:#4b5450;
+    --ink-faint:#7d857f;
+    --rule:#d7cfbc;
+    --terra:#b3522b;
+    --terra-soft:rgba(179,82,43,.10);
+    --sage:#4f6b58;
+    --gold:#a9822f;
+    --serif:Georgia,"Songti SC","SimSun","Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:24px}
+
+  body{
+    background:var(--paper);
+    background-image:
+      repeating-linear-gradient(0deg,rgba(28,35,33,.028) 0 1px,transparent 1px 32px);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px 90px}
+
+  /* ============ 刊头 ============ */
+  .hero{padding:64px 0 0}
+  .kicker{
+    font-family:var(--sans);
+    font-size:.72rem;
+    letter-spacing:.34em;
+    text-transform:uppercase;
+    color:var(--terra);
+    display:flex;align-items:center;gap:14px;
+  }
+  .kicker::after{content:"";height:1px;flex:1;background:var(--rule)}
+
+  h1{
+    font-family:var(--serif);
+    font-size:clamp(2.4rem,6vw,4.4rem);
+    line-height:1.06;
+    font-weight:700;
+    letter-spacing:-.01em;
+    margin:22px 0 0;
+  }
+  .hero-q{
+    font-family:var(--serif);
+    font-size:clamp(1.05rem,2.4vw,1.55rem);
+    color:var(--terra);
+    font-style:italic;
+    margin-top:14px;
+  }
+  .hero-lead{
+    max-width:640px;
+    margin-top:18px;
+    color:var(--ink-soft);
+    font-size:1.02rem;
+  }
+
+  /* 六个敢 */
+  .six{
+    display:flex;flex-wrap:wrap;gap:0;
+    margin-top:38px;
+    border-top:1px solid var(--ink);
+    border-bottom:1px solid var(--ink);
+  }
+  .six-item{
+    flex:1 1 120px;
+    padding:18px 10px 16px;
+    text-align:center;
+    border-right:1px solid var(--rule);
+  }
+  .six-item:last-child{border-right:none}
+  .six-cn{
+    font-family:var(--serif);
+    font-size:1.5rem;
+    font-weight:700;
+    letter-spacing:.08em;
+    display:block;
+  }
+  .six-en{
+    display:block;
+    margin-top:4px;
+    font-size:.62rem;
+    letter-spacing:.26em;
+    color:var(--ink-faint);
+    text-transform:uppercase;
+  }
+
+  /* 激励语 */
+  .creed{
+    margin-top:40px;
+    padding:30px 32px;
+    background:var(--paper-2);
+    border-left:4px solid var(--terra);
+  }
+  .creed .l1{font-family:var(--serif);font-size:1.22rem;font-weight:700}
+  .creed .l2{margin-top:10px;font-size:1.02rem;color:var(--terra);font-weight:700}
+  .creed .l3{margin-top:6px;font-size:.86rem;letter-spacing:.22em;color:var(--ink-faint)}
+  .creed-rule{height:0;border-top:1px dashed var(--rule);margin:16px 0}
+
+  /* ============ 布局 ============ */
+  .layout{
+    display:grid;
+    grid-template-columns:236px minmax(0,1fr);
+    gap:56px;
+    margin-top:64px;
+    align-items:start;
+  }
+
+  /* ============ 侧栏 ============ */
+  .toc{position:sticky;top:24px;font-size:.86rem}
+  .toc-label{
+    font-size:.66rem;letter-spacing:.28em;text-transform:uppercase;
+    color:var(--ink-faint);margin-bottom:14px;
+  }
+  .toc a{
+    display:flex;justify-content:space-between;gap:10px;
+    padding:10px 0;
+    border-top:1px solid var(--rule);
+    color:var(--ink);text-decoration:none;
+    transition:color .18s,padding-left .18s;
+  }
+  .toc a:hover{color:var(--terra);padding-left:6px}
+  .toc a .idx{font-family:var(--serif);color:var(--terra);font-weight:700}
+  .toc a .cnt{color:var(--ink-faint);font-size:.76rem}
+
+  .prog{
+    margin-top:26px;
+    padding:18px 16px;
+    background:var(--paper-2);
+    border:1px solid var(--rule);
+  }
+  .prog-num{
+    font-family:var(--serif);
+    font-size:1.9rem;line-height:1;font-weight:700;
+  }
+  .prog-num span{font-size:.92rem;color:var(--ink-faint);font-weight:400;font-family:var(--sans)}
+  .prog-cap{font-size:.7rem;letter-spacing:.18em;color:var(--ink-faint);text-transform:uppercase;margin-top:6px}
+  .bar{height:3px;background:var(--paper-3);margin-top:14px;overflow:hidden}
+  .bar-fill{height:100%;width:0;background:var(--terra);transition:width .35s ease}
+  .reset{
+    margin-top:16px;width:100%;
+    padding:9px 10px;
+    font-family:var(--sans);font-size:.78rem;
+    background:transparent;color:var(--ink-soft);
+    border:1px solid var(--rule);cursor:pointer;
+    transition:all .18s;
+  }
+  .reset:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .toc-note{margin-top:14px;font-size:.72rem;color:var(--ink-faint);line-height:1.6}
+
+  /* ============ 章节 ============ */
+  main{min-width:0}
+  .sec{padding-top:6px;scroll-margin-top:20px}
+  .sec+.sec{margin-top:76px}
+
+  .sec-head{
+    display:flex;align-items:flex-end;gap:20px;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:12px;
+  }
+  .sec-no{
+    font-family:var(--serif);
+    font-size:clamp(2.6rem,5vw,3.6rem);
+    line-height:.85;
+    font-weight:700;
+    color:var(--terra);
+  }
+  .sec-main{flex:1;min-width:0}
+  .sec-title{font-size:1.42rem;font-weight:700;letter-spacing:.02em}
+  .sec-sub{color:var(--ink-soft);font-size:.92rem;margin-top:2px}
+  .sec-cnt{
+    font-family:var(--serif);font-size:1.05rem;
+    color:var(--ink-faint);white-space:nowrap;
+  }
+
+  .meter{height:3px;background:var(--paper-3);margin-top:2px}
+  .meter-fill{height:100%;width:0;background:var(--sage);transition:width .35s ease}
+
+  /* ============ 打卡条目 ============ */
+  .items{margin-top:8px}
+
+  .item{
+    display:grid;
+    grid-template-columns:56px minmax(0,1fr);
+    gap:16px;
+    padding:24px 14px 24px 0;
+    border-bottom:1px solid var(--rule);
+    cursor:pointer;
+    position:relative;
+    transition:background .2s;
+  }
+  .item:hover{background:var(--terra-soft)}
+  .item input{
+    position:absolute;opacity:0;width:0;height:0;pointer-events:none;
+  }
+  .mark{
+    grid-row:1;align-self:start;
+    display:flex;flex-direction:column;align-items:flex-start;gap:9px;
+  }
+  .num{
+    font-family:var(--serif);
+    font-size:1.5rem;line-height:1;font-weight:700;
+    color:var(--ink-soft);
+    transition:color .2s;
+  }
+  .dot{
+    width:17px;height:17px;border:1.5px solid var(--rule);border-radius:50%;
+    display:grid;place-items:center;
+    transition:all .2s;
+    color:transparent;font-size:.72rem;line-height:1;
+  }
+
+  .item.done .num{color:var(--terra)}
+  .item.done .dot{background:var(--terra);border-color:var(--terra);color:#fff}
+
+  .tip-title{
+    font-weight:700;font-size:1.06rem;
+    letter-spacing:.01em;
+  }
+  .tip-title::after{
+    content:"已打卡";
+    display:none;
+    margin-left:10px;
+    font-size:.64rem;font-weight:600;letter-spacing:.12em;
+    color:var(--terra);
+    vertical-align:2px;
+  }
+  .item.done .tip-title::after{display:inline}
+
+  .desc{margin-top:8px;color:var(--ink-soft);font-size:.95rem}
+  .desc p+p{margin-top:10px}
+
+  strong.hl-accent{color:var(--terra);font-weight:700}
+  strong.hl-gold{color:var(--gold);font-weight:700}
+  strong.hl-green{color:var(--sage);font-weight:700}
+
+  .desc ol,.desc ul{margin:10px 0 0;padding-left:22px}
+  .desc ol li,.desc ul li{margin-top:6px}
+  .desc ol li::marker{color:var(--terra);font-family:var(--serif)}
+  .desc ul li::marker{color:var(--sage)}
+
+  /* 话术块 */
+  .script{
+    margin:14px 0 2px;
+    padding:16px 20px 17px;
+    background:var(--paper-2);
+    border-left:3px solid var(--sage);
+    font-family:var(--serif);
+    font-size:.97rem;
+    line-height:1.8;
+    color:var(--ink);
+    position:relative;
+  }
+  .script-tag{
+    display:inline-block;
+    font-family:var(--sans);
+    font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;
+    color:#fff;background:var(--sage);
+    padding:2px 8px;margin-right:8px;
+    vertical-align:2px;
+  }
+
+  /* 关键词标签 */
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+  .chip{
+    font-size:.8rem;
+    padding:3px 11px;
+    border:1px solid var(--rule);
+    border-radius:999px;
+    color:var(--ink-soft);
+    background:rgba(255,255,255,.4);
+  }
+
+  /* 拖时间话术三块 */
+  .hold{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .hold-box{
+    padding:11px 14px;
+    font-size:.9rem;
+    line-height:1.7;
+    border-left:3px solid var(--rule);
+    background:rgba(255,255,255,.45);
+  }
+  .hold-box.money{border-left-color:var(--terra)}
+  .hold-box.time{border-left-color:var(--gold)}
+  .hold-box.date{border-left-color:var(--sage)}
+  .hold-box b{font-weight:700}
+  .hold-box.money b{color:var(--terra)}
+  .hold-box.time b{color:var(--gold)}
+  .hold-box.date b{color:var(--sage)}
+
+  .sub-head{
+    margin-top:18px;
+    font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--ink-faint);
+  }
+
+  /* ============ 心法语录 ============ */
+  .mottos{
+    margin-top:10px;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:1px;
+    background:var(--rule);
+    border-top:1px solid var(--rule);
+    border-bottom:1px solid var(--rule);
+  }
+  .motto{
+    background:var(--paper);
+    padding:28px 26px 30px;
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:16px;
+  }
+  .motto-no{
+    font-family:var(--serif);
+    font-size:2.2rem;line-height:.9;font-weight:700;
+    color:var(--terra);
+  }
+  .motto-text{font-size:.98rem;color:var(--ink-soft)}
+  .motto-text .em{color:var(--ink);font-weight:700}
+  .motto-text .poem{
+    display:block;
+    font-family:var(--serif);
+    font-size:1.02rem;
+    line-height:1.95;
+    color:var(--ink);
+    white-space:pre-line;
+  }
+  .motto-wide{grid-column:1 / -1}
+
+  /* ============ 页脚 ============ */
+  .colophon{
+    margin-top:80px;
+    padding-top:26px;
+    border-top:2px solid var(--ink);
+    text-align:center;
+    font-size:.82rem;
+    letter-spacing:.14em;
+    color:var(--ink-faint);
+  }
+  .colophon b{color:var(--ink);letter-spacing:.2em}
+
+  .stamp{
+    display:none;
+    margin:26px auto 0;
+    width:fit-content;
+    padding:9px 22px;
+    border:2px solid var(--terra);
+    color:var(--terra);
+    font-family:var(--serif);
+    letter-spacing:.14em;
+    font-size:.86rem;
+    transform:rotate(-2deg);
+  }
+  .stamp.on{display:block;animation:stampIn .5s ease}
+  @keyframes stampIn{from{opacity:0;transform:rotate(-2deg) scale(.8)}to{opacity:1;transform:rotate(-2deg) scale(1)}}
+
+  /* ============ 响应式 ============ */
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr;gap:0}
+    .toc{
+      position:static;
+      margin-bottom:38px;
+      padding-bottom:10px;
+    }
+    .toc a{padding:8px 0}
+    .mottos{grid-template-columns:1fr}
+    .sec+.sec{margin-top:56px}
+    .wrap{padding:0 18px 70px}
+    .hero{padding-top:40px}
+  }
+  @media (max-width:520px){
+    .item{grid-template-columns:44px 1fr;gap:12px;padding:20px 4px 20px 0}
+    .num{font-size:1.25rem}
+    .six-item{flex:1 1 33.33%;border-bottom:1px solid var(--rule)}
+    .creed{padding:22px 20px}
+  }
+
+  @media print{
+    body{background:#fff;background-image:none}
+    .toc,.reset,.stamp{display:none}
+    .item{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ================= 刊头 ================= -->
+  <header class="hero">
+    <div class="kicker">Interview Playbook · 面试行动手册</div>
+    <h1>约面试核心技巧</h1>
+    <p class="hero-q">你都做到了吗？</p>
+    <p class="hero-lead">从约到面试、备足弹药、摆正心态，到临场发挥——4 个阶段、33 条可打勾的实战动作，每天做一点，offer 就在不远处。</p>
+
+    <div class="six">
+      <div class="six-item"><span class="six-cn">敢写</span><span class="six-en">Write</span></div>
+      <div class="six-item"><span class="six-cn">敢投</span><span class="six-en">Send</span></div>
+      <div class="six-item"><span class="six-cn">敢面</span><span class="six-en">Interview</span></div>
+      <div class="six-item"><span class="six-cn">敢聊</span><span class="six-en">Chat</span></div>
+      <div class="six-item"><span class="six-cn">敢要</span><span class="six-en">Ask</span></div>
+      <div class="six-item"><span class="six-cn">敢入职</span><span class="six-en">Onboard</span></div>
+    </div>
+
+    <div class="creed">
+      <div class="l1">一切尊严都来自于收入，干就完了！</div>
+      <div class="creed-rule"></div>
+      <div class="l2">敢字当先！自信！自信！自信！</div>
+      <div class="l3">不 忘 初 心 · 砥 砺 前 行</div>
+    </div>
+  </header>
+
+  <!-- ================= 布局 ================= -->
+  <div class="layout">
+
+    <!-- 侧栏 -->
+    <aside class="toc">
+      <div class="toc-label">目录 Contents</div>
+      <a href="#sec-booking"><span><span class="idx">01</span>&nbsp; 约面试</span><span class="cnt">19 条</span></a>
+      <a href="#sec-prep"><span><span class="idx">02</span>&nbsp; 准备</span><span class="cnt">4 条</span></a>
+      <a href="#sec-mind"><span><span class="idx">03</span>&nbsp; 心态</span><span class="cnt">11 则</span></a>
+      <a href="#sec-interview"><span><span class="idx">04</span>&nbsp; 面试</span><span class="cnt">9 条</span></a>
+
+      <div class="prog">
+        <div class="prog-num"><span>已打卡</span> <em id="done-n" style="font-style:normal">0</em> <span>/ <em id="total-n" style="font-style:normal">32</em></span></div>
+        <div class="prog-cap">To Do List</div>
+        <div class="bar"><div class="bar-fill" id="overall"></div></div>
+        <button class="reset" id="reset">重置打卡记录</button>
+      </div>
+      <div class="toc-note">打卡进度只保存在本机浏览器，断网也能用。</div>
+    </aside>
+
+    <!-- 正文 -->
+    <main>
+
+      <!-- ========== 01 约面试 ========== -->
+      <section class="sec" id="sec-booking">
+        <div class="sec-head">
+          <div class="sec-no">01</div>
+          <div class="sec-main">
+            <div class="sec-title">第一步 · 约面试</div>
+            <div class="sec-sub">有技巧地约到面试：账号、投递量级、话术、追问，一个动作都别省</div>
+          </div>
+          <div class="sec-cnt" id="cnt-booking">0 / 19</div>
+        </div>
+        <div class="meter"><div class="meter-fill" data-fill="booking"></div></div>
+
+        <div class="items">
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">01</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">BOSS 账号用的是新号</div>
+              <div class="desc">老号如果经常被用来搜岗、挂在线，活跃度会下降，新号对平台更友好。<br><strong class="hl-gold">如果你总是约不到面试，这两天务必把第三个号搞出来，充值并更新好简历！</strong></div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">02</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">用 2 个 BOSS 账号</div>
+              <div class="desc">2 个账号每天最多可获得 <strong class="hl-accent">300 次主动投递机会</strong>。</div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">03</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">2 个账号 × 6 个不同城市</div>
+              <div class="desc">城市不同，机会才多。同一批公司换城市还能再投一遍。</div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">04</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">及时切换城市</div>
+              <div class="desc">小城市岗位少、很快投完，<strong class="hl-accent">及时切换，每天都可以换</strong>，别在一个池子里泡着。</div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">05</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">照片要好看</div>
+              <div class="desc">形象照优先，<strong class="hl-accent">生活照只要帅气、精神、干净也可以</strong>。适度美颜、背景清爽、别用糊成马赛克的自拍——HR 点开你头像的那一眼，就决定了他要不要点开你。</div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">06</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">自动招呼语每个号都不一样</div>
+              <div class="desc">别几个账号发同一句自动招呼语，<strong class="hl-accent">每个 BOSS 号的自动招呼语都换成不一样的版本</strong>，避免被判定为重复／批量骚扰，也是让 HR 眼前一亮的低成本动作。</div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">07</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">白天筛选规模</div>
+              <div class="desc">白天主要用手机投递，<strong class="hl-accent">只投 500 人规模以内的公司</strong>；不筛选就乱投，多数是无效沟通。</div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">08</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">白天尽量投满（多号错开投）</div>
+              <div class="desc">白天如果面试不多，就要尽量投满，<strong class="hl-accent">1 小时内疯狂聊完，再补充名片图片</strong>。
+                <p><strong class="hl-gold">多个号分开投递：</strong>别上午把几个号全投满 —— <strong class="hl-gold">上午投满 1 个号，下午再投满另外 1 个</strong>。</p>
+              </div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">09</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">夜里补充投满</div>
+              <div class="desc">白天没投满，夜里就用电脑网页版配合 BOSS 秒筛投递，注意投递步骤。</div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">10</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">礼貌客气 + 表情</div>
+              <div class="desc">跟 HR 聊天要有礼貌（<strong class="hl-gold">舔一舔面试官，提供情绪价值，他／她会帮你的</strong>），多用礼貌称呼和表达感谢：小姐姐、哥、麻烦了、谢谢了、真的太感谢了、辛苦您了、人美心善；<strong class="hl-accent">多带笑脸表情和其他表情</strong>，制造愉快氛围。</div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">11</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">材料按顺序发 · 不让对话终止</div>
+              <div class="desc">只要 HR 从你要材料，正常都要<strong class="hl-accent">按照对方要求的顺序发</strong>，并且发完一轮就怼几句话走 —— <strong class="hl-gold">不要让对话停在“发个简历看看”，主动引导对方约你面试、主动给出两个时间段让对方选</strong>，显示出积极主动。</div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">12</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">回完全部消息</div>
+              <div class="desc">只要消息列表中有人给你发消息，只要是技术岗位的，都要回复，不要不搭理、不要不管。<br><strong class="hl-gold">记住：最后一个回复的人永远是你！</strong></div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">13</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">线下转线上（话术从常用语里取）</div>
+              <div class="desc">只要问你在哪，都说在当地；只要让线下就问能否线上；强制线下就争取用 2 轮话术引导线上；最后还是强制线下，就说明不能线上的原因并同意一周后的线下。
+                <p><strong class="hl-gold">这些必须用你设置好的常用语，从里面取用</strong>，不要临场硬编、说错话。</p>
+              </div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">14</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">备好 2 条“连续追问”常用语</div>
+              <div class="desc"><strong class="hl-accent">每个 BOSS 账号都要备好这 2 条，且各账号之间别一样</strong>：
+                <ol>
+                  <li><strong class="hl-gold">第 1 条追问</strong>：表达我能力很强 + 麻烦约面试</li>
+                  <li><strong class="hl-gold">第 2 条追问</strong>：打消对方对薪资的疑虑</li>
+                </ol>
+                <p>追问就从这 2 条里连续发出，把对话一路推到面试。</p>
+              </div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">15</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">追问不疲倦（50% 面试来自有效追问）</div>
+              <div class="desc">追问非常管用，<strong class="hl-gold">每天有 50% 的面试机会是靠有效追问拿到的</strong>。只要聊过没继续沟通的，追问常用语从你设置的 15 条里选择，至少追 2 次，追完 2 次还可以每天追 3 次、4 次。
+                <p><strong class="hl-accent">当天没追问完，耐住性子别觉得麻烦</strong> —— 话没说几个、时间也不长，<strong class="hl-accent">夜里接着追问完</strong>。</p>
+              </div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">16</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">追问间隔 1 小时以后</div>
+              <div class="desc">两次追问<strong class="hl-accent">间隔 1 小时以后再发</strong>，<strong class="hl-gold">每天可以追问 N 次</strong>，但别连珠炮式轰炸。</div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">17</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">面试结果追问</div>
+              <div class="desc">面试完<strong class="hl-accent">第二天立即询问面试结果</strong>，必须百分百确保所有面试的进展自己都跟进追问过。
+                <p>如果面试失败，先问是不是薪资原因，是的话薪资低点也可以：</p>
+                <div class="script"><span class="script-tag">话术</span>您好，请问我面试失败的原因是薪资原因吗？如果是薪资的话其实都好谈，我的薪资低些都没关系的。<br><br>我非常看重贵公司的发展平台，非常期望能加入贵公司，为工作做出超出预期的贡献！您看我还有机会吗？麻烦您再帮我问问技术部门可以吗？</div>
+              </div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">18</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">更换冷门城市</div>
+              <div class="desc">如果你面试非常少，可尝试更换<strong class="hl-accent">别人不投的冷门城市</strong>投递，机会肯定会多起来。
+                <div class="chips">
+                  <span class="chip">呼和浩特</span><span class="chip">乌鲁木齐</span><span class="chip">兰州</span><span class="chip">银川</span><span class="chip">西宁</span><span class="chip">哈尔滨</span><span class="chip">长春</span><span class="chip">沈阳</span><span class="chip">贵阳</span><span class="chip">昆明</span><span class="chip">福州</span><span class="chip">南宁</span><span class="chip">海口</span><span class="chip">嘉兴</span><span class="chip">绍兴</span>
+                </div>
+              </div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">20</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">只有复盘才能提升</div>
+              <div class="desc"><strong class="hl-gold">再累你也要复盘！你要 offer，那你就要提升进步！</strong>
+                <p>复盘什么？</p>
+                <ol>
+                  <li>提升沟通表达能力，面试<strong class="hl-green">狗</strong>自问自答，过程录音，<strong class="hl-green">反复听反复打磨反复提升</strong></li>
+                  <li>遇到不会的不懂的，练习<strong class="hl-green">现场应变能力</strong>，想想老师怎么说的</li>
+                  <li>避免重复问题再错：只要有项目面试题不会的，<strong class="hl-green">当天必须复盘完</strong>，再晚周末也要复盘完，<strong class="hl-gold">脑子有货没狗也能说</strong></li>
+                  <li>薪资沟通不好的、发 offer 前要材料的、入职时间不会说的，只要你一时决定不好的，都应该说：<strong class="hl-accent">我晚点处理／决定再回复您。</strong></li>
+                </ol>
+                <div class="sub-head">拖住时间的话术</div>
+                <div class="hold">
+                  <div class="hold-box money"><b>💰 薪资沟通不好的：</b>您这边薪资比我期望的要低，我想一下，<b>晚点给您回复！</b></div>
+                  <div class="hold-box time"><b>⏰ 着急要入职材料的：</b>我现在地铁上信号不太好，<b>晚点给您发！</b></div>
+                  <div class="hold-box date"><b>📅 入职时间不会说的：</b>这个入职时间，我想想哈，<b>晚点给您发具体日期！</b></div>
+                </div>
+              </div>
+            </div>
+          </label>
+
+        </div>
+      </section>
+
+      <!-- ========== 02 准备 ========== -->
+      <section class="sec" id="sec-prep">
+        <div class="sec-head">
+          <div class="sec-no">02</div>
+          <div class="sec-main">
+            <div class="sec-title">第二步 · 准备</div>
+            <div class="sec-sub">做足准备：面试能约到 ≠ 能通过。弹药备好，面试只是走流程</div>
+          </div>
+          <div class="sec-cnt" id="cnt-prep">0 / 4</div>
+        </div>
+        <div class="meter"><div class="meter-fill" data-fill="prep"></div></div>
+
+        <div class="items">
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">01</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">主项目：量化指标怎么提升的</div>
+              <div class="desc">这是<strong class="hl-accent">最高频、也最容易拉开差距的追问</strong>。每个主项目都要准备 <strong class="hl-gold">3~5 个硬指标</strong>，每个都能讲清一条完整链路：
+                <ol>
+                  <li><strong class="hl-accent">指标是什么</strong>：准确率／召回率／响应延迟／并发 QPS／人效／成本</li>
+                  <li><strong class="hl-accent">从多少到多少</strong>：基线值 → 优化后值（给具体数字和对比口径）</li>
+                  <li><strong class="hl-gold">我具体做了什么</strong>，哪一步带来主要增益</li>
+                  <li><strong class="hl-accent">怎么验证的</strong>：A/B、离线评测集、灰度、线上监控</li>
+                </ol>
+                <p>记不住数字就把数字写在本子上，面试时脱口而出才有说服力。</p>
+              </div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">02</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">主 LangGraph 图长啥样</div>
+              <div class="desc">必须能在纸上／白板上<strong class="hl-accent">随手画出你主项目的 LangGraph 图</strong>，并讲清：
+                <ol>
+                  <li><strong class="hl-accent">有哪些节点</strong>：入口节点、检索／工具节点、LLM 节点、路由／条件节点、结束节点</li>
+                  <li><strong class="hl-accent">每个节点的输入输出</strong>是什么（State 的哪些字段被读、哪些被写回）</li>
+                  <li><strong class="hl-accent">节点之间怎么连</strong>：普通边 vs 条件边，条件分支的判断逻辑</li>
+                  <li><strong class="hl-gold">核心代码实现</strong>：State 定义、条件边函数、工具节点封装、checkpointer／多轮记忆怎么接的 —— 关键片段要能默写</li>
+                </ol>
+                <p><strong class="hl-gold">准备好了记得截个图存在手机里，面试时直接共享屏幕讲，比背口诀强十倍。</strong></p>
+              </div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">03</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">最常问到自己的项目场景题</div>
+              <div class="desc">把<strong class="hl-accent">最常被问到自己项目的问题</strong>列成清单，逐题写好回答（30 秒版 + 2 分钟版各一份）：
+                <div class="chips">
+                  <span class="chip">幻觉怎么解决</span><span class="chip">知识库数据怎么切分</span><span class="chip">检索召回不准怎么办</span><span class="chip">多轮对话怎么记</span><span class="chip">流式输出怎么做</span><span class="chip">并发／超时怎么兜底</span><span class="chip">上线后成本怎么降</span><span class="chip">效果怎么评估</span><span class="chip">模型选型与降级</span><span class="chip">线上问题怎么排查</span>
+                </div>
+                <p><strong class="hl-gold">每道题都要有“没答上来时的兜底话术”</strong>：先说我没直接做过，再说我会怎么定位和解决 —— 有思路比硬编强。</p>
+              </div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">04</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">Vibe Coding 常用的工具和模型</div>
+              <div class="desc">这是当下的<strong class="hl-accent">高频加分公司</strong>，要讲得出<strong class="hl-gold">“你怎么用、给你带来什么提效”</strong>，而不是报菜名：
+                <ol>
+                  <li><strong class="hl-accent">工具链</strong>：终端／IDE 里的编码 Agent（如 Claude Code、Cursor、Copilot、Codex CLI）、MCP 工具与技能、自定义命令与规则、浏览器／终端验证闭环</li>
+                  <li><strong class="hl-accent">模型</strong>：编码 Agent 主力用能力强的模型，批量／简单任务用更快的模型省钱；私有化场景可搭配开源模型（具体版本以官方最新为准）</li>
+                  <li><strong class="hl-gold">方法论</strong>：需求描述 → 生成 → 跑通 → 验证 → 迭代；怎么保证它一次就对（上下文管理、小步提交、回归验证）</li>
+                  <li><strong class="hl-gold">提效量化</strong>：一个需求从 3 天到 3 小时，说清楚你凭什么这么讲</li>
+                </ol>
+                <p>把你的工具清单和真实提效案例补进简历，随口就能答。</p>
+              </div>
+            </div>
+          </label>
+
+        </div>
+      </section>
+
+      <!-- ========== 03 心态 ========== -->
+      <section class="sec" id="sec-mind">
+        <div class="sec-head">
+          <div class="sec-no">03</div>
+          <div class="sec-main">
+            <div class="sec-title">第三步 · 心态</div>
+            <div class="sec-sub">敢字当先！技巧再好，心态塌了也白搭 —— 每天读一遍</div>
+          </div>
+          <div class="sec-cnt">必读</div>
+        </div>
+        <div class="meter"><div class="meter-fill" style="width:100%;background:var(--gold)"></div></div>
+
+        <div class="mottos">
+          <div class="motto">
+            <div class="motto-no">01</div>
+            <div class="motto-text"><span class="em">敢字当先！自信！自信！自信！</span>你不是去求一个机会，你是在提供一个机会。</div>
+          </div>
+          <div class="motto">
+            <div class="motto-no">02</div>
+            <div class="motto-text"><span class="em">底气十足，别人才会认为你有经验</span>。你自己不相信自己，没人会相信你！</div>
+          </div>
+          <div class="motto">
+            <div class="motto-no">03</div>
+            <div class="motto-text"><span class="em">通过的是同事，没通过的只是路人</span>。今天没过的那个，不是你的对手，更不值得你带走情绪。</div>
+          </div>
+          <div class="motto">
+            <div class="motto-no">04</div>
+            <div class="motto-text"><span class="em">面试官否定你一句，不等于你这个人不行</span>。别因为一句话就内向、emo、怀疑自己 —— 复盘的是技术，不是人格。</div>
+          </div>
+          <div class="motto">
+            <div class="motto-no">05</div>
+            <div class="motto-text">战略上<span class="em">藐视一切对手</span>，战术上<span class="em">重视所有复盘</span></div>
+          </div>
+          <div class="motto">
+            <div class="motto-no">06</div>
+            <div class="motto-text">世界就是<span class="em">巨大的草台班子</span></div>
+          </div>
+          <div class="motto">
+            <div class="motto-no">07</div>
+            <div class="motto-text">没人会怀疑你在一线的薪资是<span class="em">18K</span>，所以你在<span class="em">一线城市值得 18K+</span></div>
+          </div>
+          <div class="motto">
+            <div class="motto-no">08</div>
+            <div class="motto-text">忘记你是<span class="em">黑马学生</span>，你是<span class="em">有 4 年经验的 AI 工程师</span></div>
+          </div>
+          <div class="motto">
+            <div class="motto-no">09</div>
+            <div class="motto-text">知行合一，知道了就要做，这叫<span class="em">执行力</span></div>
+          </div>
+          <div class="motto">
+            <div class="motto-no">10</div>
+            <div class="motto-text">你不行动，没人帮你成功，<span class="em">懒惰害怕怂 EMO 会害惨你</span></div>
+          </div>
+          <div class="motto motto-wide">
+            <div class="motto-no">11</div>
+            <div class="motto-text"><span class="poem">去做，害怕也做
+恐惧也做，迷茫也做，
+懒惰也做.
+你可以让一切成为可能。
+人生一定要见一次
+<span class="em">最强版本的自己。</span></span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 04 面试 ========== -->
+      <section class="sec" id="sec-interview">
+        <div class="sec-head">
+          <div class="sec-no">04</div>
+          <div class="sec-main">
+            <div class="sec-title">第四步 · 面试</div>
+            <div class="sec-sub">有技巧地高效面试：细节、节奏、看人下菜碟、临场话术</div>
+          </div>
+          <div class="sec-cnt" id="cnt-interview">0 / 9</div>
+        </div>
+        <div class="meter"><div class="meter-fill" data-fill="interview"></div></div>
+
+        <div class="items">
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">01</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">提前 10 分钟进入</div>
+              <div class="desc"><strong class="hl-accent">提前 10 分钟进入会议／到场</strong>，这两个先收拾好：
+                <ol>
+                  <li><strong class="hl-gold">仪容仪表</strong>：头发、领口、摄像头高度与眼睛平齐、光线打在脸上而不是背后</li>
+                  <li><strong class="hl-gold">背景环境</strong>：安静、无杂乱背景、无嘈杂家人／室友音</li>
+                  <li>提前把简历、项目图、量化指标、STAR 素材摊在手边，别到时候手忙脚乱翻文件</li>
+                </ol>
+              </div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">02</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">面试官进来：面试官您好</div>
+              <div class="desc">面试官一进来就<strong class="hl-accent">主动问好“面试官您好”</strong>，坐姿端正、眼神看镜头（看眼睛）、声音洪亮清楚。
+                <div class="script"><span class="script-tag">开场照抄</span>面试官您好，很高兴有机会参加这次面试。我先简单介绍一下自己，我叫 XXX，做 AI 应用开发 XX 年，最近主要负责……</div>
+              </div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">03</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">视频面试可以加手势、微笑</div>
+              <div class="desc"><strong class="hl-accent">说话时可以配合手势、保持微笑</strong>，讲到重点时点头和停顿。这些“状态信号”会直接传递出你的自信和条理，也防止面试官长时间看到一张面无表情的脸。</div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">04</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">回答不能太完美</div>
+              <div class="desc"><strong class="hl-gold">背书一样的“标准答案”反而可疑</strong>。留一点人味儿：先复述确认一下问题（“我理解您问的是……对吗”），碰到边界就坦白说这块我没直接做过、但会怎么查怎么验证 —— <strong class="hl-accent">真实、有边界感的回答，比滴水不漏更让人信。</strong></div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">05</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">多面量变才会质变</div>
+              <div class="desc"><strong class="hl-gold">多面试几场才会发生质变</strong>。每一场都要复盘并沉淀进下一场：
+                <ul>
+                  <li><strong class="hl-accent">一面</strong>：广度、基础、项目全貌</li>
+                  <li><strong class="hl-accent">二面</strong>：深挖细节、场景设计、追问压力</li>
+                  <li><strong class="hl-accent">三面／主管面</strong>：业务理解、深度、系统与团队视角</li>
+                </ul>
+                <p><strong class="hl-gold">同一道题卡住两次，就要变成第三次能秒杀的标准答案。</strong></p>
+              </div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">06</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">看面试官水平：看人下菜碟</div>
+              <div class="desc"><strong class="hl-accent">面试官水平不同，答法要跟着变：</strong>
+                <ul>
+                  <li><strong class="hl-gold">面试官菜的 → 就一直说、多讲细节、主动给方案和延伸</strong>，你多说一点就是加分项</li>
+                  <li><strong class="hl-gold">面试官强的 → 就说重点</strong>，先给结论再给依据，别硬灌一堆他都知道的东西</li>
+                </ul>
+                <p>判断方法：<strong class="hl-accent">他追着细节问 = 他懂；他只是记着往下走 = 你多说两句他都嫌多。</strong></p>
+              </div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">07</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">重复问题：学会重复面试官的问题</div>
+              <div class="desc">面试官又问了刚问过的问题，<strong class="hl-accent">不要慌、不要重复同一段背好的答案</strong>，用重复问题给自己争取思考时间，顺带确认自己真听懂了：
+                <div class="script"><span class="script-tag">话术</span>您刚才问的是 XXX 问题对吗？……这个问题我是这么理解的：<br>（停顿两秒、组织语言）……<br>您是想问的是这个方向吗？如果是，我再展开说说。</div>
+                <p>实在卡住就说：<strong class="hl-gold">“这个我想想……”</strong> 停顿几秒，比乱讲强一百倍。</p>
+              </div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">08</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">面试官说你回答太简单了</div>
+              <div class="desc">这是<strong class="hl-gold">送分题</strong>——他愿意听你讲。接住这个话头，主动把细节倒出来：
+                <div class="script"><span class="script-tag">话术</span>好的，您刚才问的 XXX 问题，我给您详细介绍下它的细节吧：<br>（先讲整体设计 → 再讲关键实现 → 再讲踩过的坑和量化效果）</div>
+                <p>讲到一半如果卡住，<strong class="hl-accent">就点开“面试狗”添加你准备好的问题／答案，接着往下讲</strong>，别冷场。</p>
+              </div>
+            </div>
+          </label>
+
+          <label class="item">
+            <input type="checkbox">
+            <span class="mark"><span class="num">09</span><span class="dot">✓</span></span>
+            <div class="tip-body">
+              <div class="tip-title">面试结束：主动要反馈、要二面</div>
+              <div class="desc"><strong class="hl-accent">最后这一句话要练熟，它是“临门一脚”</strong>：
+                <div class="script"><span class="script-tag">结束照抄</span>请问我这边面试表现您觉得怎样？请您批评指正。<br><br>咱们什么时候可以约二面呢？</div>
+                <p><strong class="hl-gold">既拿到了当面的反馈，又顺手把二面的时间约上了 —— 这就是主动的人多拿 offer 的原因。</strong></p>
+              </div>
+            </div>
+          </label>
+
+        </div>
+      </section>
+
+      <div class="stamp" id="stamp">33 / 33 · 全部完成</div>
+
+      <div class="colophon">
+        <b>敢写 · 敢投 · 敢面 · 敢聊 · 敢要</b><br>
+        每天打勾一点点，offer 就在不远处
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  (function(){
+    var KEY = 'ydms-interview-handbook-v1';
+    var SECS = ['booking','prep','interview'];
+    var celebrated = false;
+
+    function boxes(s){ return document.querySelectorAll('#sec-' + s + ' .item input'); }
+
+    function update(){
+      var total = 0, done = 0;
+
+      SECS.forEach(function(s){
+        var all = boxes(s);
+        var chk = document.querySelectorAll('#sec-' + s + ' .item input:checked');
+        total += all.length;
+        done += chk.length;
+
+        var pct = all.length ? (chk.length / all.length) * 100 : 0;
+        var fill = document.querySelector('[data-fill="' + s + '"]');
+        if (fill) fill.style.width = pct + '%';
+
+        var cnt = document.getElementById('cnt-' + s);
+        if (cnt) cnt.textContent = chk.length + ' / ' + all.length;
+
+        Array.prototype.forEach.call(all, function(i){
+          i.closest('.item').classList.toggle('done', i.checked);
+        });
+      });
+
+      document.getElementById('done-n').textContent = done;
+      document.getElementById('total-n').textContent = total;
+      document.getElementById('overall').style.width = (total ? (done / total) * 100 : 0) + '%';
+
+      var stamp = document.getElementById('stamp');
+      var full = total > 0 && done === total;
+      stamp.textContent = done + ' / ' + total + ' · 全部完成';
+      stamp.classList.toggle('on', full);
+
+      save();
+    }
+
+    function save(){
+      try {
+        var state = {};
+        SECS.forEach(function(s){
+          state[s] = Array.prototype.map.call(boxes(s), function(cb, i){
+            return cb.checked ? i : -1;
+          }).filter(function(i){ return i >= 0; });
+        });
+        localStorage.setItem(KEY, JSON.stringify(state));
+      } catch (e) { /* 隐私模式下忽略 */ }
+    }
+
+    function load(){
+      try {
+        var raw = localStorage.getItem(KEY);
+        if (!raw) return;
+        var state = JSON.parse(raw);
+        SECS.forEach(function(s){
+          var all = boxes(s);
+          (state[s] || []).forEach(function(i){ if (all[i]) all[i].checked = true; });
+        });
+      } catch (e) { /* 数据损坏则忽略 */ }
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('.item input'), function(cb){
+      cb.addEventListener('change', update);
+    });
+
+    document.getElementById('reset').addEventListener('click', function(){
+      if (!confirm('确定要清空全部打卡记录吗？')) return;
+      Array.prototype.forEach.call(document.querySelectorAll('.item input'), function(cb){ cb.checked = false; });
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      update();
+    });
+
+    load();
+    update();
+  })();
+</script>
+
+</body>
+</html>

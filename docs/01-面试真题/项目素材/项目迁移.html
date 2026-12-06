@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>传统项目 → AI项目 迁移矩阵</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, "Microsoft YaHei", sans-serif; background: #f5f5f0; color: #1a1a1a; padding: 32px; }
+  h1 { font-size: 28px; font-weight: 700; margin-bottom: 6px; color: #111; }
+  .subtitle { font-size: 15px; color: #666; margin-bottom: 28px; }
+  .legend { display: flex; gap: 20px; margin-bottom: 24px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #555; }
+  .legend-dot { width: 14px; height: 14px; border-radius: 3px; }
+  .dot-easy { background: #d1fae5; border: 1px solid #6ee7b7; }
+  .dot-mid { background: #fef3c7; border: 1px solid #fcd34d; }
+  .dot-hard { background: #fee2e2; border: 1px solid #fca5a5; }
+
+  .matrix { width: 100%; border-collapse: separate; border-spacing: 3px; table-layout: fixed; }
+  .matrix th { font-size: 13px; font-weight: 600; padding: 10px 8px; text-align: center; vertical-align: bottom; }
+  .matrix th.col-header { background: #1e293b; color: #fff; border-radius: 6px; line-height: 1.3; }
+  .matrix th.col-sub { background: #334155; color: #cbd5e1; border-radius: 0 0 6px 6px; font-weight: 400; font-size: 11px; padding: 4px 6px; }
+  .matrix th.row-header { background: #1e293b; color: #fff; border-radius: 6px; text-align: left; padding: 12px; font-size: 14px; width: 140px; min-width: 120px; }
+  .matrix th.row-sub { background: #334155; color: #94a3b8; font-weight: 400; font-size: 11px; padding: 2px 12px 8px; display: block; border-radius: 0 0 6px 6px; margin-top: 2px; }
+  .matrix td { padding: 10px; border-radius: 6px; vertical-align: top; cursor: pointer; transition: all 0.15s; position: relative; min-height: 80px; }
+  .matrix td:hover { transform: scale(1.02); box-shadow: 0 4px 12px rgba(0,0,0,0.12); z-index: 2; }
+  .cell-easy { background: #ecfdf5; border: 1px solid #a7f3d0; }
+  .cell-mid { background: #fffbeb; border: 1px solid #fde68a; }
+  .cell-hard { background: #fef2f2; border: 1px solid #fecaca; }
+  .cell-a2a { background: #f5f3ff; border: 1px solid #c4b5fc; }
+  .cell-hybrid { background: #fdf2f8; border: 1px solid #f9a8d4; }
+  .cell-empty { background: #f1f5f9; border: 1px dashed #cbd5e1; color: #94a3b8; font-size: 12px; text-align: center; }
+  .cell-name { font-size: 13px; font-weight: 600; color: #111; margin-bottom: 4px; line-height: 1.3; }
+  .cell-tech { font-size: 11px; color: #555; line-height: 1.4; }
+  .cell-diff { position: absolute; top: 6px; right: 8px; font-size: 11px; }
+  .cell-data { font-size: 10px; color: #777; margin-top: 3px; font-style: italic; }
+
+  .section-title { font-size: 18px; font-weight: 700; margin: 36px 0 16px; color: #1e293b; border-left: 4px solid #3b82f6; padding-left: 12px; }
+  .path-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px 20px; margin-bottom: 12px; }
+  .path-card h4 { font-size: 15px; margin-bottom: 6px; color: #1e293b; }
+  .path-card p { font-size: 13px; color: #555; line-height: 1.6; }
+  .path-card .step { display: inline-block; background: #eff6ff; color: #1d4ed8; font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-right: 4px; font-weight: 600; }
+
+  .tip-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 16px 20px; margin-top: 24px; }
+  .tip-box h4 { font-size: 14px; color: #1d4ed8; margin-bottom: 8px; }
+  .tip-box p { font-size: 13px; color: #333; line-height: 1.7; }
+
+  .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 100; justify-content: center; align-items: center; }
+  .modal-overlay.active { display: flex; }
+  .modal { background: #fff; border-radius: 12px; padding: 28px; max-width: 560px; width: 90%; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+  .modal h3 { font-size: 18px; margin-bottom: 4px; color: #111; }
+  .modal .modal-from { font-size: 13px; color: #666; margin-bottom: 16px; }
+  .modal .modal-section { margin-bottom: 14px; }
+  .modal .modal-section h5 { font-size: 13px; color: #1e293b; margin-bottom: 4px; font-weight: 600; }
+  .modal .modal-section p { font-size: 13px; color: #444; line-height: 1.6; }
+  .modal .close-btn { float: right; background: none; border: none; font-size: 22px; cursor: pointer; color: #999; padding: 0 4px; }
+  .modal .close-btn:hover { color: #333; }
+  .modal .tag { display: inline-block; background: #f1f5f9; color: #475569; font-size: 11px; padding: 2px 8px; border-radius: 4px; margin: 2px; }
+  .modal .diff-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; }
+  .diff-badge.easy { background: #d1fae5; color: #065f46; }
+  .diff-badge.mid { background: #fef3c7; color: #92400e; }
+  .diff-badge.hard { background: #fee2e2; color: #991b1b; }
+</style>
+</head>
+<body>
+
+<h1>传统项目 → AI项目 迁移矩阵</h1>
+<p class="subtitle">18类行业项目 × 7大AI方向 = 126个可落地的简历课题（已全部填充）· 点击单元格查看详情</p>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot dot-easy"></div>入门（1-2周可完成MVP）</div>
+  <div class="legend-item"><div class="legend-dot dot-mid"></div>进阶（3-4周，需一定基础）</div>
+  <div class="legend-item"><div class="legend-dot dot-hard"></div>挑战（需组合多种技术，适合压轴项目）</div>
+</div>
+
+<table class="matrix" id="matrix">
+  <thead>
+    <tr>
+      <th></th>
+      <th class="col-header">RAG 知识问答助手</th>
+      <th class="col-header">Agent 自动化工作流</th>
+      <th class="col-header">语义搜索增强</th>
+      <th class="col-header">智能内容生成</th>
+      <th class="col-header">Multi-Agent 协作平台</th>
+      <th class="col-header">A2A / MCP 协议互通</th>
+      <th class="col-header">混合架构 (LangGraph + A2A)</th>
+    </tr>
+    <tr>
+      <th></th>
+      <th class="col-sub">文档→知识库→问答</th>
+      <th class="col-sub">痛点→工具调用→自动化</th>
+      <th class="col-sub">关键词→向量→混合检索</th>
+      <th class="col-sub">数据→模板→多格式输出</th>
+      <th class="col-sub">多角色→编排→协作</th>
+      <th class="col-sub">跨系统Agent互操作+标准化工具</th>
+      <th class="col-sub">内部多Agent编排+外部A2A互通</th>
+    </tr>
+  </thead>
+  <tbody id="matrix-body"></tbody>
+</table>
+
+<div class="section-title">推荐学习路径</div>
+
+<div class="path-card">
+  <h4><span class="step">路径 A</span> RAG 入门路线（适合零基础第一个AI项目）</h4>
+  <p>选任意传统项目 → <strong>RAG知识问答</strong>（★）→ 跑通文档解析→切片→Embedding→检索→生成全链路 → 再选<strong>语义搜索增强</strong>（★）做混合检索对比实验 → 最后加<strong>Agent</strong>（★★）实现工具调用。三步走，一个项目迭代三次，简历上就是一个完整的成长故事。</p>
+</div>
+
+<div class="path-card">
+  <h4><span class="step">路径 B</span> Agent 进阶路线（适合有LangChain基础）</h4>
+  <p>选<strong>OA/人事/医疗</strong>类项目 → <strong>Agent自动化</strong>（★★）实现单Agent工作流 → 加<strong>语义搜索</strong>（★★）做知识库检索工具 → 升级为<strong>Multi-Agent</strong>（★★★）拆分多角色协作。重点展示Function Calling、状态管理、幂等设计等工程化能力。</p>
+</div>
+
+<div class="path-card">
+  <h4><span class="step">路径 C</span> 全栈AI路线（适合冲刺高薪岗位）</h4>
+  <p>选<strong>电商/CRM</strong>类项目 → 从<strong>RAG</strong>（★）起步 → 加<strong>内容生成</strong>（★★）→ 升级为<strong>Agent</strong>（★★）→ 最终做成<strong>Multi-Agent平台</strong>（★★★）。四个阶段对应简历上的四个项目经历，技术栈逐步叠加，面试时讲"从一个项目演进到完整平台"。</p>
+</div>
+
+<div class="tip-box">
+  <h4>给学生的核心建议</h4>
+  <p>
+    1. <strong>不要从零做新项目</strong>，拿你已经写完的课设/实训/毕设来改造，业务逻辑不用重写，只加AI层。<br>
+    2. <strong>第一个项目选RAG</strong>，因为数据好找、效果直观、面试好讲。别一上来就搞Multi-Agent。<br>
+    3. <strong>数据源决定项目质量</strong>。同样的RAG架构，用10页PDF和用200页行业文档，面试含金量完全不同。<br>
+    4. <strong>每个项目至少一个"可量化成果"</strong>。比如"检索准确率从BM25的67%提升到混合检索的89%"，比"实现了RAG系统"强十倍。<br>
+    5. <strong>三个项目足够</strong>。一个RAG（证明基础）、一个Agent（证明工程化）、一个Multi-Agent（证明架构能力）。不要贪多。
+  </p>
+</div>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal">
+    <button class="close-btn" onclick="closeModal()">&times;</button>
+    <h3 id="modal-title"></h3>
+    <div class="modal-from" id="modal-from"></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const data = [
+  {
+    project: "电商/商城系统",
+    desc: "商品管理、订单、购物车、用户评价",
+    cells: [
+      { name: "商品导购问答助手", diff: "easy", tech: "BGE-M3 + Milvus + Reranker", data: "商品详情页、FAQ、退换货政策PDF", desc: "将商品详情、规格参数、用户评价、售后政策等文档构建为向量知识库，实现多品类智能导购问答。支持多轮对话、意图分流（商品咨询 vs 售后政策）。", pipeline: "文档解析 → 递归分块 → BGE-M3双向量 → Milvus存储 → Reranker精排 → Qwen生成", tools: "LangChain, Milvus, BGE-M3, BGE-Reranker, FastAPI, WebSocket" , ref: "https://github.com/PeterH0323/Streamer-Sales | https://github.com/1Panel-dev/MaxKB"},
+      { name: "智能客服工单Agent", diff: "mid", tech: "LangGraph + Function Calling", data: "订单数据库、物流API、售后规则", desc: "将查订单、查物流、申请退款、换货等高频操作封装为工具，Agent自动识别用户意图并调用对应工具完成操作，低置信度转人工。", pipeline: "意图识别 → 条件路由 → 工具调用(查订单/查物流/提交退款) → 结果组装 → SSE流式返回", tools: "LangGraph, Function Calling, Pydantic, MySQL, Redis, SSE", ref: "https://github.com/agiresearch/AgentRecSys"},
+      { name: "商品语义搜索引擎", diff: "easy", tech: "BGE-M3 + BM25 混合检索", data: "商品标题、描述、属性、评价", desc: "替换商城原有的关键词搜索为语义搜索，支持自然语言查询（如'适合跑步的轻便鞋子'），对比BM25与混合检索的召回率差异。", pipeline: "Query → BM25精确匹配 + BGE-M3语义匹配 → RRF融合 → Reranker精排 → Top-K返回", tools: "BGE-M3, BM25, Milvus, RRF, FastAPI", ref: "https://github.com/milvus-io/milvus"},
+      { name: "商品文案批量生成器", diff: "mid", tech: "结构化输出 + 模板引擎", data: "商品属性、竞品Listing、SEO关键词库", desc: "输入商品基础信息，自动生成多平台（淘宝/京东/拼多多）风格的商品标题、五点描述、详情页文案，支持SEO关键词嵌入和多语言翻译。", pipeline: "商品信息抽取 → 平台模板检索 → LLM结构化生成 → 违禁词校验 → 多格式输出", tools: "LangChain, Pydantic, Qwen, JSON Schema", ref: "https://github.com/Alibaba-NLP/EcomGPT"},
+      { name: "电商运营多Agent中台", diff: "hard", tech: "Orchestrator + 4 Agent注册表", data: "商品库+订单库+评论库+营销素材库", desc: "构建售前客服Agent、订单履约Agent、评论审核Agent、营销文案Agent，通过Orchestrator统一入口自动路由，支持新业务线即插即用。", pipeline: "用户输入 → Orchestrator意图路由 → Agent注册表分发 → 各Agent独立处理 → 统一响应契约 → SSE流式返回", tools: "LangGraph Multi-Agent, Function Calling, Milvus, BERT, SSE, Docker", ref: "https://github.com/camel-ai/owl"},
+      { name: "跨平台电商Agent互操作", diff: "hard", tech: "A2A + MCP工具标准化", data: "淘宝/京东/Amazon/Shopify各平台Agent Card + 商品API/订单API/支付API", desc: "不同电商平台的Agent通过A2A协议互相发现和委派任务（如跨平台比价Agent委派库存查询、Amazon Agent委派Shopify上架），MCP将各平台API封装为标准化工具（商品查询、订单创建、物流跟踪），实现跨平台电商Agent即插即用。", pipeline: "Agent Card发现 → A2A任务委派(跨平台比价/库存同步) → MCP工具调用(商品API/订单API) → 结果回传 → 跨平台数据整合", tools: "A2A Protocol, MCP Server, FastMCP, a2a-python, LangGraph", ref: "https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers | https://github.com/google-agentic-commerce/a2a-x402" }
+    ,
+      { name: "电商混合智能中台", diff: "hard", tech: "LangGraph编排 + A2A + MCP", data: "商品库+订单库+评论库+营销素材库+供应商Agent Card+物流Agent Card", desc: "内部用LangGraph编排商品Agent、订单Agent、客服Agent、营销Agent共享state和memory，Orchestrator统一路由；对外通过A2A向供应商Agent委派库存查询/补货任务、向物流Agent委派配送任务，MCP封装各平台API为标准工具。面试亮点：内部紧耦合+外部松耦合的分层设计。", pipeline: "用户请求 → 内部Orchestrator路由 → LangGraph Agent协作(共享state) → 需外部数据时A2A委派供应商/物流Agent → MCP调用标准工具 → 结果汇总SSE返回", tools: "LangGraph, A2A Protocol, MCP Server, FastMCP, Milvus, Redis, SSE", ref: "https://github.com/langchain-ai/langgraph | https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers" }
+    ]
+  },
+  {
+    project: "图书管理系统",
+    desc: "馆藏管理、借阅记录、读者服务",
+    cells: [
+      { name: "图书馆政策问答助手", diff: "easy", tech: "RAG全链路", data: "借阅规则、开馆时间、罚款政策、读者指南", desc: "将图书馆各类规章制度、服务指南构建为知识库，回答'能借几本书''逾期罚款怎么算''如何预约研讨室'等高频问题。", pipeline: "PDF/网页解析 → 分块 → Embedding → 向量库 → 检索 → LLM生成", tools: "LangChain, BGE-M3, Milvus, FastAPI" , ref: "https://github.com/chatchat-space/Langchain-Chatchat"},
+      { name: "借阅逾期处理Agent", diff: "mid", tech: "LangGraph + 工具调用", data: "借阅记录数据库、罚款规则、读者信息", desc: "自动查询借阅状态、计算逾期天数和罚款金额、发送催还通知、办理续借，全流程自动化。", pipeline: "读者请求 → 查询借阅记录 → 计算罚款 → 生成通知 → 更新数据库", tools: "LangGraph, Function Calling, MySQL, FastAPI", ref: "https://gitee.com/Rourf-Qiu/vue_-book-manage-system"},
+      { name: "馆藏语义检索系统", diff: "easy", tech: "向量检索 + 推荐算法", data: "书名、简介、目录、分类号、读者评价", desc: "支持自然语言找书（如'关于量子计算入门的通俗读物'），基于书籍简介和目录做语义匹配，替代传统ISBN/书名搜索。", pipeline: "Query → BGE-M3编码 → Milvus语义匹配 → 相关度排序 → 返回推荐列表", tools: "BGE-M3, Milvus, FastAPI", ref: "https://github.com/recommenders-team/recommenders"},
+      { name: "读书笔记/书评生成器", diff: "easy", tech: "LLM + 结构化输出", data: "书籍元数据、目录、精彩摘录", desc: "输入书名或ISBN，自动生成结构化读书笔记模板、精彩章节推荐、相关书籍推荐，支持导出Markdown/PDF。", pipeline: "书籍信息检索 → 目录分析 → LLM生成笔记框架 → 精彩摘录推荐", tools: "LangChain, Pydantic, Qwen"},
+      { name: "智慧图书馆Multi-Agent服务平台", diff: "hard", tech: "Orchestrator + 4 Agent协作", data: "馆藏数据库+读者借阅记录+学科资源+新书通报", desc: "构建参考咨询Agent(知识问答与文献检索)、馆藏建设Agent(采购推荐与新书预测)、阅读推广Agent(读书活动策划与主题书单生成)、学科服务Agent(科研辅助与论文分析)，通过Orchestrator按读者身份(普通读者/学生/科研人员)自动路由到对应Agent，各Agent独立调用工具并将结果汇总。", pipeline: "读者请求 → Orchestrator身份识别+意图分类 → Agent路由(咨询/采购/推广/学科) → 各Agent工具调用 → 结果汇总 → SSE返回", tools: "LangGraph Multi-Agent, Function Calling, Milvus, BGE-M3, MySQL, SSE" },
+      { name: "跨馆际Agent协作网络", diff: "hard", tech: "A2A + MCP工具标准化", data: "多图书馆Agent Card + OPAC查询API/数据库API/馆际互借API", desc: "多所高校/公共图书馆的Agent通过A2A协议实现馆际互借请求、联合目录检索、跨馆参考咨询。MCP将OPAC查询、电子数据库检索、借阅记录访问封装为标准工具，任何图书馆Agent都能即插即用接入网络。", pipeline: "读者请求 → 本馆Agent → A2A发现其他馆Agent → 跨馆联合检索(MCP工具) → 馆际互借委派 → 结果汇总", tools: "A2A Protocol, MCP Server, FastMCP, a2a-python", ref: "https://github.com/google/A2A | https://github.com/a2aproject/a2a-samples" }
+    ,
+      { name: "智慧图书馆混合架构", diff: "hard", tech: "LangGraph编排 + A2A + MCP", data: "馆藏数据库+读者借阅记录+学科资源+跨馆Agent Card+电子资源MCP工具", desc: "内部LangGraph编排参考咨询Agent、馆藏建设Agent、阅读推广Agent、学科服务Agent，共享读者画像和馆藏数据；对外A2A发现其他图书馆Agent实现馆际互借和联合检索，MCP封装OPAC查询、数据库检索为标准工具。", pipeline: "读者请求 → 内部Orchestrator身份路由 → LangGraph Agent协作(共享馆藏state) → 跨馆需求时A2A委派其他馆Agent → MCP调用OPAC/数据库工具 → 汇总返回", tools: "LangGraph, A2A Protocol, MCP Server, FastMCP, Milvus, MySQL, SSE", ref: "https://github.com/langchain-ai/langgraph | https://github.com/google/A2A | https://github.com/a2aproject/a2a-samples" }
+    ]
+  },
+  {
+    project: "OA/办公自动化",
+    desc: "审批流、公告、日程、文档管理",
+    cells: [
+      { name: "企业制度问答RAG", diff: "easy", tech: "RAG + 多格式文档解析", data: "员工手册、报销制度、考勤规则、IT规范", desc: "将企业内部各类制度文档（PDF/Word/图片扫描件）构建为知识库，员工用自然语言提问，如'出差住宿标准是多少''年假怎么计算'。", pipeline: "多格式解析(含OCR) → 递归分块 → BGE-M3 → Milvus → Reranker → LLM", tools: "LangChain, BGE-M3, RapidOCR, Milvus, FastAPI" , ref: "https://github.com/infiniflow/ragflow | https://gitee.com/fit2cloud-feizhiyun/MaxKB"},
+      { name: "报销审批Agent", diff: "mid", tech: "LangGraph + HitL", data: "报销规则、发票数据、审批链配置", desc: "自动校验发票合规性、计算报销金额、匹配审批链、提交审批流程，不合规项自动标注并退回修改。", pipeline: "发票上传 → OCR识别 → 规则校验 → 金额计算 → 审批链匹配 → 提交/退回", tools: "LangGraph, Function Calling, RapidOCR, MySQL, HitL", ref: "https://github.com/langgenius/dify"},
+      { name: "企业文档语义搜索", diff: "easy", tech: "向量检索 + 权限过滤", data: "内部Wiki、制度文件、会议纪要、项目文档", desc: "替代OA系统自带的关键词搜索，支持语义检索内部文档，并根据用户部门/权限过滤结果。", pipeline: "Query → BGE-M3编码 → Milvus检索 → 权限过滤 → 结果返回", tools: "BGE-M3, Milvus, FastAPI, RBAC", ref: "https://github.com/neuml/txtai"},
+      { name: "会议纪要自动生成", diff: "mid", tech: "语音转文字 + LLM摘要", data: "会议录音/转写文本、参会人列表、议题列表", desc: "输入会议录音转写文本，自动提取议题、讨论要点、决议事项、待办任务及责任人，生成结构化会议纪要。", pipeline: "录音转写 → 文本清洗 → LLM议题分割 → 要点提取 → 决议/待办抽取 → 格式化输出", tools: "Whisper(可选), LangChain, Pydantic, Qwen", ref: "https://github.com/Zackriya-Solutions/meetily"},
+      { name: "行政服务Multi-Agent", diff: "hard", tech: "Orchestrator + N Agent", data: "各行政系统API+制度文档", desc: "IT报修Agent、会议室预约Agent、办公用品申领Agent、HR政策Agent，统一入口自动路由到对应Agent处理。", pipeline: "员工请求 → Orchestrator意图分类 → Agent路由 → 各Agent工具调用 → 统一响应", tools: "LangGraph Multi-Agent, Function Calling, Milvus, FastAPI", ref: "https://github.com/crewAIInc/crewAI"},
+      { name: "企业Agent工具标准化平台", diff: "hard", tech: "A2A + MCP统一工具层", data: "企业各系统Agent Card + 日历/邮件/审批/IM/HR等MCP工具", desc: "用MCP统一封装企业内部所有系统工具（日历预约、邮件发送、审批提交、IM通知、HR查询），各部门Agent（IT/HR/财务/行政）通过A2A互相委派任务。新员工Agent只需接入MCP工具层即可使用所有企业能力，无需逐个对接系统。", pipeline: "员工请求 → 部门Agent处理 → A2A委派其他部门Agent → MCP调用标准工具(日历/邮件/审批) → 跨部门协作完成", tools: "A2A Protocol, MCP Server, FastMCP, a2a-python, LangGraph", ref: "https://github.com/google/A2A | https://github.com/PrefectHQ/fastmcp | https://github.com/modelcontextprotocol/python-sdk" }
+    ,
+      { name: "企业混合智能办公平台", diff: "hard", tech: "LangGraph编排 + A2A + MCP", data: "各行政系统API+制度文档+企业SaaS Agent Card+日历/邮件/审批MCP工具", desc: "内部LangGraph编排IT报修Agent、会议室Agent、办公用品Agent、HR政策Agent，共享员工信息和系统状态；对外A2A对接企业SaaS合作伙伴Agent（如钉钉/飞书/企业微信Agent），MCP统一封装日历、邮件、审批、IM等工具。", pipeline: "员工请求 → 内部Orchestrator意图分类 → LangGraph Agent协作 → 跨系统需求时A2A委派SaaS Agent → MCP调用标准办公工具 → 结果汇总", tools: "LangGraph, A2A Protocol, MCP Server, FastMCP, Milvus, FastAPI, SSE", ref: "https://github.com/langchain-ai/langgraph | https://github.com/PrefectHQ/fastmcp | https://github.com/google/A2A" }
+    ]
+  },
+  {
+    project: "外卖/点餐平台",
+    desc: "商家管理、菜品、订单、配送、评价",
+    cells: [
+      { name: "点餐推荐问答助手", diff: "easy", tech: "RAG + 条件检索", data: "菜单、食材、口味标签、过敏原信息、用户评价", desc: "顾客用自然语言描述需求（如'不吃辣、预算30以内、想吃得健康'），系统从菜单中匹配推荐并解释理由。", pipeline: "用户描述 → 意图解析 → 菜单向量检索 + 规则过滤 → LLM推荐话术生成", tools: "LangChain, BGE-M3, Milvus, FastAPI" , ref: "https://github.com/Alfoaz/food-recommender"},
+      { name: "订单异常处理Agent", diff: "mid", tech: "LangGraph + 工具调用", data: "订单数据库、商家状态、骑手位置API", desc: "自动处理催单、退款、错送、漏送等异常场景，查询订单状态→判断责任方→执行补偿方案，复杂情况转人工。", pipeline: "用户投诉 → 订单查询 → 异常分类 → 责任判定 → 补偿方案执行 → 结果通知", tools: "LangGraph, Function Calling, MySQL, SSE", ref: "https://github.com/n8n-io/n8n"},
+      { name: "菜品语义搜索引擎", diff: "easy", tech: "Embedding + 混合检索", data: "菜品名称、描述、食材、口味标签、评价", desc: "支持'想吃酸酸的、有汤的、暖和的菜'这类自然语言搜索，替代标签筛选。", pipeline: "Query → BGE-M3语义匹配 + 标签精确过滤 → 融合排序 → 返回", tools: "BGE-M3, Milvus, FastAPI", ref: "https://github.com/openai/openai-cookbook"},
+      { name: "商家营销文案生成", diff: "easy", tech: "LLM + 结构化输出", data: "菜品信息、平台规则、竞品文案", desc: "为商家自动生成菜品描述、套餐推荐语、节日营销文案，适配不同平台风格（美团/饿了么/抖音外卖）。", pipeline: "菜品信息 → 平台风格模板 → LLM生成 → 违禁词检查 → 输出", tools: "LangChain, Pydantic, Qwen"},
+      { name: "外卖运营Multi-Agent中台", diff: "hard", tech: "Orchestrator + 4 Agent协作", data: "订单库+商家库+骑手状态+用户画像+评价数据", desc: "构建接单调度Agent(订单分配与骑手路径优化)、品控巡检Agent(商家出餐超时/差评预警/食品安全监控)、用户关怀Agent(催单安抚/补偿方案/复购引导)、商家运营Agent(菜单优化建议/定价策略/活动报名)，通过Orchestrator按角色(平台运营/商家/骑手)自动路由。", pipeline: "角色请求 → Orchestrator角色+意图识别 → Agent路由(调度/品控/关怀/运营) → 各Agent数据查询+决策 → 结果汇总 → SSE返回", tools: "LangGraph Multi-Agent, Function Calling, MySQL, Redis, Milvus, SSE, Docker" , ref: "https://github.com/microsoft/autogen"},
+      { name: "平台-商家-骑手Agent互通", diff: "hard", tech: "A2A三方Agent互操作", data: "平台Agent/商家Agent/骑手Agent的Agent Card + 订单/位置/支付MCP工具", desc: "外卖平台Agent、商家Agent、骑手Agent通过A2A协议互相发现和通信：平台Agent委派商家Agent确认出餐、委派骑手Agent执行配送；商家Agent通过MCP调用订单管理工具；骑手Agent通过MCP调用导航和位置上报工具。三方Agent松耦合、可独立升级。", pipeline: "用户下单 → 平台Agent → A2A委派商家Agent(出餐确认) → A2A委派骑手Agent(配送) → MCP调用工具(导航/位置/支付) → 状态同步", tools: "A2A Protocol, MCP Server, FastMCP, a2a-python", ref: "https://github.com/google/A2A | https://github.com/a2aproject/a2a-python | https://github.com/modelcontextprotocol/servers" }
+    ,
+      { name: "外卖混合智能调度平台", diff: "hard", tech: "LangGraph编排 + A2A三方互操作", data: "订单库+商家库+骑手状态+用户画像+商家Agent Card+骑手Agent Card+导航/支付MCP工具", desc: "内部LangGraph编排调度Agent、品控Agent、关怀Agent、运营Agent，共享订单状态和骑手位置；对外A2A向商家Agent委派出餐确认、向骑手Agent委派配送任务，MCP封装导航、位置上报、支付为标准工具。三方Agent松耦合可独立升级。", pipeline: "用户下单 → 内部Orchestrator → LangGraph Agent协作(调度/品控/关怀/运营) → A2A委派商家Agent(出餐)/骑手Agent(配送) → MCP调用导航/支付工具 → 状态同步", tools: "LangGraph, A2A Protocol, MCP Server, FastMCP, a2a-python, Redis, SSE", ref: "https://github.com/langchain-ai/langgraph | https://github.com/google/A2A | https://github.com/a2aproject/a2a-python" }
+    ]
+  },
+  {
+    project: "在线教育平台",
+    desc: "课程管理、视频、作业、考试、学习记录",
+    cells: [
+      { name: "课程答疑RAG助手", diff: "easy", tech: "RAG + 多轮对话", data: "课件PPT/PDF、教材、FAQ、历年问答记录", desc: "学生针对课程内容提问，系统从课件、教材中检索相关内容并生成解答，支持追问和上下文记忆。", pipeline: "课件解析 → 分块 → BGE-M3 → Milvus → 检索 → LLM解答 → 多轮Memory", tools: "LangChain, BGE-M3, Milvus, FastAPI, Memory" , ref: "https://github.com/chatchat-space/Langchain-Chatchat | https://github.com/rag-web-ui/rag-web-ui"},
+      { name: "作业批改与反馈Agent", diff: "mid", tech: "LangGraph + LLM评估", data: "题目库、学生提交、评分标准、参考答案", desc: "自动批改主观题，根据评分标准给出分数和针对性反馈，标注知识薄弱点并推荐对应课程章节。", pipeline: "学生提交 → 答案提取 → 评分标准检索 → LLM评分+反馈 → 薄弱点分析 → 学习建议", tools: "LangGraph, Function Calling, Milvus, Qwen", ref: "https://github.com/pickstar-2002/homework-grading-mcp"},
+      { name: "知识点语义检索", diff: "easy", tech: "向量检索 + 知识图谱", data: "课件、教材、笔记、知识点标注", desc: "学生输入模糊描述（如'那个关于概率的公式'），语义匹配到具体课件页码和教材章节。", pipeline: "Query → BGE-M3编码 → 课件分块向量 → 语义匹配 → 定位到具体页码", tools: "BGE-M3, Milvus, FastAPI", ref: "https://github.com/Egonex-AI/Understand-Anything"},
+      { name: "个性化学习路径生成", diff: "mid", tech: "LLM + 学习数据分析", data: "课程大纲、学习记录、考试成绩、薄弱知识点", desc: "分析学生学习数据和薄弱点，结合课程大纲自动生成个性化学习路径和推荐练习。", pipeline: "学习数据收集 → 薄弱点诊断 → 大纲检索 → LLM路径规划 → 推荐资源匹配", tools: "LangChain, Pydantic, MySQL, Qwen", ref: "https://github.com/datawhalechina/Agent-Learning-Hub"},
+      { name: "智能教学助手平台", diff: "hard", tech: "Multi-Agent + 角色分工", data: "课件库+题库+学情数据+答疑记录", desc: "备课Agent(辅助教师准备课件)、答疑Agent(自动回答学生问题)、批改Agent(作业考试自动评分)、学情Agent(分析学习数据预警)，教师通过统一入口调度。", pipeline: "教师/学生请求 → 角色识别 → Agent路由 → 各Agent独立处理 → 结果汇总", tools: "LangGraph Multi-Agent, Function Calling, Milvus, BERT, SSE", ref: "https://github.com/microsoft/autogen | https://github.com/camel-ai/camel"},
+      { name: "跨校Agent资源共享网络", diff: "hard", tech: "A2A + MCP教育资源标准化", data: "多院校Agent Card + 课程API/题库API/学情API(MCP工具)", desc: "多所高校的教学Agent通过A2A实现跨校课程推荐、学分互认查询、联合毕业设计指导。MCP将各校的LMS(学习管理系统)、题库、学情数据封装为标准工具，任何院校Agent都能标准化访问他校教学资源。", pipeline: "学生需求 → 本校Agent → A2A发现他校Agent → 跨校课程推荐/学分查询(MCP工具) → 结果整合返回", tools: "A2A Protocol, MCP Server, FastMCP, a2a-python", ref: "https://github.com/google/A2A | https://github.com/a2aproject/a2a-samples | https://github.com/PrefectHQ/fastmcp" }
+    ,
+      { name: "教育混合智能服务平台", diff: "hard", tech: "LangGraph编排 + A2A + MCP", data: "课程库+学习记录+题库+学校Agent Card+出版社Agent Card+教务MCP工具", desc: "内部LangGraph编排辅导Agent、评估Agent、答疑Agent、内容Agent，共享学生画像和学习进度；对外A2A对接学校教务Agent获取课表/成绩、对接出版社Agent获取教辅资源，MCP封装教务查询、作业提交为标准工具。", pipeline: "学生请求 → 内部Orchestrator → LangGraph Agent协作(辅导/评估/答疑/内容) → A2A委派学校Agent(教务)/出版社Agent(资源) → MCP调用教务/作业工具 → 汇总", tools: "LangGraph, A2A Protocol, MCP Server, FastMCP, Milvus, MySQL, SSE", ref: "https://github.com/langchain-ai/langgraph | https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers" }
+    ]
+  },
+  {
+    project: "社区/论坛系统",
+    desc: "帖子、评论、用户、版块、消息通知",
+    cells: [
+      { name: "社区知识库RAG", diff: "easy", tech: "RAG + UGC内容清洗", data: "精华帖、FAQ、版规、高赞回答", desc: "将社区精华内容构建为知识库，新用户提问时自动从历史精华帖中检索答案，减少重复提问。", pipeline: "帖子爬取 → 质量过滤 → 分块 → BGE-M3 → Milvus → 检索 → LLM整合回答", tools: "LangChain, BGE-M3, Milvus, FastAPI" , ref: "https://github.com/infiniflow/ragflow | https://gitee.com/smarthhl/langchain-chatchat"},
+      { name: "内容审核Agent", diff: "mid", tech: "LangGraph + BERT分类", data: "帖子/评论文本、违规规则库、历史审核记录", desc: "自动检测广告、引战、色情、政治敏感等违规内容，高风险直接拦截，低置信度进入人工复核队列。", pipeline: "新内容提交 → BERT多标签分类 → 规则库校验 → 风险等级判定 → 拦截/放行/人工复核", tools: "LangGraph, BERT, Function Calling, MySQL", ref: "https://github.com/NVIDIA-NeMo/Guardrails"},
+      { name: "帖子语义搜索引擎", diff: "easy", tech: "向量检索 + 时间衰减", data: "全量帖子标题+正文+标签", desc: "替代关键词搜索，支持自然语言找帖子（如'之前有人讨论过Redis集群踩坑的帖子吗'）。", pipeline: "Query → BGE-M3编码 → Milvus语义匹配 → 时间衰减加权 → 排序返回", tools: "BGE-M3, Milvus, FastAPI", ref: "https://github.com/neuml/txtai"},
+      { name: "帖子摘要与标签生成", diff: "easy", tech: "LLM + 结构化输出", data: "帖子正文、版块分类、现有标签体系", desc: "自动为长帖生成摘要、提取关键词标签、分类到对应版块，提升内容组织效率。", pipeline: "帖子正文 → LLM摘要生成 → 关键词提取 → 标签匹配 → 版块分类", tools: "LangChain, Pydantic, Qwen"},
+      { name: "社区智能运营Multi-Agent平台", diff: "hard", tech: "Leader Agent + 4 Worker Agent", data: "帖子库+用户画像+版规库+热点数据+广告样本", desc: "参考'1个Leader+多个Worker'内容生产架构：内容创作Agent(热帖生成/精华整理/周报编写)、审核合规Agent(广告/引战/敏感内容检测)、用户互动Agent(自动回复新手提问/引导关注/活跃度提升)、活动策划Agent(话题征集/投票/打卡活动生成)，Leader Agent负责接收运营需求、拆解任务并协调各Worker执行。", pipeline: "运营需求 → Leader Agent任务拆解 → Worker Agent并行执行(创作/审核/互动/策划) → Leader汇总审核 → 结果输出", tools: "LangGraph Multi-Agent, Function Calling, BERT, Milvus, MySQL, SSE" , ref: "https://github.com/zhayujie/CowAgent | https://github.com/floodsung/gongzhonghao_agent_team"},
+      { name: "跨平台社区Agent互联", diff: "hard", tech: "A2A + MCP内容工具标准化", data: "多平台Agent Card(微信/微博/小红书/论坛) + 内容发布/审核/数据分析MCP工具", desc: "不同社交平台的运营Agent通过A2A实现内容同步、跨平台数据聚合、统一用户画像。MCP将各平台的内容发布、评论管理、数据分析API封装为标准工具，运营Agent可一次操作多平台。", pipeline: "运营需求 → 主控Agent → A2A委派各平台Agent → MCP调用标准工具(发布/审核/分析) → 跨平台数据汇总", tools: "A2A Protocol, MCP Server, FastMCP, a2a-python", ref: "https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers" }
+    ,
+      { name: "社区混合智能运营平台", diff: "hard", tech: "LangGraph编排 + A2A + MCP", data: "帖子库+用户画像+审核规则+跨平台Agent Card+内容管理MCP工具", desc: "内部LangGraph编排审核Agent、推荐Agent、运营Agent、成员Agent，共享社区内容和用户行为数据；对外A2A对接跨平台内容分发Agent和第三方数据分析Agent，MCP封装内容发布、用户管理、数据统计为标准工具。", pipeline: "用户行为 → 内部Orchestrator → LangGraph Agent协作(审核/推荐/运营/成员) → 跨平台需求时A2A委派分发Agent → MCP调用内容管理工具 → 汇总", tools: "LangGraph, A2A Protocol, MCP Server, FastMCP, Milvus, Redis, SSE", ref: "https://github.com/langchain-ai/langgraph | https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers" }
+    ]
+  },
+  {
+    project: "CRM/客户管理",
+    desc: "客户信息、跟进记录、商机、合同、报表",
+    cells: [
+      { name: "产品知识问答RAG", diff: "easy", tech: "RAG + 多轮对话", data: "产品手册、报价单、技术方案、竞品对比", desc: "销售人员用自然语言查询产品信息（如'A产品和B产品有什么区别''XX功能的限制是什么'），替代翻阅大量文档。", pipeline: "产品文档解析 → 分块 → BGE-M3 → Milvus → 检索 → LLM回答", tools: "LangChain, BGE-M3, Milvus, FastAPI" , ref: "https://github.com/WuKongOpenSource/Wukong-AICRM | https://gitee.com/cskefu/cskefu"},
+      { name: "客户跟进提醒Agent", diff: "mid", tech: "LangGraph + 定时任务", data: "客户数据库、跟进记录、合同到期时间", desc: "自动分析客户状态，生成跟进建议，到期自动提醒，长期未跟进客户自动预警。", pipeline: "定时扫描 → 客户状态分析 → 跟进建议生成 → 到期提醒 → 预警通知", tools: "LangGraph, Function Calling, MySQL, APScheduler", ref: "https://gitee.com/shuchuangwanwei/ai-crm"},
+      { name: "客户/商机语义搜索", diff: "easy", tech: "向量检索", data: "客户信息、跟进记录、沟通历史、商机描述", desc: "支持'上个月聊过ERP需求的那个客户''对价格敏感的制造业客户'等模糊查询。", pipeline: "Query → BGE-M3编码 → 客户记录向量匹配 → 排序返回", tools: "BGE-M3, Milvus, FastAPI", ref: "https://github.com/oceanbase/seekdb"},
+      { name: "销售邮件/方案生成器", diff: "mid", tech: "LLM + 客户画像", data: "客户需求记录、产品方案模板、历史成交案例", desc: "根据客户画像和需求，自动生成个性化销售邮件、技术方案摘要、报价说明。", pipeline: "客户信息检索 → 需求分析 → 方案模板匹配 → LLM个性化生成 → 格式化输出", tools: "LangChain, Pydantic, Milvus, Qwen", ref: "https://github.com/filip-michalsky/SalesGPT"},
+      { name: "智能CRM协作平台", diff: "hard", tech: "Multi-Agent + 数据驱动", data: "客户库+产品库+合同库+沟通记录", desc: "客户洞察Agent(分析客户画像)、商机推进Agent(自动推进销售阶段)、方案生成Agent(定制技术方案)、风险预警Agent(流失风险/回款风险)，销售通过对话式交互完成日常操作。", pipeline: "销售请求 → 意图识别 → Agent路由 → 数据查询+分析 → 结果整合返回", tools: "LangGraph Multi-Agent, Function Calling, Milvus, MySQL, SSE", ref: "https://github.com/twentyhq/twenty"},
+      { name: "跨系统客户Agent协作", diff: "hard", tech: "A2A + MCP客户工具标准化", data: "销售Agent/客服Agent/市场Agent的Agent Card + CRM/邮件/电话/工单MCP工具", desc: "销售Agent、客服Agent、市场Agent通过A2A互相传递客户上下文（如销售Agent将客户意向传递给客服Agent做售后跟进），MCP将CRM读写、邮件发送、电话拨打、工单创建封装为标准工具，新Agent接入即可获取完整客户交互能力。", pipeline: "客户交互 → 接入Agent → A2A传递客户上下文给其他Agent → MCP调用工具(CRM/邮件/工单) → 跨Agent协作完成服务", tools: "A2A Protocol, MCP Server, FastMCP, a2a-python", ref: "https://github.com/google/A2A | https://github.com/PrefectHQ/fastmcp | https://github.com/modelcontextprotocol/python-sdk" }
+    ,
+      { name: "CRM混合智能客户平台", diff: "hard", tech: "LangGraph编排 + A2A + MCP", data: "客户库+跟进记录+产品库+合作伙伴Agent Card+客户自有Agent Card+CRM MCP工具", desc: "内部LangGraph编排获客Agent、跟进Agent、服务Agent、分析Agent，共享客户画像和交互历史；对外A2A对接客户自有Agent（客户授权后自动获取偏好）和合作伙伴Agent（联合营销），MCP封装CRM操作为标准工具。", pipeline: "客户交互 → 内部Orchestrator → LangGraph Agent协作(获客/跟进/服务/分析) → A2A对接客户Agent(偏好)/伙伴Agent(联合营销) → MCP调用CRM工具 → 汇总", tools: "LangGraph, A2A Protocol, MCP Server, FastMCP, Milvus, MySQL, SSE", ref: "https://github.com/langchain-ai/langgraph | https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers" }
+    ]
+  },
+  {
+    project: "医疗挂号系统",
+    desc: "科室、医生、排班、挂号、电子病历",
+    cells: [
+      { name: "就诊指南问答RAG", diff: "easy", tech: "RAG + 多格式解析", data: "就诊流程、医保政策、科室介绍、检查须知", desc: "患者咨询'做胃镜前要准备什么''医保报销比例多少''骨科哪个医生擅长关节置换'等问题，从医院文档中检索回答。", pipeline: "医院文档解析(含OCR) → 分块 → BGE-M3 → Milvus → 检索 → LLM回答", tools: "LangChain, BGE-M3, RapidOCR, Milvus" , ref: "https://github.com/Kenton-Yu/ChatDoctor"},
+      { name: "智能分诊导诊Agent", diff: "mid", tech: "LangGraph + 症状分析", data: "科室-疾病映射表、医生排班、挂号余量", desc: "患者描述症状后，Agent自动分析可能科室、推荐医生、查询排班余量并协助预约，必要时提醒紧急情况就医。", pipeline: "症状描述 → 科室匹配 → 医生推荐 → 排班查询 → 预约建议", tools: "LangGraph, Function Calling, MySQL, Qwen", ref: "https://github.com/LifestyleCorp/Doctor-Chatbot"},
+      { name: "医学文献语义检索", diff: "mid", tech: "向量检索 + 专业Embedding", data: "临床指南、药品说明书、医学文献摘要", desc: "医生输入临床问题，从医学文献中检索相关证据，辅助临床决策。", pipeline: "临床问题 → BGE-M3编码 → 医学文献向量匹配 → 证据等级排序 → 返回", tools: "BGE-M3, Milvus, FastAPI", ref: "https://github.com/FreedomIntelligence/Awesome-Specialized-Medical-LLMs"},
+      { name: "出院小结/病历生成", diff: "mid", tech: "LLM + 结构化模板", data: "住院记录、检查报告、用药记录、手术记录", desc: "根据住院期间的各类记录，自动生成结构化出院小结，包括入院情况、诊疗经过、出院医嘱等。", pipeline: "病历数据汇总 → 结构化模板填充 → LLM润色 → 医生审核确认", tools: "LangChain, Pydantic, MySQL, Qwen", ref: "https://github.com/shibing624/MedicalGPT | https://github.com/FreedomIntelligence/HuatuoGPT-II"},
+      { name: "智慧就诊Multi-Agent协作平台", diff: "hard", tech: "首席Agent + 5专科Agent协作", data: "患者主诉+检查报告+排班数据+药品库+病历模板", desc: "参考'AI像医生团队一样分工协作'架构：分诊Agent(症状采集+科室匹配)、影像检验Agent(检查报告自动解读+指标异常标注)、用药审核Agent(处方合理性校验+药物相互作用检查)、文书Agent(门诊/住院病历自动生成)、随访Agent(复查提醒+用药跟踪+满意度回访)，首席Agent主持'AI会诊'整合各专科Agent输出并生成综合诊疗建议，医生最终审阅确认。", pipeline: "患者到达 → 分诊Agent采集主诉 → 影像/检验Agent解析报告 → 用药Agent审核处方 → 文书Agent生成病历 → 首席Agent汇总建议 → 医生审阅签字", tools: "LangGraph Multi-Agent, Function Calling, Milvus, BGE-M3, MySQL, SSE, HitL", ref: "https://github.com/mitmedialab/MDAgents | https://github.com/souvikmajumder26/Multi-Agent-Medical-Assistant"},
+      { name: "跨院医疗Agent互操作", diff: "hard", tech: "A2A + MCP医疗工具标准化", data: "医院Agent/药店Agent/保险Agent/检验Agent的Agent Card + 挂号/处方/影像/理赔MCP工具", desc: "不同医院、药店、保险公司的Agent通过A2A实现跨院转诊、电子处方流转、保险理赔直通。MCP将挂号预约、处方开具、影像调阅、理赔提交封装为标准工具，任何医疗Agent都能标准化调用。参考你的智途A2A项目架构。", pipeline: "患者就诊 → 本院Agent → A2A委派转诊Agent/药店Agent/保险Agent → MCP调用工具(挂号/处方/影像/理赔) → 跨机构协作完成", tools: "A2A Protocol, MCP Server, FastMCP, a2a-python, LangGraph", ref: "https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers | https://github.com/a2aproject/a2a-python" }
+    ,
+      { name: "医疗混合智能服务平台", diff: "hard", tech: "LangGraph编排 + A2A + MCP", data: "科室库+医生排班+电子病历+跨院Agent Card+药房Agent Card+挂号/处方MCP工具", desc: "内部LangGraph编排分诊Agent、挂号Agent、报告Agent、随访Agent，共享患者档案和医疗知识；对外A2A对接跨院Agent（转诊/会诊）、药房Agent（药品查询/配送），MCP封装挂号、处方、检验查询为标准工具。", pipeline: "患者请求 → 内部Orchestrator → LangGraph Agent协作(分诊/挂号/报告/随访) → A2A委派跨院Agent(转诊)/药房Agent(配药) → MCP调用挂号/处方工具 → 汇总", tools: "LangGraph, A2A Protocol, MCP Server, FastMCP, Milvus, MySQL, SSE", ref: "https://github.com/langchain-ai/langgraph | https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers" }
+    ]
+  },
+  {
+    project: "旅游/酒店平台",
+    desc: "景点、酒店、行程、订单、评价、攻略",
+    cells: [
+      { name: "旅行攻略问答RAG", diff: "easy", tech: "RAG + 多源知识融合", data: "景点介绍、交通指南、签证政策、旅行攻略、酒店设施说明", desc: "用户咨询'去泰国需要准备什么''三亚亲子游推荐哪些景点''这家酒店离机场多远'等问题。", pipeline: "多源文档解析 → 分块 → BGE-M3 → Milvus → 检索 → LLM整合回答", tools: "LangChain, BGE-M3, Milvus, FastAPI" },
+      { name: "行程规划Agent", diff: "mid", tech: "LangGraph + 多工具调用", data: "景点数据库、酒店API、交通API、天气API", desc: "用户输入目的地、天数、预算和偏好，Agent自动查询景点、酒店、交通信息并生成完整行程安排。", pipeline: "需求解析 → 景点推荐 → 酒店匹配 → 交通查询 → 行程编排 → 预算估算", tools: "LangGraph, Function Calling, 多API集成, Milvus" , ref: "https://github.com/mauryaanoop3/Agentic-AI-Trip-Planner-CrewAI"},
+      { name: "酒店/景点语义搜索", diff: "easy", tech: "向量检索 + 多维过滤", data: "酒店描述、设施标签、用户评价、景点介绍", desc: "支持'适合带老人的安静酒店''有无边泳池的网红酒店'等自然语言搜索。", pipeline: "Query → BGE-M3语义匹配 + 标签过滤 + 评分加权 → 排序返回", tools: "BGE-M3, Milvus, FastAPI"},
+      { name: "旅行文案/攻略生成", diff: "easy", tech: "LLM + 风格化输出", data: "景点信息、用户评价、照片描述", desc: "自动生成小红书/朋友圈/公众号不同风格的旅行种草文案、酒店测评、行程分享。", pipeline: "素材收集 → 平台风格匹配 → LLM风格化生成 → 配图建议", tools: "LangChain, Qwen, Pydantic" },
+      { name: "旅行服务Multi-Agent协作平台", diff: "hard", tech: "管家Agent + 4专项Agent", data: "景点库+酒店库+交通API+天气API+签证政策+用户偏好", desc: "构建旅行管家Agent(总调度，接收用户需求并拆解为子任务)、攻略规划Agent(行程编排+景点路线+时间分配)、酒店预订Agent(房型匹配+价格比对+优惠查询)、交通接驳Agent(机票/高铁+当地租车+接送机)、本地体验Agent(美食推荐+文化活动+避坑指南)，管家Agent协调各Agent并行工作后整合为完整旅行方案。", pipeline: "用户需求 → 管家Agent拆解 → 攻略/酒店/交通/体验4个Agent并行查询 → 管家Agent整合方案 → 预算汇总 → 输出完整行程", tools: "LangGraph Multi-Agent, Function Calling, 多API集成, Milvus, Redis, SSE" },
+      { name: "跨服务商Agent协作网络", diff: "hard", tech: "A2A + MCP旅行工具标准化", data: "航司Agent/酒店Agent/地接Agent/签证Agent的Agent Card + 查询/预订/支付MCP工具", desc: "航空公司、酒店、地接社、签证机构的Agent通过A2A协议互相发现和协作：行程规划Agent自动委派航司Agent查机票、酒店Agent查房间、签证Agent查材料清单，MCP将各服务商的查询/预订/支付API标准化。", pipeline: "用户需求 → 行程规划Agent → A2A委派航司/酒店/地接/签证Agent → MCP调用工具(查询/预订/支付) → 整合为完整行程", tools: "A2A Protocol, MCP Server, FastMCP, a2a-python", ref: "https://github.com/google/A2A | https://github.com/a2aproject/a2a-samples | https://github.com/PrefectHQ/fastmcp" }
+    ,
+      { name: "旅游混合智能服务网络", diff: "hard", tech: "LangGraph编排 + A2A + MCP", data: "景点库+酒店库+用户偏好+航司Agent Card+景区Agent Card+预订/支付MCP工具", desc: "内部LangGraph编排行程Agent、预订Agent、客服Agent、推荐Agent，共享用户旅行偏好和订单状态；对外A2A对接航司Agent（机票查询/改签）、景区Agent（门票/导览），MCP封装预订、支付、评价为标准工具。", pipeline: "旅客请求 → 内部Orchestrator → LangGraph Agent协作(行程/预订/客服/推荐) → A2A委派航司Agent(机票)/景区Agent(门票) → MCP调用预订/支付工具 → 汇总", tools: "LangGraph, A2A Protocol, MCP Server, FastMCP, Milvus, Redis, SSE", ref: "https://github.com/langchain-ai/langgraph | https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers" }
+    ]
+  },
+  {
+    project: "人事/薪资系统",
+    desc: "员工档案、考勤、薪资计算、招聘、绩效",
+    cells: [
+      { name: "HR政策问答RAG", diff: "easy", tech: "RAG + 版本管理", data: "员工手册、社保公积金政策、个税规则、考勤制度、福利说明", desc: "员工咨询'产假有多少天''公积金缴存比例是多少''年终奖怎么计税'等问题，从政策文档中精确检索回答。", pipeline: "政策文档解析 → 分块(含表格) → BGE-M3 → Milvus → 检索 → LLM回答(附出处)", tools: "LangChain, BGE-M3, Milvus, FastAPI" },
+      { name: "入离职办理Agent", diff: "mid", tech: "LangGraph + 流程自动化", data: "员工信息库、流程清单、系统权限配置", desc: "自动引导新员工入职流程（信息录入→权限开通→培训安排）、离职流程（交接清单→权限回收→薪资结算），减少HR重复操作。", pipeline: "入职/离职触发 → 流程清单生成 → 逐项执行(开通/关闭权限等) → 进度跟踪 → 完成确认", tools: "LangGraph, Function Calling, MySQL, HitL" },
+      { name: "岗位/制度语义搜索", diff: "easy", tech: "向量检索", data: "岗位JD、内部制度、历史招聘需求", desc: "HR输入'会Python且有项目管理经验的候选人应该匹配哪个岗位'，语义匹配内部岗位和制度条款。", pipeline: "Query → BGE-M3编码 → 岗位/制度向量匹配 → 排序返回", tools: "BGE-M3, Milvus, FastAPI" , ref: "https://github.com/sophonic-ai/Resume-Matcher"},
+      { name: "JD/招聘文案生成器", diff: "easy", tech: "LLM + 结构化输出", data: "岗位需求、公司模板、行业JD参考", desc: "输入岗位要求，自动生成符合公司风格的JD、招聘海报文案、面试问题清单。", pipeline: "岗位需求 → 公司模板匹配 → LLM生成JD → 合规检查 → 输出", tools: "LangChain, Pydantic, Qwen"},
+      { name: "HR智能协作Multi-Agent平台", diff: "hard", tech: "HR总监Agent + 4职能Agent", data: "简历库+岗位库+培训资源库+绩效数据+薪酬体系+劳动法规", desc: "参考'HR Agent是HR团队第四位同事'理念：招聘Agent(简历筛选+岗位匹配+面试安排+Offer沟通)、培训Agent(新员工入职培训+技能短板分析+学习路径推荐)、绩效Agent(KPI数据收集+绩效面谈准备+改进计划生成)、薪酬Agent(薪资核算+社保公积金计算+个税优化建议)，HR总监Agent负责跨模块协调(如招聘完成后自动触发入职培训流程)。", pipeline: "HR需求 → HR总监Agent任务分发 → 职能Agent并行处理(招聘/培训/绩效/薪酬) → 跨模块流程串联 → 结果汇总+合规校验 → 输出", tools: "LangGraph Multi-Agent, Function Calling, Milvus, BGE-M3, MySQL, SSE, HitL" },
+      { name: "跨平台HR Agent互联", diff: "hard", tech: "A2A + MCP人事工具标准化", data: "招聘Agent/培训Agent/社保Agent/薪酬Agent的Agent Card + HR系统MCP工具", desc: "招聘平台Agent、企业内部HR Agent、社保局Agent、税务Agent通过A2A实现入职流程全自动化（招聘完成→自动触发入职→社保开户→公积金设立），MCP将各HR系统API封装为标准工具。", pipeline: "入职触发 → HR Agent → A2A委派招聘Agent(合同)/社保Agent(开户)/税务Agent(个税) → MCP调用工具(HR系统/社保系统/税务系统) → 全流程完成", tools: "A2A Protocol, MCP Server, FastMCP, a2a-python", ref: "https://github.com/google/A2A | https://github.com/modelcontextprotocol/python-sdk" }
+    ,
+      { name: "HR混合智能服务平台", diff: "hard", tech: "LangGraph编排 + A2A + MCP", data: "员工库+考勤库+薪资规则+社保Agent Card+银行Agent Card+HR/考勤MCP工具", desc: "内部LangGraph编排招聘Agent、考勤Agent、薪酬Agent、合规Agent，共享员工档案和组织架构；对外A2A对接社保Agent（公积金查询）、银行Agent（工资代发）、税务Agent（个税申报），MCP封装考勤打卡、薪资计算为标准工具。", pipeline: "员工/HR请求 → 内部Orchestrator → LangGraph Agent协作(招聘/考勤/薪酬/合规) → A2A委派社保Agent/银行Agent/税务Agent → MCP调用考勤/薪资工具 → 汇总", tools: "LangGraph, A2A Protocol, MCP Server, FastMCP, MySQL, Redis, SSE", ref: "https://github.com/langchain-ai/langgraph | https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers" }
+    ]
+  }
+,
+{
+    project: "IT运维/DevOps",
+    desc: "工单系统、监控告警、CI/CD看板、CMDB",
+    cells: [
+      { name: "运维知识库RAG助手", diff: "easy", tech: "RAG + 故障手册解析", data: "故障排查手册、运维SOP、历史故障报告、CMDB配置文档", desc: "将运维团队积累的故障排查手册、历史故障报告构建为知识库，值班人员用自然语言提问（如'Redis集群主从切换失败怎么排查''K8s Pod一直CrashLoopBackOff什么原因'），从历史经验中检索匹配方案。", pipeline: "故障文档解析 → 递归分块 → BGE-M3 → Milvus → Reranker → LLM生成排查建议(附出处)", tools: "LangChain, BGE-M3, Milvus, BGE-Reranker, FastAPI", ref: "https://github.com/Jun-jie-Huang/awesome-LLM-AIOps | https://gitee.com/Y_JT/MaxKB" },
+      { name: "告警智能分析Agent", diff: "mid", tech: "LangGraph + 工具调用", data: "Prometheus/Grafana告警数据、监控API、CMDB拓扑", desc: "接收到告警后，Agent自动查询监控指标、分析告警上下文、关联CMDB拓扑定位影响范围、匹配历史相似告警并给出处置建议，高危告警自动通知On-Call。", pipeline: "告警触发 → 查询监控指标 → CMDB拓扑关联 → 历史告警匹配 → 根因分析 → 处置建议 → 通知On-Call", tools: "LangGraph, Function Calling, Prometheus API, MySQL, SSE", ref: "https://github.com/microsoft/AIOpsLab | https://github.com/DMIRLAB-Group/CausalAgent" },
+      { name: "运维日志语义搜索", diff: "easy", tech: "向量检索 + 日志解析", data: "应用日志、系统日志、Nginx访问日志、错误日志", desc: "替代grep/ELK关键词搜索，支持'最近三天出现过的OOM相关日志''类似数据库连接池耗尽的错误'等自然语言搜索历史日志模式。", pipeline: "日志采集 → 日志模板解析 → BGE-M3编码 → Milvus存储 → 语义匹配 → 时间排序返回", tools: "BGE-M3, Milvus, loglizer, FastAPI", ref: "https://github.com/logpai/loglizer | https://github.com/logpai/DeepLog" },
+      { name: "运维事故报告生成", diff: "mid", tech: "LLM + 结构化模板", data: "告警时间线、影响范围、处置记录、根因分析、改进措施", desc: "根据事故处理过程中的告警时间线、处置记录和根因分析，自动生成结构化Postmortem报告（影响范围、时间线、根因、改进Action Items）。", pipeline: "事故数据汇总 → 时间线自动编排 → LLM根因分析 → 改进措施生成 → Postmortem模板填充", tools: "LangChain, Pydantic, Qwen, MySQL", ref: "https://github.com/Jun-jie-Huang/awesome-LLM-AIOps | https://github.com/dastergon/postmortem-templates" },
+      { name: "AIOps多Agent协作平台", diff: "hard", tech: "Orchestrator + 4 Agent", data: "监控系统+CMDB+工单系统+知识库+告警规则", desc: "构建检测Agent(异常检测+告警分级)、诊断Agent(根因分析+拓扑关联)、处置Agent(自动修复+工单派发)、复盘Agent(报告生成+改进跟踪)，Orchestrator按事故等级自动协调各Agent完成从检测到复盘的全闭环。", pipeline: "告警接入 → 检测Agent分级 → 诊断Agent根因分析 → 处置Agent自动修复/派单 → 复盘Agent生成报告 → 知识库更新", tools: "LangGraph Multi-Agent, Function Calling, Milvus, Prometheus, MySQL, SSE", ref: "https://github.com/microsoft/AIOpsLab | https://gitee.com/openeuler/A-Ops" }
+    ,
+      { name: "跨系统运维Agent互操作", diff: "hard", tech: "A2A + MCP运维工具标准化", data: "监控Agent/工单Agent/CMDB Agent/部署Agent的Agent Card + Prometheus/Jira/Git/Docker MCP工具", desc: "Prometheus监控Agent、Jira工单Agent、CMDB Agent、CI/CD部署Agent通过A2A实现从告警到修复的全自动闭环。MCP将Prometheus查询、Jira工单创建、Git回滚、Docker重启等运维操作封装为标准工具。", pipeline: "告警触发 → 监控Agent → A2A委派CMDB Agent(影响分析)/工单Agent(派单)/部署Agent(回滚) → MCP调用工具(Prometheus/Jira/Git/Docker) → 闭环", tools: "A2A Protocol, MCP Server, FastMCP, a2a-python", ref: "https://github.com/google/A2A | https://github.com/PrefectHQ/fastmcp | https://github.com/modelcontextprotocol/servers" }
+    ,
+      { name: "AIOps混合运维平台", diff: "hard", tech: "LangGraph编排 + A2A + MCP", data: "监控系统+CMDB+工单系统+知识库+云厂商Agent Card+Prometheus/Jira/Git MCP工具", desc: "内部LangGraph编排检测Agent、诊断Agent、处置Agent、复盘Agent，共享监控数据和CMDB拓扑，实现告警到修复全闭环；对外A2A委派云厂商Agent（资源扩缩容）、工单Agent（Jira派单），MCP封装Prometheus查询、Git回滚、Docker重启为标准工具。", pipeline: "告警接入 → 内部Orchestrator分级 → LangGraph Agent协作(检测/诊断/处置/复盘) → A2A委派云厂商Agent(扩容)/工单Agent(派单) → MCP调用Prometheus/Git/Docker工具 → 闭环", tools: "LangGraph, A2A Protocol, MCP Server, FastMCP, Prometheus, MySQL, SSE", ref: "https://github.com/langchain-ai/langgraph | https://github.com/microsoft/AIOpsLab | https://github.com/google/A2A" }
+    ]
+  },
+  {
+    project: "制造业/MES系统",
+    desc: "设备管理、质量检测、供应链、仓储WMS",
+    cells: [
+      { name: "设备维修知识库RAG", diff: "easy", tech: "RAG + 维修手册解析", data: "设备维修手册、故障代码表、历史维修记录、保养SOP", desc: "维修工用自然语言描述故障现象（如'CNC加工中心主轴异响，报警代码E-203'），系统从维修手册和历史维修记录中检索匹配方案，给出排查步骤和备件清单。", pipeline: "维修手册解析(含图表OCR) → 分块 → BGE-M3 → Milvus → Reranker → LLM生成维修方案", tools: "LangChain, BGE-M3, Milvus, RapidOCR, FastAPI", ref: "https://github.com/CHAOZHAO-1/LLM-based-PHM | https://github.com/leestott/local-rag" },
+      { name: "质检判定Agent", diff: "mid", tech: "LangGraph + 规则引擎", data: "质检标准库、检测数据、不良品样本记录、工艺参数", desc: "接收产线检测数据后，Agent自动比对质检标准、判定合格/不合格/待复检、标注不良类型、关联历史相似不良案例，异常批次自动触发停线预警。", pipeline: "检测数据接入 → 标准比对 → 判定合格/不合格 → 不良类型标注 → 历史案例关联 → 异常预警", tools: "LangGraph, Function Calling, MySQL, Redis, SSE", ref: "https://github.com/M-3LAB/awesome-industrial-anomaly-detection | https://github.com/Charmve/Surface-Defect-Detection" },
+      { name: "工艺知识语义搜索", diff: "easy", tech: "向量检索 + 工艺参数匹配", data: "工艺文件、作业指导书、参数表、FMEA分析表", desc: "工程师输入'铝合金阳极氧化膜厚不达标怎么调参数'，从工艺文件中语义检索相关作业指导书和参数调整建议。", pipeline: "工艺文档解析 → 分块 → BGE-M3编码 → Milvus存储 → 语义匹配 → 参数建议返回", tools: "BGE-M3, Milvus, FastAPI", ref: "https://github.com/ai4co/awesome-fm4co | https://github.com/liguge/Large-language-model-for-Prognostics-and-health-management" },
+      { name: "质量分析报告生成", diff: "mid", tech: "LLM + 数据统计", data: "产线质检数据、不良品统计、SPC控制图数据", desc: "自动汇总日/周/月质量数据，生成SPC分析报告、不良趋势分析、Top不良类型帕累托图说明，给出改善建议。", pipeline: "质检数据汇总 → 统计分析 → SPC指标计算 → LLM趋势分析 → 报告模板填充 → 改善建议生成", tools: "LangChain, Pydantic, MySQL, Qwen", ref: "https://github.com/M-3LAB/awesome-industrial-anomaly-detection" },
+      { name: "智能制造Multi-Agent平台", diff: "hard", tech: "Orchestrator + 4 Agent", data: "MES数据+设备状态+质检数据+供应链数据", desc: "设备管理Agent(预测性维护+备件采购建议)、质量管控Agent(SPC监控+根因分析+改善跟踪)、生产调度Agent(排产优化+异常调整)、供应链Agent(库存预警+供应商评估+采购建议)，Orchestrator按生产事件类型协调各Agent联动响应。", pipeline: "生产事件 → Orchestrator分类 → 设备/质量/调度/供应链Agent联动 → 各Agent分析+决策 → 综合方案输出", tools: "LangGraph Multi-Agent, Function Calling, Milvus, MySQL, Redis, SSE", ref: "https://github.com/modelscope/agentscope | https://github.com/NVIDIA/cuOpt" }
+    ,
+      { name: "跨厂商设备Agent互操作", diff: "hard", tech: "A2A + MCP工业工具标准化", data: "不同厂商设备Agent Card + OPC-UA/MQTT/SCADA数据API(MCP工具)", desc: "不同厂商（西门子/ABB/发那科）的设备Agent通过A2A协议互相通信，实现产线级协同（如注塑机Agent通知机械臂Agent调整动作）。MCP将OPC-UA数据读取、MQTT消息发布、SCADA指令下发封装为标准工具。", pipeline: "产线事件 → 主控Agent → A2A协调各厂商设备Agent → MCP调用工具(OPC-UA读取/MQTT发布/SCADA指令) → 产线协同响应", tools: "A2A Protocol, MCP Server, FastMCP, a2a-python", ref: "https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers | https://github.com/a2aproject/a2a-python" }
+    ,
+      { name: "智能制造混合平台", diff: "hard", tech: "LangGraph编排 + A2A + MCP", data: "设备库+质量库+排产规则+供应商Agent Card+物流Agent Card+MES/SCADA MCP工具", desc: "内部LangGraph编排排产Agent、质检Agent、设备Agent、能耗Agent，共享产线状态和工艺参数；对外A2A对接供应商Agent（原材料库存/交期确认）、物流Agent（成品发运），MCP封装MES查询、SCADA数据采集为标准工具。", pipeline: "生产请求 → 内部Orchestrator → LangGraph Agent协作(排产/质检/设备/能耗) → A2A委派供应商Agent(备料)/物流Agent(发运) → MCP调用MES/SCADA工具 → 汇总", tools: "LangGraph, A2A Protocol, MCP Server, FastMCP, MySQL, Redis, SSE", ref: "https://github.com/langchain-ai/langgraph | https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers" }
+    ]
+  },
+  {
+    project: "游戏/娱乐平台",
+    desc: "游戏社区、赛事管理、直播、音乐推荐",
+    cells: [
+      { name: "游戏攻略知识库RAG", diff: "easy", tech: "RAG + Wiki解析", data: "游戏Wiki、攻略文档、FAQ、版本更新日志、角色数据表", desc: "玩家提问'原神4.8版本深渊12层用什么阵容''艾尔登法环DLC隐藏Boss怎么打'，从游戏攻略库中检索匹配方案并给出配装/路线建议。", pipeline: "Wiki/攻略解析 → 分块 → BGE-M3 → Milvus → 检索 → LLM整合回答(附版本标注)", tools: "LangChain, BGE-M3, Milvus, FastAPI", ref: "https://github.com/pzhgog/ChatWiki | https://github.com/llmware-ai/llmware" },
+      { name: "游戏内容审核Agent", diff: "mid", tech: "LangGraph + BERT分类", data: "游戏内聊天记录、UGC内容、直播弹幕、举报数据", desc: "自动检测游戏内聊天/直播弹幕/UGC中的辱骂、广告、涉政、外挂信息等违规内容，高风险实时拦截，低置信度进入人工复核。", pipeline: "实时内容流 → BERT多标签分类 → 规则库校验 → 风险等级判定 → 拦截/禁言/人工复核", tools: "LangGraph, BERT, Function Calling, Redis, MySQL", ref: "https://github.com/protectai/llm-guard | https://github.com/NVIDIA/NeMo-Guardrails" },
+      { name: "游戏资产语义搜索", diff: "easy", tech: "向量检索 + 多模态Embedding", data: "游戏素材库(图片/音频/模型)、标签系统、使用说明", desc: "策划输入'找一个赛博朋克风格的UI图标''适合中世纪RPG的背景音乐'，从素材库中语义匹配。", pipeline: "素材多模态Embedding → Milvus存储 → Query语义编码 → 向量匹配 → 排序返回", tools: "BGE-M3, Milvus, FastAPI", ref: "https://github.com/milvus-io/milvus | https://github.com/jina-ai/jina" },
+      { name: "游戏文案/剧情生成", diff: "mid", tech: "LLM + 角色设定 + 风格控制", data: "游戏世界观设定、角色人设、历史剧情、玩家反馈", desc: "根据游戏世界观和角色设定，自动生成NPC对话、任务剧情、活动文案、版本更新公告，支持不同角色语气风格。", pipeline: "世界观/角色设定注入 → 剧情大纲生成 → LLM分场景对话生成 → 风格校验 → 输出", tools: "LangChain, Pydantic, Qwen, Memory", ref: "https://github.com/Yuan-ManX/ai-game-devtools | https://github.com/svjack/Genshin-Impact-Character-Chat" },
+      { name: "游戏AI NPC与运营Multi-Agent", diff: "hard", tech: "Multi-Agent + 记忆 + 人格", data: "NPC人设库+游戏世界知识+玩家行为数据+运营素材", desc: "参考Stanford生成式Agent：NPC对话Agent(具有记忆和人格的NPC自主对话)、运营策划Agent(活动策划+推送文案+社区互动)、内容审核Agent(实时检测违规内容)、数据分析Agent(玩家行为分析+留存优化建议)。", pipeline: "玩家交互/运营需求 → Agent路由 → NPC Agent对话/运营Agent策划/审核Agent检测/分析Agent报告 → 结果输出", tools: "LangGraph Multi-Agent, Function Calling, Milvus, Memory, Redis, SSE", ref: "https://github.com/joonspk-research/genagents | https://github.com/a16z-infra/ai-town" }
+    ,
+      { name: "跨游戏NPC Agent互通", diff: "hard", tech: "A2A + MCP游戏工具标准化", data: "不同游戏NPC Agent Card + 游戏状态/资产/聊天MCP工具", desc: "不同游戏中的NPC Agent通过A2A协议实现跨游戏互动（如RPG中的商人NPC与冒险游戏中的勇者NPC跨世界交易），MCP将游戏状态查询、虚拟资产转移、聊天消息封装为标准工具。参考Stanford生成式Agent的开放架构。", pipeline: "跨游戏事件 → NPC Agent → A2A发现其他游戏NPC Agent → MCP调用工具(状态查询/资产转移/聊天) → 跨游戏互动", tools: "A2A Protocol, MCP Server, FastMCP, a2a-python", ref: "https://github.com/google/A2A | https://github.com/a2aproject/a2a-samples" }
+    ,
+      { name: "游戏混合智能平台", diff: "hard", tech: "LangGraph编排 + A2A + MCP", data: "游戏状态库+NPC配置+玩家画像+跨服Agent Card+匹配/聊天MCP工具", desc: "内部LangGraph编排NPC Agent、任务Agent、匹配Agent、反作弊Agent，共享游戏世界状态和玩家行为数据；对外A2A实现跨服NPC互通和跨游戏资产互操作，MCP封装匹配、聊天、排行榜为标准工具。", pipeline: "玩家行为 → 内部Orchestrator → LangGraph Agent协作(NPC/任务/匹配/反作弊) → 跨服需求时A2A委派其他服Agent → MCP调用匹配/聊天工具 → 汇总", tools: "LangGraph, A2A Protocol, MCP Server, FastMCP, Redis, WebSocket, SSE", ref: "https://github.com/langchain-ai/langgraph | https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers" }
+    ]
+  },
+  {
+    project: "金融/财务系统",
+    desc: "记账、投资分析、风控、保险管理",
+    cells: [
+      { name: "金融法规合规RAG", diff: "easy", tech: "RAG + 法规文档解析", data: "银行监管法规、证券法、税法、反洗钱规定、内部合规手册", desc: "合规人员提问'私募基金合格投资者认定标准是什么''跨境转账超过5万美元需要哪些审批'，从法规库中精确检索并给出合规建议。", pipeline: "法规文档解析(含表格) → 分块 → BGE-M3 → Milvus → Reranker → LLM合规建议(附法条出处)", tools: "LangChain, BGE-M3, Milvus, BGE-Reranker, FastAPI", ref: "https://github.com/llmware-ai/llmware | https://github.com/NirDiamant/RAG_Techniques" },
+      { name: "财报智能分析Agent", diff: "mid", tech: "LangGraph + 数据工具", data: "上市公司财报PDF、财务指标库、行业对标数据", desc: "输入股票代码或上传财报PDF，Agent自动提取关键财务指标、计算同比环比、与行业均值对比、生成投资分析摘要并标注风险点。", pipeline: "财报解析 → 关键指标提取 → 同比环比计算 → 行业对标 → LLM分析摘要 → 风险标注", tools: "LangGraph, Function Calling, Pydantic, MySQL, Qwen", ref: "https://github.com/AI4Finance-Foundation/FinRobot | https://github.com/AI4Finance-Foundation/FinGPT" },
+      { name: "金融产品语义搜索", diff: "easy", tech: "向量检索 + 风险标签", data: "基金/理财/保险产品说明书、风险等级、历史收益、产品对比", desc: "用户输入'稳健型、年化5%以上、随时可赎的理财产品'，从产品库中语义匹配并排序推荐。", pipeline: "产品说明Embedding → Milvus存储 → Query语义匹配 + 条件过滤(风险/收益/期限) → 排序推荐", tools: "BGE-M3, Milvus, FastAPI", ref: "https://github.com/milvus-io/milvus | https://github.com/oceanbase/seekdb" },
+      { name: "投研报告/营销文案生成", diff: "mid", tech: "LLM + 金融术语控制", data: "市场数据、研报模板、合规话术库、历史研报", desc: "自动生成晨会纪要、市场点评、产品营销文案、投资者教育文章，严格控制金融术语准确性和合规话术。", pipeline: "市场数据汇总 → 模板匹配 → LLM生成(含术语校验) → 合规话术检查 → 输出", tools: "LangChain, Pydantic, Qwen, MySQL", ref: "https://github.com/AI4Finance-Foundation/FinGPT | https://github.com/AI4Finance-Foundation/FinRobot" },
+      { name: "金融Multi-Agent协作平台", diff: "hard", tech: "Multi-Agent + 风控闭环", data: "行情数据+财报库+法规库+客户画像+交易记录", desc: "参考TradingAgents架构：研究分析Agent(基本面+技术面研报生成)、交易执行Agent(策略执行+下单优化)、风控合规Agent(实时风险监控+合规检查)、客户顾问Agent(个性化投资建议+资产配置)，各Agent协作完成从研究到投资的全流程。", pipeline: "投资需求 → 研究Agent分析 → 交易Agent执行 → 风控Agent实时监控 → 客户Agent沟通 → 闭环反馈", tools: "LangGraph Multi-Agent, Function Calling, Milvus, MySQL, Redis, SSE", ref: "https://github.com/TauricResearch/TradingAgents | https://github.com/virattt/ai-hedge-fund" }
+    ,
+      { name: "跨金融机构Agent协作", diff: "hard", tech: "A2A + MCP金融工具标准化", data: "银行Agent/券商Agent/保险Agent/监管Agent的Agent Card + 交易/风控/合规MCP工具", desc: "银行、券商、保险公司、监管机构的Agent通过A2A实现跨机构业务协同（如贷款Agent委派保险Agent办理抵押保险、委派监管Agent提交合规报告），MCP将交易下单、风险评估、合规检查封装为标准工具。", pipeline: "业务需求 → 发起Agent → A2A委派银行/保险/监管Agent → MCP调用工具(交易/风控/合规) → 跨机构协同完成", tools: "A2A Protocol, MCP Server, FastMCP, a2a-python", ref: "https://github.com/google/A2A | https://github.com/google-agentic-commerce/a2a-x402 | https://github.com/PrefectHQ/fastmcp" }
+    ,
+      { name: "金融混合智能风控平台", diff: "hard", tech: "LangGraph编排 + A2A + MCP", data: "交易库+客户画像+风控规则+银行Agent Card+监管Agent Card+交易/风控MCP工具", desc: "内部LangGraph编排风控Agent、审计Agent、报表Agent、合规Agent，共享交易数据和客户画像；对外A2A对接银行Agent（账户验证/资金划拨）、监管Agent（合规报告提交），MCP封装交易查询、风险评估为标准工具。", pipeline: "交易事件 → 内部Orchestrator → LangGraph Agent协作(风控/审计/报表/合规) → A2A委派银行Agent(验证)/监管Agent(报告) → MCP调用交易/风控工具 → 汇总", tools: "LangGraph, A2A Protocol, MCP Server, FastMCP, Milvus, MySQL, SSE", ref: "https://github.com/langchain-ai/langgraph | https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers" }
+    ]
+  },
+  {
+    project: "法律服务平台",
+    desc: "法律咨询、合同管理、案例检索、文书生成",
+    cells: [
+      { name: "法律条文咨询RAG", diff: "easy", tech: "RAG + 法条结构化解析", data: "法律法规全文、司法解释、指导案例、法律百科", desc: "当事人用自然语言提问'被公司辞退没有赔偿怎么办''邻居噪音扰民怎么维权'，从法条库中检索匹配法律依据并给出维权建议。", pipeline: "法条结构化解析 → 分块 → BGE-M3 → Milvus → 检索 → LLM法律建议(附法条引用)", tools: "LangChain, BGE-M3, Milvus, FastAPI", ref: "https://github.com/Teeeeen/legal_rag | https://github.com/PKU-YuanGroup/ChatLaw" },
+      { name: "合同风险审查Agent", diff: "mid", tech: "LangGraph + 条款分析", data: "合同模板库、风险条款库、司法解释、审查规则", desc: "上传合同后，Agent自动逐条审查，识别霸王条款、缺失条款、模糊表述、与标准模板的偏差，输出风险等级标注和修改建议。", pipeline: "合同解析 → 逐条比对标准模板 → 风险条款识别 → 缺失条款检测 → 风险等级标注 → 修改建议生成", tools: "LangGraph, Function Calling, Pydantic, Milvus, MySQL", ref: "https://github.com/he-yufeng/ContractGuard | https://github.com/evolsb/claude-legal-skill" },
+      { name: "判例类案语义检索", diff: "easy", tech: "向量检索 + 案由分类", data: "裁判文书网公开判决、案例要旨、案由分类体系", desc: "律师输入案情描述，系统从历史判例中语义检索相似案件，按案由/争议焦点/判决结果排序，辅助诉讼策略制定。", pipeline: "案情描述 → BGE-M3编码 → 判例向量匹配 → 案由过滤 → 相似度排序 → 要旨摘要返回", tools: "BGE-M3, Milvus, FastAPI", ref: "https://github.com/THUYRan/Legal-Skills-Chinese | https://github.com/InternLM/InternLM-Law" },
+      { name: "法律文书自动生成", diff: "mid", tech: "LLM + 法律模板 + 事实抽取", data: "起诉状/答辩状/合同模板、案件事实、证据清单", desc: "输入案件事实和诉求，自动生成起诉状、答辩状、律师函等法律文书，自动填充当事人信息、事实陈述、法律依据和诉讼请求。", pipeline: "案件事实录入 → 案由识别 → 模板匹配 → LLM文书生成(事实+理由+请求) → 法律术语校验 → 输出", tools: "LangChain, Pydantic, Qwen, MySQL", ref: "https://github.com/CSHaitao/CaseGen | https://github.com/oneal2000/JuDGE" },
+      { name: "法律AI协作平台", diff: "hard", tech: "Multi-Agent + 对抗模拟", data: "法条库+判例库+合同库+文书模板+当事人信息", desc: "参考AgentCourt架构：律师Agent(代理诉讼+文书撰写+证据组织)、法官Agent(庭审主持+争议焦点归纳+判决建议)、合规Agent(合同审查+风险评估+整改建议)、检索Agent(类案检索+法条查询+学术文献)，支持模拟庭审对抗。", pipeline: "法律需求 → 律师Agent代理 → 检索Agent类案支撑 → 法官Agent审理 → 合规Agent审查 → 结果输出", tools: "LangGraph Multi-Agent, Function Calling, Milvus, BGE-M3, MySQL, SSE", ref: "https://github.com/relic-yuexi/AgentCourt | https://github.com/cat-xierluo/legal-skills" }
+    ,
+      { name: "跨机构法律Agent互操作", diff: "hard", tech: "A2A + MCP法律工具标准化", data: "律所Agent/法院Agent/公证Agent/鉴定Agent的Agent Card + 法条/判例/文书MCP工具", desc: "律所、法院、公证处、鉴定机构的Agent通过A2A实现跨机构法律协作（如律所Agent委派法院Agent提交立案、委派鉴定Agent申请司法鉴定），MCP将法条查询、判例检索、文书提交封装为标准工具。", pipeline: "案件需求 → 律所Agent → A2A委派法院Agent(立案)/鉴定Agent(鉴定)/公证Agent(公证) → MCP调用工具(法条/判例/文书) → 跨机构协作", tools: "A2A Protocol, MCP Server, FastMCP, a2a-python", ref: "https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers" }
+    ,
+      { name: "法律混合智能服务平台", diff: "hard", tech: "LangGraph编排 + A2A + MCP", data: "法规库+案例库+合同模板+法院Agent Card+对方律师Agent Card+文书/立案MCP工具", desc: "内部LangGraph编排检索Agent、审查Agent、咨询Agent、诉讼Agent，共享案件材料和法律知识库；对外A2A对接法院Agent（立案信息查询/材料提交）、对方律师Agent（调解协商），MCP封装文书生成、立案查询为标准工具。", pipeline: "法律请求 → 内部Orchestrator → LangGraph Agent协作(检索/审查/咨询/诉讼) → A2A委派法院Agent(立案)/对方Agent(调解) → MCP调用文书/立案工具 → 汇总", tools: "LangGraph, A2A Protocol, MCP Server, FastMCP, Milvus, MySQL, SSE", ref: "https://github.com/langchain-ai/langgraph | https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers" }
+    ]
+  },
+  {
+    project: "物流/供应链平台",
+    desc: "TMS运输、WMS仓储、供应商协同、运单管理",
+    cells: [
+      { name: "物流异常处理Agent", diff: "mid", tech: "LangGraph + 工具调用", data: "运单数据、物流轨迹API、异常规则库、客户信息", desc: "自动检测物流异常（延迟、丢件、破损、签收异常），Agent自动查询轨迹、判定异常类型、触发理赔流程或通知客户，复杂异常转人工。", pipeline: "异常检测 → 轨迹查询 → 异常分类 → 理赔/通知自动处理 → 人工升级", tools: "LangGraph, Function Calling, MySQL, Redis, SSE", ref: "https://github.com/Jun-jie-Huang/awesome-LLM-AIOps | https://github.com/mala-lab/Awesome-Anomaly-Detection-with-Foundation-Models" },
+      { name: "物流单据语义搜索", diff: "easy", tech: "向量检索 + OCR", data: "运单、发票、报关单、仓单（含扫描件OCR）", desc: "支持'上个月发往上海的电子产品运单''金额超过10万的未结发票'等自然语言搜索物流单据。", pipeline: "单据OCR解析 → BGE-M3编码 → Milvus存储 → 语义匹配+条件过滤 → 排序返回", tools: "BGE-M3, Milvus, RapidOCR, FastAPI", ref: "https://github.com/infiniflow/ragflow | https://github.com/PaddlePaddle/PaddleOCR" },
+      { name: "物流分析报告生成", diff: "mid", tech: "LLM + 数据统计", data: "运输时效数据、成本数据、供应商KPI、异常统计", desc: "自动汇总物流运营数据，生成时效达标率分析、成本优化建议、供应商KPI评估报告。", pipeline: "物流数据汇总 → 统计分析 → KPI计算 → LLM趋势分析 → 报告生成", tools: "LangChain, Pydantic, MySQL, Qwen", ref: "https://github.com/infiniflow/ragflow | https://github.com/NVlabs/UniversalDeepResearch" },
+      { name: "物流路径优化Agent", diff: "mid", tech: "LangGraph + 优化算法", data: "配送地址库、路网数据、车辆信息、时效约束", desc: "根据订单分布、车辆载重、时效窗口等约束条件，Agent自动规划最优配送路线和装车方案。", pipeline: "订单聚合 → 地址聚类 → VRP求解 → 路线生成 → 装车方案 → 输出", tools: "LangGraph, Function Calling, MySQL, OR-Tools", ref: "https://github.com/dongjinkun/COPZoo | https://github.com/MilkThink-Lab/Awesome-Routing-LLMs" },
+      { name: "智慧物流Multi-Agent平台", diff: "hard", tech: "Orchestrator + 4 Agent", data: "TMS+WMS+供应商数据+运单数据+客户数据", desc: "调度Agent(路径规划+车辆调度+时效管控)、仓储Agent(库位优化+拣货路径+库存预警)、供应商协同Agent(交期跟踪+质量反馈+采购建议)、客服Agent(物流查询+异常处理+理赔跟进)，Orchestrator按物流事件协调各Agent联动。", pipeline: "物流事件 → Orchestrator分类 → 调度/仓储/供应商/客服Agent联动 → 各Agent决策 → 综合方案", tools: "LangGraph Multi-Agent, Function Calling, Milvus, MySQL, Redis, SSE", ref: "https://github.com/fleetbase/fleetbase | https://github.com/ashishpatel26/500-AI-Agents-Projects" }
+    ,
+      { name: "跨境物流Agent互通网络", diff: "hard", tech: "A2A + MCP物流工具标准化", data: "货代Agent/海关Agent/承运商Agent/仓储Agent的Agent Card + 运单/报关/追踪MCP工具", desc: "货代、海关、承运商、仓储的Agent通过A2A实现跨境物流全链路协同（货代Agent委派承运商Agent安排运输、委派海关Agent预报关），MCP将运单创建、报关提交、轨迹查询封装为标准工具。", pipeline: "发货需求 → 货代Agent → A2A委派承运商Agent/海关Agent/仓储Agent → MCP调用工具(运单/报关/追踪) → 全链路协同", tools: "A2A Protocol, MCP Server, FastMCP, a2a-python", ref: "https://github.com/google/A2A | https://github.com/a2aproject/a2a-python | https://github.com/PrefectHQ/fastmcp" }
+    ,
+      { name: "物流混合智能调度网络", diff: "hard", tech: "LangGraph编排 + A2A + MCP", data: "仓储库+运输库+调度规则+跨境Agent Card+海关Agent Card+WMS/TMS MCP工具", desc: "内部LangGraph编排仓储Agent、运输Agent、调度Agent、报关Agent，共享货物状态和运力数据；对外A2A对接跨境物流Agent（国际段交接）、海关Agent（报关状态查询），MCP封装WMS入库、TMS调度为标准工具。", pipeline: "物流事件 → 内部Orchestrator → LangGraph Agent协作(仓储/运输/调度/报关) → A2A委派跨境Agent(国际段)/海关Agent(报关) → MCP调用WMS/TMS工具 → 汇总", tools: "LangGraph, A2A Protocol, MCP Server, FastMCP, MySQL, Redis, SSE", ref: "https://github.com/langchain-ai/langgraph | https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers" }
+    ]
+  },
+  {
+    project: "政务/公共服务",
+    desc: "政务审批、12345热线、便民平台、公文管理",
+    cells: [
+      { name: "政务政策问答RAG", diff: "easy", tech: "RAG + 政策文件解析", data: "各级政府政策文件、办事指南、社保/医保/公积金规定", desc: "市民提问'灵活就业人员怎么缴社保''小微企业贷款有哪些优惠政策'，从政策库中精确检索并给出通俗解读和办理指引。", pipeline: "政策文件解析(含表格) → 分块 → BGE-M3 → Milvus → Reranker → LLM通俗化回答(附政策出处)", tools: "LangChain, BGE-M3, Milvus, BGE-Reranker, FastAPI", ref: "https://github.com/infiniflow/ragflow | https://github.com/1Panel-dev/MaxKB" },
+      { name: "政务审批辅助Agent", diff: "mid", tech: "LangGraph + 规则引擎", data: "审批规则库、申请材料模板、历史审批记录", desc: "自动校验申请材料完整性、比对审批条件、生成预审意见，缺失材料一次性告知，符合条件的自动流转至下一环节。", pipeline: "材料接收 → 完整性校验 → 条件比对 → 预审意见生成 → 材料缺失告知/自动流转", tools: "LangGraph, Function Calling, MySQL, RapidOCR", ref: "https://github.com/langgenius/dify | https://github.com/nocobase/nocobase" },
+      { name: "市民诉求语义分类", diff: "easy", tech: "向量检索 + 文本分类", data: "12345热线工单、市民投诉、历史处置记录", desc: "对市民来电/留言进行语义理解和自动分类（市政设施/噪音扰民/交通管理/消费维权等），匹配历史相似工单和处置方案。", pipeline: "市民诉求 → BGE-M3编码 → 向量分类匹配 → 历史工单关联 → 处置方案推荐", tools: "BGE-M3, Milvus, FastAPI", ref: "https://github.com/huggingface/sentence-transformers | https://github.com/milvus-io/milvus" },
+      { name: "政务公文/通知生成", diff: "mid", tech: "LLM + 公文模板", data: "公文模板库、政策文件、历史公文", desc: "根据政策内容和发文要求，自动生成通知、公告、政策解读等公文，符合党政机关公文格式规范。", pipeline: "发文需求 → 模板匹配 → 政策要点提取 → LLM公文生成 → 格式校验 → 输出", tools: "LangChain, Pydantic, Qwen, MySQL", ref: "https://github.com/langgenius/dify | https://github.com/open-webui/open-webui" },
+      { name: "跨部门政务Multi-Agent", diff: "hard", tech: "Orchestrator + N Agent", data: "各部门业务系统+政策库+工单系统+审批系统", desc: "参考'一网通办'架构：社保Agent(社保查询+参保办理)、税务Agent(纳税咨询+申报辅助)、住建Agent(规划审批+施工许可)、市监Agent(营业执照+食品许可)，Orchestrator实现跨部门联办事项的自动流转和进度跟踪。", pipeline: "市民/企业请求 → Orchestrator部门识别 → 单部门Agent处理/跨部门联办协调 → 进度跟踪 → 结果反馈", tools: "LangGraph Multi-Agent, Function Calling, Milvus, MySQL, SSE, HitL", ref: "https://github.com/agentscope-ai/agentscope | https://github.com/microsoft/autogen" }
+    ,
+      { name: "跨部门政务Agent一网通办", diff: "hard", tech: "A2A + MCP政务工具标准化", data: "社保Agent/税务Agent/住建Agent/市监Agent的Agent Card + 审批/查询/证照MCP工具", desc: "各政府部门Agent通过A2A实现“一网通办”：市民只需提交一次材料，Orchestrator Agent自动委派社保Agent办参保、税务Agent办登记、市监Agent办执照，MCP将各部门审批系统、数据查询、证照生成封装为标准工具。", pipeline: "市民请求 → 政务Orchestrator → A2A委派社保/税务/住建/市监Agent → MCP调用工具(审批/查询/证照) → 一网通办完成", tools: "A2A Protocol, MCP Server, FastMCP, a2a-python, LangGraph", ref: "https://github.com/google/A2A | https://github.com/modelcontextprotocol/python-sdk | https://github.com/PrefectHQ/fastmcp" }
+    ,
+      { name: "政务混合智能一网通办", diff: "hard", tech: "LangGraph编排 + A2A + MCP", data: "政策库+办事流程库+跨部门Agent Card+社保/税务/公安MCP工具", desc: "内部LangGraph编排审批Agent、查询Agent、办事Agent、政策Agent，共享市民档案和办事进度；对外A2A对接社保Agent、税务Agent、公安Agent实现跨部门一网通办，MCP封装身份验证、材料提交、进度查询为标准工具。", pipeline: "市民请求 → 内部Orchestrator → LangGraph Agent协作(审批/查询/办事/政策) → A2A委派社保Agent/税务Agent/公安Agent → MCP调用身份/材料/进度工具 → 汇总", tools: "LangGraph, A2A Protocol, MCP Server, FastMCP, Milvus, MySQL, SSE", ref: "https://github.com/langchain-ai/langgraph | https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers" }
+    ]
+  },
+  {
+    project: "房产/物业管理",
+    desc: "物业报修、房产信息、社区管理、业主服务",
+    cells: [
+      { name: "物业政策问答RAG", diff: "easy", tech: "RAG + 制度文档解析", data: "物业管理条例、业主公约、装修管理规定、停车管理办法、收费标准", desc: "业主提问'装修押金怎么退''小区停车位怎么分配''物业费包含哪些服务'，从物业制度文档中检索回答。", pipeline: "制度文档解析 → 分块 → BGE-M3 → Milvus → 检索 → LLM回答(附条款出处)", tools: "LangChain, BGE-M3, Milvus, FastAPI", ref: "https://github.com/labring/FastGPT | https://github.com/netease-youdao/QAnything" },
+      { name: "报修工单智能Agent", diff: "mid", tech: "LangGraph + 工具调用", data: "报修记录库、维修人员排班、备件库存、供应商信息", desc: "业主提交报修后，Agent自动分类(水电/电梯/门禁等)、评估紧急程度、匹配维修人员排班、自动派单并跟踪进度，超时自动升级。", pipeline: "报修接入 → 问题分类 → 紧急度评估 → 维修人员匹配 → 自动派单 → 进度跟踪 → 超时升级", tools: "LangGraph, Function Calling, MySQL, SSE", ref: "https://gitee.com/java110/MicroCommunity | https://github.com/langgenius/dify" },
+      { name: "房源信息语义搜索", diff: "easy", tech: "向量检索 + 多维过滤", data: "房源描述、小区信息、周边配套、历史成交", desc: "买家输入'地铁300米内、两室、总价200万以内、学区好的房子'，从房源库中语义匹配并排序推荐。", pipeline: "房源描述Embedding → Milvus存储 → Query语义匹配 + 价格/面积/地铁过滤 → 排序推荐", tools: "BGE-M3, Milvus, FastAPI", ref: "https://github.com/milvus-io/milvus | https://github.com/huggingface/sentence-transformers" },
+      { name: "社区通知/公告生成", diff: "easy", tech: "LLM + 模板引擎", data: "物业通知模板、政策法规、小区公告历史", desc: "自动生成停水停电通知、物业费调整公告、节日活动通知、装修管理规定提醒等，符合物业公告规范用语。", pipeline: "通知需求 → 模板匹配 → 关键信息填充 → LLM生成 → 规范用语校验 → 输出", tools: "LangChain, Pydantic, Qwen", ref: "https://github.com/labring/FastGPT | https://github.com/zhimaAi/chatwiki" },
+      { name: "智慧物业Multi-Agent平台", diff: "hard", tech: "Orchestrator + 4 Agent", data: "报修系统+收费系统+业主信息+设备台账+供应商库", desc: "客服Agent(业主咨询+投诉处理+满意度回访)、设备Agent(巡检计划+维保提醒+故障预警)、财务Agent(物业费催缴+账单生成+收支分析)、社区Agent(活动组织+公告发布+邻里互助)，Orchestrator按服务场景自动路由。", pipeline: "业主/物业需求 → Orchestrator场景识别 → 客服/设备/财务/社区Agent处理 → 结果汇总 → 反馈", tools: "LangGraph Multi-Agent, Function Calling, Milvus, MySQL, SSE", ref: "https://github.com/crewAIInc/crewAI | https://github.com/msitarzewski/agency-agents" }
+    ,
+      { name: "跨平台物业Agent互联", diff: "hard", tech: "A2A + MCP物业工具标准化", data: "物业Agent/中介Agent/业主Agent的Agent Card + 报修/缴费/房源MCP工具", desc: "物业公司、房产中介、业主委员会的Agent通过A2A实现跨平台协作（物业Agent委派中介Agent发布房源、委派业主Agent确认看房时间），MCP将报修提交、费用查询、房源发布封装为标准工具。", pipeline: "业主需求 → 物业Agent → A2A委派中介Agent(房源)/业主Agent(确认) → MCP调用工具(报修/缴费/房源) → 跨平台协作", tools: "A2A Protocol, MCP Server, FastMCP, a2a-python", ref: "https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers | https://github.com/yzfly/awesome-mcp-zh" }
+    ,
+      { name: "物业混合智能服务平台", diff: "hard", tech: "LangGraph编排 + A2A + MCP", data: "房源库+设备库+业主档案+银行Agent Card+政务Agent Card+维修/缴费MCP工具", desc: "内部LangGraph编排房源Agent、维修Agent、缴费Agent、安防Agent，共享小区设备和业主信息；对外A2A对接银行Agent（按揭/缴费）、政务Agent（户籍/学区查询），MCP封装报修提交、费用查询、门禁控制为标准工具。", pipeline: "业主请求 → 内部Orchestrator → LangGraph Agent协作(房源/维修/缴费/安防) → A2A委派银行Agent(按揭)/政务Agent(户籍) → MCP调用报修/缴费/门禁工具 → 汇总", tools: "LangGraph, A2A Protocol, MCP Server, FastMCP, MySQL, Redis, SSE", ref: "https://github.com/langchain-ai/langgraph | https://github.com/google/A2A | https://github.com/modelcontextprotocol/servers" }
+    ]
+  }
+];
+
+function getDiffLabel(d) { return d === 'easy' ? '★' : d === 'mid' ? '★★' : '★★★'; }
+function getDiffClass(d) { return d === 'easy' ? 'cell-easy' : d === 'mid' ? 'cell-mid' : 'cell-hard'; }
+function getDiffBadgeClass(d) { return d === 'easy' ? 'easy' : d === 'mid' ? 'mid' : 'hard'; }
+function getDiffText(d) { return d === 'easy' ? '入门' : d === 'mid' ? '进阶' : '挑战'; }
+
+// Build matrix
+const tbody = document.getElementById('matrix-body');
+data.forEach(row => {
+  const tr = document.createElement('tr');
+  // Row header
+  const th = document.createElement('th');
+  th.className = 'row-header';
+  th.innerHTML = `${row.project}<span class="row-sub">${row.desc}</span>`;
+  th.style.verticalAlign = 'middle';
+  tr.appendChild(th);
+  // Cells
+  row.cells.forEach((cell, ci) => {
+    const td = document.createElement('td');
+    if (cell) {
+      td.className = (ci === 5) ? 'cell-a2a' : (ci === 6) ? 'cell-hybrid' : getDiffClass(cell.diff);
+      td.innerHTML = `<div class="cell-diff">${getDiffLabel(cell.diff)}</div><div class="cell-name">${cell.name}</div><div class="cell-tech">${cell.tech}</div>`;
+      td.onclick = () => openModal(row.project, ci, cell);
+    } else {
+      td.className = 'cell-empty';
+      td.innerHTML = '待扩展';
+    }
+    tr.appendChild(td);
+  });
+  tbody.appendChild(tr);
+});
+
+function openModal(project, colIdx, cell) {
+  const colNames = ['RAG 知识问答助手', 'Agent 自动化工作流', '语义搜索增强', '智能内容生成', 'Multi-Agent 协作平台', 'A2A / MCP 协议互通', '混合架构 (LangGraph + A2A)'];
+  document.getElementById('modal-title').textContent = cell.name;
+  document.getElementById('modal-from').innerHTML = `来源项目：<strong>${project}</strong> → 方向：<strong>${colNames[colIdx]}</strong> <span class="diff-badge ${getDiffBadgeClass(cell.diff)}">${getDiffText(cell.diff)} ${getDiffLabel(cell.diff)}</span>`;
+  const refHtml = cell.ref ? `<div class="modal-section"><h5>参考项目</h5><p>${cell.ref.split(' | ').map(url => { const name = url.includes('gitee') ? 'Gitee' : 'GitHub'; return '<a href="' + url + '" target="_blank" style="display:inline-block;margin:2px 4px;padding:3px 10px;background:#eff6ff;color:#1d4ed8;border-radius:4px;font-size:12px;text-decoration:none;">' + name + ' ↗</a>'; }).join('')}</p></div>` : '';
+  document.getElementById('modal-body').innerHTML = `
+    <div class="modal-section"><h5>项目简介</h5><p>${cell.desc}</p></div>
+    <div class="modal-section"><h5>数据来源</h5><p>${cell.data}</p></div>
+    <div class="modal-section"><h5>核心流水线</h5><p>${cell.pipeline}</p></div>
+    <div class="modal-section"><h5>技术栈</h5><p>${cell.tools.split(', ').map(t => '<span class="tag">' + t + '</span>').join('')}</p></div>
+    ${refHtml}
+  `;
+  document.getElementById('modal-overlay').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('active');
+}
+
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeModal();
+});
+</script>
+</body>
+</html>

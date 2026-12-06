@@ -1,0 +1,156 @@
+/* ============ 基础排版优化 ============ */
+.md-grid {
+  max-width: 76rem;
+}
+
+/* 正文可读性 */
+.md-typeset {
+  font-size: 0.78rem;
+  line-height: 1.85;
+}
+.md-typeset p {
+  margin: 0.7em 0;
+}
+
+/* 表格：紧凑但可读 */
+.md-typeset table:not([class]) {
+  font-size: 0.72rem;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.md-typeset table:not([class]) th {
+  background: var(--md-default-fg-color--lightest);
+  font-weight: 600;
+}
+.md-typeset table:not([class]) td,
+.md-typeset table:not([class]) th {
+  padding: 0.5em 0.7em;
+  vertical-align: top;
+}
+
+/* 代码块 */
+.md-typeset pre > code {
+  font-size: 0.7rem;
+  line-height: 1.6;
+}
+
+/* 引用块更明显 */
+.md-typeset blockquote {
+  border-left: 3px solid var(--md-primary-fg-color);
+  background: var(--md-primary-fg-color--transparent, rgba(63,81,181,.05));
+  padding: 0.6em 1em;
+  color: var(--md-default-fg-color--light);
+}
+
+/* ============ 首页 Hero ============ */
+.hero {
+  text-align: center;
+  padding: 2.4rem 1rem 1.6rem;
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(63,81,181,.10), rgba(63,81,181,.02));
+  border: 1px solid var(--md-default-fg-color--lightest);
+  margin-bottom: 1.5rem;
+}
+.hero p {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  margin: 0 auto 1.4rem;
+  max-width: 42rem;
+}
+.hero-actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ============ 网格卡片 ============ */
+.grid.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.9rem;
+  margin: 1.2rem 0;
+}
+.grid.cards > * {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  background: var(--md-default-bg-color);
+  transition: border-color .2s, box-shadow .2s;
+}
+.grid.cards > *:hover {
+  border-color: var(--md-primary-fg-color);
+  box-shadow: 0 4px 16px rgba(0,0,0,.08);
+}
+.grid.cards h3 {
+  margin-top: 0;
+  font-size: 0.92rem;
+}
+
+/* ============ 进度面板 ============ */
+#progress-panel ul {
+  list-style: none;
+  padding-left: 0;
+}
+#progress-panel li {
+  padding: 0.45em 0.7em;
+  margin: 0.3em 0;
+  border-radius: 6px;
+  background: var(--md-default-fg-color--lightest);
+  transition: opacity .2s;
+}
+#progress-panel li input[type="checkbox"] {
+  margin-right: 0.6em;
+  transform: scale(1.15);
+  cursor: pointer;
+}
+#progress-panel li.done {
+  opacity: 0.55;
+  text-decoration: line-through;
+}
+
+/* ============ 导航侧栏 ============ */
+.md-nav__link {
+  font-size: 0.72rem;
+}
+
+/* 顶栏标签页 */
+.md-tabs__link {
+  font-size: 0.78rem;
+}
+
+/* ============ 搜索框 ============ */
+.md-search__input {
+  font-size: 0.78rem;
+}
+
+/* ============ 响应式 ============ */
+@media screen and (max-width: 76.1875em) {
+  .md-typeset { font-size: 0.76rem; }
+  .hero { padding: 1.6rem 0.8rem 1.2rem; }
+  .hero p { font-size: 0.95rem; }
+}
+@media screen and (max-width: 44.9375em) {
+  .md-typeset { font-size: 0.75rem; }
+  .grid.cards { grid-template-columns: 1fr; }
+  .hero-actions .md-button { width: 100%; }
+}
+
+/* ============ 打印 ============ */
+@media print {
+  .md-sidebar, .md-header, .md-tabs, .md-footer { display: none; }
+  .md-content { max-width: 100%; }
+}
+
+/* ============ 图片 ============ */
+.md-typeset img {
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+
+/* ============ 提示块 ============ */
+.md-typeset .admonition,
+.md-typeset details {
+  font-size: 0.74rem;
+  border-radius: 8px;
+}

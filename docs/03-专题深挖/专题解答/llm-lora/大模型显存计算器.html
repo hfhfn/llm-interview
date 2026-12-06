@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>大模型显存计算器 · 零基础交互版</title>
+<style>
+:root{
+  --bg:#f3f6fa;
+  --panel:#ffffff;
+  --panel-soft:#f7f9fc;
+  --line:#dbe3ed;
+  --line-strong:#c5d1df;
+  --text:#172033;
+  --muted:#627086;
+  --blue:#2368d7;
+  --blue-dark:#184fa9;
+  --blue-soft:#eaf2ff;
+  --cyan:#1f9db6;
+  --orange:#e7812a;
+  --orange-soft:#fff2e5;
+  --green:#27865d;
+  --green-soft:#e8f6ef;
+  --red:#c74848;
+  --red-soft:#fdeeee;
+  --shadow:0 12px 36px rgba(25,45,78,.09);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;line-height:1.55}
+button,input,select{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(35,104,215,.24);outline-offset:2px}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1580px;margin:auto;display:flex;align-items:center;gap:18px;padding:13px 24px}
+.brand{min-width:310px}
+.brand h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.2px}
+.brand p{font-size:12px;margin:2px 0 0;color:var(--muted)}
+.mode-tabs{display:flex;gap:6px;padding:5px;background:#eef2f7;border:1px solid var(--line);border-radius:13px}
+.mode-tab{border:0;background:transparent;color:#536176;padding:9px 16px;border-radius:9px;font-weight:750}
+.mode-tab.active{background:#fff;color:var(--blue);box-shadow:0 3px 12px rgba(33,58,96,.1)}
+.header-actions{margin-left:auto;display:flex;gap:8px}
+.small-btn{border:1px solid var(--line-strong);background:#fff;color:#435169;border-radius:10px;padding:9px 12px;font-weight:700}
+.small-btn:hover{border-color:#9db3cf;color:var(--blue)}
+.page{max-width:1580px;margin:0 auto;padding:20px 24px 48px}
+.start-strip{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center;background:linear-gradient(115deg,#edf4ff 0%,#fff 56%,#fff4e8 100%);border:1px solid #cddcf0;border-radius:18px;padding:18px 22px;margin-bottom:16px}
+.start-strip h2{font-size:22px;margin:0 0 6px}
+.start-strip p{margin:0;color:#56667d;font-size:14px}
+.three-rules{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.rule-pill{background:rgba(255,255,255,.86);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:12px;color:#4f5e73;font-weight:700}
+.app-grid{display:grid;grid-template-columns:minmax(660px,1.35fr) minmax(410px,.82fr);gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.calculator{padding:18px}
+.section-title{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:12px}
+.section-title h2{font-size:21px;margin:0}
+.section-title p{font-size:13px;color:var(--muted);margin:4px 0 0}
+.status-chip{display:inline-flex;align-items:center;gap:7px;border-radius:999px;background:var(--green-soft);color:var(--green);padding:7px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.status-dot{width:8px;height:8px;border-radius:50%;background:currentColor}
+.question{border-top:1px solid var(--line);padding:18px 0}
+.question:first-of-type{border-top:0;padding-top:4px}
+.question-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px}
+.question-label{display:flex;gap:11px;align-items:flex-start}
+.step-number{width:30px;height:30px;border-radius:9px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:850;flex:none}
+.question h3{font-size:17px;margin:1px 0 2px}
+.question-desc{font-size:12px;color:var(--muted);margin:0}
+.explain-btn{border:1px solid #c8d7ec;background:#f8fbff;color:var(--blue);border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800;white-space:nowrap}
+.explain-btn:hover{background:var(--blue-soft)}
+.option-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.option-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.option-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.option-card{position:relative;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:13px;text-align:left;min-height:98px;transition:.18s ease;color:var(--text)}
+.option-card:hover{border-color:#aac0df;transform:translateY(-1px);box-shadow:0 8px 20px rgba(36,64,102,.07)}
+.option-card.selected{border-color:var(--blue);background:var(--blue-soft);box-shadow:0 0 0 2px rgba(35,104,215,.08)}
+.option-card .title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:850;margin-bottom:5px}
+.option-card .title .mini-badge{font-size:10px;padding:3px 6px;border-radius:999px;background:#e8edf4;color:#607087}
+.option-card.selected .title .mini-badge{background:#d5e5ff;color:var(--blue-dark)}
+.option-card .summary{font-size:12px;color:#627086;line-height:1.5}
+.option-card .recommend{display:inline-block;margin-top:6px;font-size:10px;font-weight:800;color:var(--green);background:var(--green-soft);padding:3px 6px;border-radius:6px}
+.option-card .why-link{position:absolute;right:9px;bottom:8px;border:0;background:transparent;color:#6b7b92;font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:4px}
+.option-card.selected .why-link{color:var(--blue)}
+.custom-row{display:grid;grid-template-columns:1fr 180px;gap:12px;margin-top:10px;padding:13px;background:var(--panel-soft);border:1px dashed var(--line-strong);border-radius:12px}
+.custom-row.hidden{display:none}
+.input-wrap label{display:block;font-size:12px;font-weight:800;color:#4d5c71;margin-bottom:6px}
+.input-line{display:flex;align-items:center;border:1px solid var(--line-strong);background:#fff;border-radius:10px;overflow:hidden}
+.input-line input,.input-line select{width:100%;border:0;padding:10px 11px;background:transparent;color:var(--text)}
+.input-line .unit{padding:0 10px;color:#738197;font-size:12px;border-left:1px solid var(--line);background:#f8fafc;align-self:stretch;display:flex;align-items:center}
+.helper{font-size:11px;color:#76859a;margin-top:5px}
+.inline-help{display:flex;align-items:center;gap:8px;margin-top:9px;flex-wrap:wrap}
+.default-btn{border:1px solid var(--line-strong);background:#fff;color:#526178;border-radius:8px;padding:6px 9px;font-size:11px;font-weight:750}
+.default-btn:hover{color:var(--blue);border-color:#9eb6d5}
+.range-block{display:grid;grid-template-columns:1fr 118px;gap:12px;align-items:center}
+.range-main{background:var(--panel-soft);border:1px solid var(--line);border-radius:12px;padding:12px}
+.range-main input[type=range]{width:100%;accent-color:var(--blue)}
+.range-marks{display:flex;justify-content:space-between;font-size:10px;color:#7c899b;margin-top:3px}
+.number-box{background:#fff;border:1px solid var(--line-strong);border-radius:11px;padding:10px;text-align:center}
+.number-box strong{display:block;font-size:18px;color:var(--blue)}
+.number-box span{font-size:11px;color:var(--muted)}
+.assumption-box{margin-top:10px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:12px}
+.assumption-box b{font-size:12px}
+.assumption-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.assumption{font-size:11px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 8px;color:#5d6b80}
+.assumption em{font-style:normal;color:var(--blue);font-weight:800}
+.advanced-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;border:1px solid var(--line);background:#f8fafc;border-radius:12px;padding:12px 14px;font-weight:850;color:#45546a}
+.advanced-toggle span{font-size:12px;font-weight:600;color:var(--muted)}
+.advanced-content{display:none;margin-top:10px;padding:14px;border:1px dashed var(--line-strong);border-radius:12px;background:#fbfcfe}
+.advanced-content.open{display:block}
+.engineering-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.primary-actions{position:relative;bottom:auto;z-index:10;margin-top:10px;display:flex;gap:10px;padding:12px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 22px rgba(32,50,80,.08)}
+.primary-btn{flex:1;border:0;border-radius:11px;background:var(--blue);color:#fff;padding:13px 16px;font-weight:850;font-size:15px}
+.primary-btn:hover{background:var(--blue-dark)}
+.secondary-btn{border:1px solid var(--line-strong);border-radius:11px;background:#fff;color:#4c5a70;padding:13px 15px;font-weight:800}
+.result-panel{position:sticky;top:82px;overflow:hidden;transition:width .22s ease,opacity .22s ease,transform .22s ease}
+.result-panel-toolbar{display:flex;align-items:center;justify-content:flex-end;padding:10px 12px 0;background:#fff}
+.result-collapse-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line-strong);background:#f8fafc;color:#526178;border-radius:9px;padding:7px 10px;font-size:11px;font-weight:850;white-space:nowrap}
+.result-collapse-btn:hover{border-color:#9eb6d5;color:var(--blue);background:var(--blue-soft)}
+.result-collapse-btn .collapse-icon{font-size:16px;line-height:1;transition:transform .2s ease}
+.result-panel.collapsed .result-top,.result-panel.collapsed .result-body{display:none}
+.result-panel.collapsed .result-panel-toolbar{height:calc(100vh - 110px);min-height:280px;padding:10px 7px;align-items:flex-start;justify-content:center;background:linear-gradient(180deg,#f7faff,#fff)}
+.result-panel.collapsed .result-collapse-btn{width:100%;min-height:180px;padding:12px 6px;writing-mode:vertical-rl;text-orientation:mixed;letter-spacing:.08em;background:#fff}
+.result-panel.collapsed .result-collapse-btn .collapse-icon{transform:rotate(180deg)}
+@media(min-width:1181px){
+  .app-grid.results-collapsed{grid-template-columns:minmax(660px,1fr) 58px}
+  .app-grid.results-collapsed .explain-dock{grid-column:1}
+}
+.result-top{padding:12px 18px 18px;border-bottom:1px solid var(--line)}
+.result-kicker{font-size:11px;font-weight:850;letter-spacing:.7px;color:var(--blue);text-transform:uppercase}
+.result-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-top:5px}
+.result-title-row h2{font-size:22px;margin:0}
+.result-badge{border-radius:999px;padding:7px 10px;font-size:11px;font-weight:850;background:var(--orange-soft);color:#a85a18}
+.result-badge.good{background:var(--green-soft);color:var(--green)}
+.result-badge.bad{background:var(--red-soft);color:var(--red)}
+.human-result{margin-top:12px;padding:14px;border-radius:13px;background:#f7f9fc;border:1px solid var(--line)}
+.human-result .headline{font-size:18px;font-weight:900;margin-bottom:4px}
+.human-result p{font-size:13px;color:#5d6c81;margin:0}
+.big-number{display:flex;align-items:end;gap:8px;margin-top:14px}
+.big-number strong{font-size:40px;line-height:1;color:var(--text);letter-spacing:-1px}
+.big-number span{font-size:14px;color:var(--muted);padding-bottom:3px}
+.range-note{font-size:11px;color:#77869a;margin-top:5px}
+.gauge{margin-top:15px}
+.gauge-head{display:flex;justify-content:space-between;font-size:11px;color:#66758a;margin-bottom:6px}
+.gauge-track{height:13px;background:#e8edf3;border-radius:999px;overflow:hidden;position:relative}
+.gauge-fill{height:100%;width:0;background:linear-gradient(90deg,#3f87e7,#25a487);border-radius:inherit;transition:width .35s ease}
+.gauge-fill.warn{background:linear-gradient(90deg,#3f87e7,#e18a2e)}
+.gauge-fill.danger{background:linear-gradient(90deg,#e18a2e,#c74848)}
+.result-body{padding:16px 18px 18px}
+.result-body h3{font-size:14px;margin:0 0 10px}
+.check-list{display:grid;gap:8px}
+.check-item{display:grid;grid-template-columns:22px 1fr auto;gap:8px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fbfcfe;font-size:12px}
+.check-icon{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--green-soft);color:var(--green);font-size:12px;font-weight:900}
+.check-icon.warn{background:var(--orange-soft);color:var(--orange)}
+.check-icon.bad{background:var(--red-soft);color:var(--red)}
+.check-state{font-weight:850}
+.memory-stack{margin-top:14px}
+.memory-bar{height:34px;display:flex;overflow:hidden;border-radius:9px;border:1px solid var(--line);background:#edf1f6}
+.memory-segment{height:100%;min-width:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:850;transition:width .35s ease;white-space:nowrap;overflow:hidden}
+.seg-weight{background:#306fd0}.seg-kv{background:#6e7dd5}.seg-work{background:#e88a31}.seg-runtime{background:#8696aa}.seg-free{background:#dfe6ef;color:#67768a}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:9px}
+.legend-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:8px;background:#f8fafc;border:1px solid var(--line);font-size:11px}
+.legend-left{display:flex;align-items:center;gap:7px;min-width:0}
+.legend-dot{width:9px;height:9px;border-radius:3px;flex:none}
+.legend-item button{border:0;background:transparent;color:var(--blue);font-size:10px;text-decoration:underline;padding:0}
+.best-action{margin-top:14px;padding:12px;border-radius:12px;background:var(--orange-soft);border:1px solid #f1c89f}
+.best-action b{display:block;font-size:12px;color:#9b571b;margin-bottom:4px}
+.best-action p{font-size:12px;color:#7d5a38;margin:0}
+.result-actions{display:flex;gap:8px;margin-top:12px}
+.result-actions button{flex:1;border:1px solid var(--line-strong);background:#fff;border-radius:9px;padding:9px;font-size:11px;font-weight:800;color:#4d5d73}
+.result-actions button:hover{border-color:#9fb7d6;color:var(--blue)}
+.explain-dock{grid-column:1/-1;margin-top:18px;display:grid;grid-template-columns:270px 1fr;min-height:245px}
+.explain-nav{padding:16px;border-right:1px solid var(--line);background:#f8fafc;border-radius:18px 0 0 18px}
+.explain-nav h3{font-size:14px;margin:0 0 10px}
+.explain-nav button{width:100%;border:0;background:transparent;text-align:left;border-radius:9px;padding:9px 10px;color:#526176;font-size:12px;font-weight:750;margin:2px 0}
+.explain-nav button.active{background:var(--blue-soft);color:var(--blue)}
+.explain-content{padding:20px 22px}
+.explain-content .tag{display:inline-block;font-size:10px;font-weight:850;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:5px 8px;margin-bottom:8px}
+.explain-content h2{font-size:22px;margin:0 0 7px}
+.explain-content .lead{font-size:14px;color:#56667b;margin:0 0 14px}
+.explain-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.explain-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfcfe}
+.explain-card b{font-size:12px;display:block;margin-bottom:4px}
+.explain-card p{font-size:12px;color:#647287;margin:0}
+.formula-box{margin-top:12px;padding:13px 14px;border-radius:11px;background:#17233a;color:#fff;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;overflow:auto}
+.formula-note{font-size:11px;color:#718096;margin-top:7px}
+.teaching-view,.engineering-view{display:none}
+body.mode-teaching .zero-view{display:none}
+body.mode-teaching .teaching-view{display:block}
+body.mode-engineering .zero-view{display:none}
+body.mode-engineering .engineering-view{display:block}
+.learning-shell{display:grid;grid-template-columns:280px 1fr;gap:18px}
+.lesson-menu{padding:14px;position:sticky;top:82px;align-self:start}
+.lesson-menu button{width:100%;text-align:left;border:0;background:transparent;padding:11px 10px;border-radius:9px;color:#506077;font-weight:750;font-size:13px}
+.lesson-menu button.active{background:var(--blue-soft);color:var(--blue)}
+.lesson-main{padding:22px}
+.lesson-main h2{font-size:28px;margin:0 0 8px}
+.lesson-main .intro{color:#5f6f84;margin:0 0 18px}
+.lesson-step{display:grid;grid-template-columns:170px 1fr;gap:18px;padding:17px 0;border-top:1px solid var(--line)}
+.lesson-step:first-of-type{border-top:0}
+.lesson-step h3{font-size:15px;margin:0}
+.lesson-step p{font-size:13px;color:#5e6d82;margin:0}
+.visual-demo{margin-top:16px;background:#f7f9fc;border:1px solid var(--line);border-radius:14px;padding:15px}
+.visual-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.visual-box{padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:800}
+.arrow{color:#8290a4;font-weight:900}
+.engineering-shell{display:grid;grid-template-columns:minmax(660px,1.2fr) minmax(430px,.8fr);gap:18px}
+.engineering-panel{padding:18px}
+.engineering-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.engineering-title h2{margin:0;font-size:21px}
+.engineering-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.engineering-form .input-wrap{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px}
+.note-box{padding:12px 14px;border-radius:11px;background:var(--blue-soft);border:1px solid #c9daf4;color:#4c617e;font-size:12px;margin-bottom:14px}
+.footer-note{text-align:center;color:#78869a;font-size:11px;padding:20px 0 4px}
+.toast{position:fixed;right:24px;bottom:24px;background:#17233a;color:#fff;border-radius:10px;padding:11px 14px;font-size:12px;box-shadow:0 12px 28px rgba(0,0,0,.18);opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s;z-index:100}
+.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:1180px){
+  .app-grid,.engineering-shell{grid-template-columns:1fr}
+  .result-panel{position:relative;top:auto}
+  .result-panel-toolbar{display:none}
+  .result-panel.collapsed .result-top,.result-panel.collapsed .result-body{display:block}
+  .explain-dock{grid-template-columns:230px 1fr}
+  .option-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:820px){
+  .topbar-inner{padding:10px 14px;flex-wrap:wrap}
+  .brand{min-width:0;flex:1}
+  .brand p{display:none}
+  .mode-tabs{order:3;width:100%;overflow:auto}
+  .mode-tab{flex:1;white-space:nowrap;padding:8px}
+  .page{padding:14px}
+  .start-strip{grid-template-columns:1fr}
+  .three-rules{justify-content:flex-start}
+  .option-grid,.option-grid.three,.option-grid.four{grid-template-columns:1fr}
+  .custom-row,.range-block{grid-template-columns:1fr}
+  .engineering-grid,.engineering-form{grid-template-columns:1fr 1fr}
+  .explain-dock{grid-template-columns:1fr}
+  .explain-nav{border-right:0;border-bottom:1px solid var(--line);border-radius:18px 18px 0 0;display:flex;gap:6px;overflow:auto}
+  .explain-nav h3{display:none}
+  .explain-nav button{width:auto;white-space:nowrap}
+  .explain-grid{grid-template-columns:1fr}
+  .learning-shell{grid-template-columns:1fr}
+  .lesson-menu{position:relative;top:auto;display:flex;overflow:auto}
+  .lesson-menu button{white-space:nowrap}
+  .lesson-step{grid-template-columns:1fr;gap:5px}
+}
+@media(max-width:560px){
+  .brand h1{font-size:17px}
+  .header-actions{display:none}
+  .calculator{padding:13px}
+  .question-head{flex-direction:column}
+  .explain-btn{margin-left:41px}
+  .engineering-grid,.engineering-form{grid-template-columns:1fr}
+  .result-top,.result-body{padding:14px}
+  .big-number strong{font-size:33px}
+  .primary-actions{flex-direction:column}
+  .legend{grid-template-columns:1fr}
+}
+
+/* v3.1：计算账单逐项标注 */
+.calc-breakdown-stack{display:grid;gap:14px;margin-top:14px}
+.calc-step-card{border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;box-shadow:0 5px 16px rgba(30,50,80,.045)}
+.calc-step-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:15px 16px;background:linear-gradient(135deg,#f8fbff,#fff);border-bottom:1px solid var(--line)}
+.calc-step-title{display:flex;gap:10px;align-items:flex-start}
+.calc-step-num{width:27px;height:27px;display:grid;place-items:center;border-radius:8px;background:var(--blue);color:#fff;font-size:12px;font-weight:900;flex:0 0 auto}
+.calc-step-title h3{font-size:15px;margin:1px 0 3px}.calc-step-title p{margin:0;color:#6b7a8f;font-size:11px}
+.calc-step-result{text-align:right;white-space:nowrap}.calc-step-result strong{display:block;font-size:19px;color:#16243b}.calc-step-result span{font-size:10px;color:#728197;font-weight:800}
+.calc-step-body{padding:15px 16px}
+.calc-label{font-size:10px;font-weight:900;letter-spacing:.05em;color:#738196;text-transform:uppercase;margin:0 0 7px}
+.symbol-formula{padding:11px 13px;border-radius:11px;background:#17233a;color:#fff;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;line-height:1.7;overflow:auto;margin-bottom:10px}
+.annotated-formula{display:flex;align-items:stretch;gap:5px;overflow-x:auto;padding:4px 2px 10px;margin-bottom:8px;scrollbar-width:thin}
+.formula-factor{min-width:92px;max-width:150px;padding:9px 9px 8px;border-radius:10px;background:#f5f8fc;border:1px solid #dbe4ef;text-align:center;flex:0 0 auto}
+.formula-factor strong{display:block;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;color:#1c3152;white-space:nowrap}.formula-factor small{display:block;font-size:9px;line-height:1.35;color:#6c7b90;margin-top:4px}
+.formula-factor.assumption{background:#fff8ef;border-color:#f0d5b3}.formula-factor.convert{background:#f2fbf7;border-color:#cce7d9}.formula-factor.parallel{background:#f7f3ff;border-color:#ddd1f2}
+.formula-op{display:grid;place-items:center;min-width:20px;font-size:16px;font-weight:900;color:#718096;flex:0 0 auto}
+.factor-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.factor-note{border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fbfcfe;font-size:11px;line-height:1.5;color:#5e6d82}.factor-note b{color:#243751}.factor-note code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#eef3f9;color:#29466f;border-radius:5px;padding:1px 4px}
+.calc-conclusion{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--blue-soft);border:1px solid #cbdcf4;font-size:11px;line-height:1.55;color:#4c617e}.calc-conclusion b{color:#244c83}
+.estimate-warning{margin:12px 0;padding:11px 13px;border-radius:11px;background:#fff7eb;border:1px solid #f0d0a6;color:#79562f;font-size:11px;line-height:1.55}
+.range-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.range-card{border:1px solid var(--line);border-radius:13px;padding:12px;background:#fbfcfe}.range-card.optimistic{border-color:#cfe0f6;background:#f5f9ff}.range-card.conservative{border-color:#efd0aa;background:#fff8ef}.range-card b{display:block;font-size:12px;margin-bottom:5px}.range-card strong{font-size:20px;color:#17233a}.range-card p{font-size:10px;color:#69788d;margin:5px 0 0;line-height:1.5}
+.variable-map{margin-top:14px;border:1px solid var(--line);border-radius:13px;overflow:hidden}.variable-map-title{padding:10px 12px;background:#f6f8fb;font-size:12px;font-weight:900;color:#273a56}.variable-row{display:grid;grid-template-columns:120px 1fr 150px;gap:10px;padding:9px 12px;border-top:1px solid var(--line);align-items:start;font-size:11px}.variable-row:first-of-type{border-top:0}.variable-row code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#23508d;font-weight:800}.variable-row span{color:#607087}.variable-row em{font-style:normal;color:#8a5b27;text-align:right}
+@media(max-width:820px){.factor-legend{grid-template-columns:1fr 1fr}.variable-row{grid-template-columns:92px 1fr}.variable-row em{grid-column:2;text-align:left}.range-compare{grid-template-columns:1fr}}
+@media(max-width:560px){.calc-step-head{flex-direction:column}.calc-step-result{text-align:left}.factor-legend{grid-template-columns:1fr}.formula-factor{min-width:108px}}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <h1>大模型显存计算器</h1>
+      <p>零基础也能完成估算 · 解释跟着操作出现 · 结果可用于部署与面试</p>
+    </div>
+    <nav class="mode-tabs" aria-label="使用模式">
+      <button class="mode-tab active" data-mode="zero">零基础计算</button>
+      <button class="mode-tab" data-mode="teaching">课堂讲解</button>
+      <button class="mode-tab" data-mode="engineering">工程计算</button>
+    </nav>
+    <div class="header-actions">
+      <button class="small-btn" id="resetAll">恢复示例</button>
+      <button class="small-btn" id="exportConfig">导出配置</button>
+    </div>
+  </div>
+</header>
+
+<main class="page zero-view">
+  <section class="start-strip">
+    <div>
+      <h2>不用先背公式，先回答 6 个普通问题</h2>
+      <p>页面已经填好一个“7B 模型、BF16、普通问答、一张 24GB 显卡”的示例。修改任意选项，右侧会自动重新估算。</p>
+    </div>
+    <div class="three-rules">
+      <span class="rule-pill">不知道就用推荐值</span>
+      <span class="rule-pill">每个选项都能点“为什么”</span>
+      <span class="rule-pill">先看能不能跑，再看公式</span>
+    </div>
+  </section>
+
+  <div class="app-grid">
+    <section class="panel calculator">
+      <div class="section-title">
+        <div><h2>零基础显存估算</h2><p>默认只显示真正需要回答的问题，架构参数由示例预设自动补全。</p></div>
+        <span class="status-chip"><span class="status-dot"></span>修改后自动计算</span>
+      </div>
+
+      <div class="question" id="q-task">
+        <div class="question-head">
+          <div class="question-label"><span class="step-number">1</span><div><h3>你准备做什么？</h3><p class="question-desc">选最接近真实工作的描述，不必先理解专业术语。</p></div></div>
+          <button class="explain-btn" data-explain="task">这几种任务有什么区别？</button>
+        </div>
+        <div class="option-grid">
+          <button class="option-card selected" data-group="task" data-value="inference">
+            <span class="title">运行一个已经训练好的模型 <span class="mini-badge">推理 / 部署</span></span>
+            <span class="summary">用于聊天机器人、RAG、Agent、本地模型或在线接口。</span>
+            <span class="recommend">大多数应用开发选择</span>
+            <span class="why-link" data-explain="inference">为什么这样算？</span>
+          </button>
+          <button class="option-card" data-group="task" data-value="lora">
+            <span class="title">用自己的数据做轻量调整 <span class="mini-badge">LoRA</span></span>
+            <span class="summary">基础模型不动，只训练少量附加参数，常用于业务适配。</span>
+            <span class="why-link" data-explain="lora">LoRA 省在哪里？</span>
+          </button>
+          <button class="option-card" data-group="task" data-value="qlora">
+            <span class="title">显存有限时做轻量调整 <span class="mini-badge">QLoRA</span></span>
+            <span class="summary">基础模型按 4-bit 保存，再训练少量 LoRA 参数。</span>
+            <span class="why-link" data-explain="qlora">和 LoRA 有何不同？</span>
+          </button>
+          <button class="option-card" data-group="task" data-value="full">
+            <span class="title">训练整个模型 <span class="mini-badge">全参数训练</span></span>
+            <span class="summary">全部参数都要保存梯度和优化器状态，显存需求最高。</span>
+            <span class="why-link" data-explain="full">为什么远大于权重？</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="question" id="q-model">
+        <div class="question-head">
+          <div class="question-label"><span class="step-number">2</span><div><h3>模型大约有多大？</h3><p class="question-desc">不知道层数、Hidden Size、KV Head 没关系，基础模式会使用同规模常见架构估算。</p></div></div>
+          <button class="explain-btn" data-explain="params">参数量中的 B 是什么？</button>
+        </div>
+        <div class="option-grid four">
+          <button class="option-card selected" data-group="model" data-value="7b"><span class="title">7B 级模型</span><span class="summary">约 70 亿参数，常见于单卡量化部署。</span><span class="recommend">教学默认</span><span class="why-link" data-explain="modelPreset">预设了什么？</span></button>
+          <button class="option-card" data-group="model" data-value="14b"><span class="title">14B 级模型</span><span class="summary">约 140 亿参数，效果与资源需求进一步提高。</span><span class="why-link" data-explain="modelPreset">预设了什么？</span></button>
+          <button class="option-card" data-group="model" data-value="32b"><span class="title">32B 级模型</span><span class="summary">通常需要大显存单卡、量化或多卡切分。</span><span class="why-link" data-explain="modelPreset">预设了什么？</span></button>
+          <button class="option-card" data-group="model" data-value="70b"><span class="title">70B 级模型</span><span class="summary">BF16 权重本身约 130GiB，通常需要多卡。</span><span class="why-link" data-explain="modelPreset">预设了什么？</span></button>
+          <button class="option-card" data-group="model" data-value="moe"><span class="title">230B MoE 示例</span><span class="summary">总参数决定权重存储，不按激活参数直接计算。</span><span class="why-link" data-explain="moe">MoE 为什么特殊？</span></button>
+          <button class="option-card" data-group="model" data-value="custom"><span class="title">我只知道参数量</span><span class="summary">输入大约多少 B，其他架构信息由系统估算。</span><span class="why-link" data-explain="customModel">估算会不会不准？</span></button>
+        </div>
+        <div class="custom-row hidden" id="customModelRow">
+          <div class="input-wrap"><label for="customParams">模型参数量</label><div class="input-line"><input id="customParams" type="number" min="0.1" step="0.1" value="7"><span class="unit">B</span></div><div class="helper">例如 7 代表约 70 亿参数。</div></div>
+          <div class="input-wrap"><label for="customArchitecture">架构估算</label><div class="input-line"><select id="customArchitecture"><option value="gqa">常见 GQA</option><option value="mha">传统 MHA</option><option value="mqa">极省 KV 的 MQA</option></select></div><div class="helper">不知道就保留“常见 GQA”。</div></div>
+        </div>
+      </div>
+
+      <div class="question" id="q-precision">
+        <div class="question-head">
+          <div class="question-label"><span class="step-number">3</span><div><h3 id="precisionQuestionTitle">模型权重用什么精度保存？</h3><p class="question-desc" id="precisionQuestionDesc">精度越低，权重通常越省显存，但可能带来效果、速度或兼容性代价。</p></div></div>
+          <button class="explain-btn" data-explain="precision">bit、Byte 和量化是什么？</button>
+        </div>
+        <div class="option-grid four" id="precisionOptions">
+          <button class="option-card selected" data-group="precision" data-value="16"><span class="title">BF16 / FP16</span><span class="summary">每个参数约 2 Byte，精度较高，显存占用较大。</span><span class="recommend">不确定时先选</span><span class="why-link" data-explain="fp16">为什么是 2 Byte？</span></button>
+          <button class="option-card" data-group="precision" data-value="8"><span class="title">INT8 / FP8</span><span class="summary">权重理论约 1 Byte/参数，需要模型与硬件支持。</span><span class="why-link" data-explain="int8">适合什么时候？</span></button>
+          <button class="option-card" data-group="precision" data-value="4"><span class="title">INT4 / 4-bit</span><span class="summary">权重理论约 0.5 Byte/参数，通常还要加量化元数据。</span><span class="why-link" data-explain="int4">为什么不正好四分之一？</span></button>
+          <button class="option-card" data-group="precision" data-value="32"><span class="title">FP32</span><span class="summary">每个参数约 4 Byte，推理部署中通常不作为首选。</span><span class="why-link" data-explain="fp32">为什么很少这样部署？</span></button>
+        </div>
+        <div class="assumption-box"><b>本次自动假设</b><div class="assumption-list"><span class="assumption">量化额外信息：<em id="quantOverText">0%</em></span><span class="assumption">KV Cache：<em id="kvPrecisionText">BF16</em></span><span class="assumption">计算精度与权重精度：<em>可能不同</em></span></div></div>
+      </div>
+
+      <div class="question" id="q-length">
+        <div class="question-head">
+          <div class="question-label"><span class="step-number">4</span><div><h3 id="lengthQuestionTitle">一次请求大约要处理多少内容？</h3><p class="question-desc" id="lengthQuestionDesc">输入和输出 Token 会影响 KV Cache；输入阶段还会影响 Prefill 峰值。</p></div></div>
+          <button class="explain-btn" data-explain="token">Token、上下文和长度是什么？</button>
+        </div>
+        <div id="inferenceLengthBlock">
+          <div class="option-grid four">
+            <button class="option-card" data-group="lengthPreset" data-value="short"><span class="title">短问题</span><span class="summary">输入约 512，输出约 256 Token。</span><span class="why-link" data-explain="shortContext">适合什么场景？</span></button>
+            <button class="option-card selected" data-group="lengthPreset" data-value="normal"><span class="title">普通问答</span><span class="summary">输入约 2,000，输出约 1,000 Token。</span><span class="recommend">教学默认</span><span class="why-link" data-explain="normalContext">为什么这样设？</span></button>
+            <button class="option-card" data-group="lengthPreset" data-value="long"><span class="title">较长文档</span><span class="summary">输入约 8,000，输出约 2,000 Token。</span><span class="why-link" data-explain="longContext">显存为什么增加？</span></button>
+            <button class="option-card" data-group="lengthPreset" data-value="xlong"><span class="title">超长文档</span><span class="summary">输入约 32,000，输出约 4,000 Token。</span><span class="why-link" data-explain="longContext">显存为什么增加？</span></button>
+          </div>
+          <div class="custom-row" style="margin-top:10px">
+            <div class="input-wrap"><label for="inputTokens">输入长度</label><div class="input-line"><input id="inputTokens" type="number" min="1" step="128" value="2000"><span class="unit">Token</span></div><div class="helper">提示词、历史对话、检索文档都算输入。</div></div>
+            <div class="input-wrap"><label for="outputTokens">预计输出</label><div class="input-line"><input id="outputTokens" type="number" min="1" step="128" value="1000"><span class="unit">Token</span></div><div class="helper">不是最大上限，而是一次请求预计生成量。</div></div>
+          </div>
+        </div>
+        <div id="trainingLengthBlock" style="display:none">
+          <div class="custom-row" style="margin-top:0">
+            <div class="input-wrap"><label for="trainSeq">每条训练样本长度</label><div class="input-line"><input id="trainSeq" type="number" min="128" step="128" value="2048"><span class="unit">Token</span></div><div class="helper">序列越长，需要保存的激活值通常越多。</div></div>
+            <div class="input-wrap"><label for="microBatch">每张卡一次放几条样本</label><div class="input-line"><input id="microBatch" type="number" min="1" step="1" value="1"><span class="unit">条</span></div><div class="helper">也叫 Micro Batch Size。不确定先用 1。</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="question" id="q-concurrency">
+        <div class="question-head">
+          <div class="question-label"><span class="step-number">5</span><div><h3 id="concurrencyTitle">同一时间大约有多少个请求正在生成答案？</h3><p class="question-desc" id="concurrencyDesc">并发不是一天有多少用户，而是同一时刻有多少个请求正在占用模型。</p></div></div>
+          <button class="explain-btn" data-explain="concurrency">并发为什么占显存？</button>
+        </div>
+        <div id="concurrencyOptions" class="option-grid four">
+          <button class="option-card selected" data-group="concurrency" data-value="1"><span class="title">只有我自己</span><span class="summary">同一时间约 1 个请求。</span><span class="recommend">本地体验</span><span class="why-link" data-explain="concurrency">怎么算并发？</span></button>
+          <button class="option-card" data-group="concurrency" data-value="4"><span class="title">小型演示</span><span class="summary">同一时间约 4 个请求。</span><span class="why-link" data-explain="concurrency">为什么不是 4 个用户？</span></button>
+          <button class="option-card" data-group="concurrency" data-value="8"><span class="title">小团队使用</span><span class="summary">同一时间约 8 个活跃请求。</span><span class="why-link" data-explain="concurrency">KV Cache 如何叠加？</span></button>
+          <button class="option-card" data-group="concurrency" data-value="16"><span class="title">在线服务</span><span class="summary">同一时间约 16 个活跃请求。</span><span class="why-link" data-explain="concurrency">吞吐还受什么影响？</span></button>
+        </div>
+        <div id="trainingOptions" style="display:none">
+          <div class="option-grid">
+            <button class="option-card selected" data-group="trainMemoryMode" data-value="standard"><span class="title">普通单卡 / 数据并行</span><span class="summary">每张卡保留完整训练状态，计算直观但显存需求最高。</span><span class="recommend">先理解这个</span><span class="why-link" data-explain="dp">为什么多卡不自动省显存？</span></button>
+            <button class="option-card" data-group="trainMemoryMode" data-value="zero3"><span class="title">分散训练状态</span><span class="summary">使用 ZeRO-3 思路把参数、梯度和优化器状态切到多卡。</span><span class="why-link" data-explain="zero">ZeRO-3 切了什么？</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="question" id="q-gpu">
+        <div class="question-head">
+          <div class="question-label"><span class="step-number">6</span><div><h3>你准备使用什么显卡？</h3><p class="question-desc">实际不会把标称显存全部用满。多张卡还需要模型支持并行切分。</p></div></div>
+          <button class="explain-btn" data-explain="gpu">两张 24GB 等于一张 48GB 吗？</button>
+        </div>
+        <div class="option-grid four">
+          <button class="option-card" data-group="gpu" data-value="1x16"><span class="title">1 × 16GB</span><span class="summary">入门显卡，通常适合小模型或低比特量化。</span><span class="why-link" data-explain="gpu">实际可用多少？</span></button>
+          <button class="option-card selected" data-group="gpu" data-value="1x24"><span class="title">1 × 24GB</span><span class="summary">常见本地开发配置，适合 7B/14B 量化场景。</span><span class="recommend">教学默认</span><span class="why-link" data-explain="gpu">为什么要留余量？</span></button>
+          <button class="option-card" data-group="gpu" data-value="1x48"><span class="title">1 × 48GB</span><span class="summary">可以容纳更大权重和更长上下文。</span><span class="why-link" data-explain="gpu">怎么看是否够用？</span></button>
+          <button class="option-card" data-group="gpu" data-value="1x80"><span class="title">1 × 80GB</span><span class="summary">常见高端推理和训练容量档位。</span><span class="why-link" data-explain="gpu">80GB 能全用吗？</span></button>
+          <button class="option-card" data-group="gpu" data-value="2x24"><span class="title">2 × 24GB</span><span class="summary">假设模型支持 Tensor Parallel，权重和 KV 可切分。</span><span class="why-link" data-explain="multiGpu">多卡怎么切？</span></button>
+          <button class="option-card" data-group="gpu" data-value="2x48"><span class="title">2 × 48GB</span><span class="summary">总容量 96GB，但单卡仍只有 48GB。</span><span class="why-link" data-explain="multiGpu">为什么不能直接相加？</span></button>
+          <button class="option-card" data-group="gpu" data-value="2x80"><span class="title">2 × 80GB</span><span class="summary">假设使用两路并行，仍需考虑通信与重复开销。</span><span class="why-link" data-explain="multiGpu">会多出什么开销？</span></button>
+          <button class="option-card" data-group="gpu" data-value="custom"><span class="title">自定义显卡</span><span class="summary">输入显卡数量和每张卡的容量。</span><span class="why-link" data-explain="gpu">怎么填？</span></button>
+        </div>
+        <div class="custom-row hidden" id="customGpuRow">
+          <div class="input-wrap"><label for="gpuCount">显卡数量</label><div class="input-line"><input id="gpuCount" type="number" min="1" step="1" value="1"><span class="unit">张</span></div></div>
+          <div class="input-wrap"><label for="gpuMemory">每张显存</label><div class="input-line"><input id="gpuMemory" type="number" min="1" step="1" value="24"><span class="unit">GB</span></div></div>
+        </div>
+        <div class="assumption-box"><b>多卡基础模式说明</b><div class="assumption-list"><span class="assumption">推理多卡：<em id="parallelText">单卡，无需切分</em></span><span class="assumption">训练多卡：<em id="trainingParallelText">普通数据并行</em></span><span class="assumption">目标显存利用率：<em id="utilText">90%</em></span></div></div>
+      </div>
+
+      <div class="question">
+        <button class="advanced-toggle" id="advancedToggle"><span>展开少量高级设置（不懂可忽略）</span><span id="advancedArrow">＋</span></button>
+        <div class="advanced-content" id="advancedContent">
+          <div class="engineering-grid">
+            <div class="input-wrap"><label for="utilization">目标显存使用率</label><div class="input-line"><input id="utilization" type="number" min="50" max="98" value="90"><span class="unit">%</span></div><div class="helper">给波动、碎片和临时张量留空间。</div></div>
+            <div class="input-wrap"><label for="kvBits">KV Cache 精度</label><div class="input-line"><select id="kvBits"><option value="16">BF16 / FP16</option><option value="8">FP8 / INT8</option></select></div><div class="helper">8-bit 需要推理框架和硬件支持。</div></div>
+            <div class="input-wrap"><label for="quantOver">量化额外开销</label><div class="input-line"><input id="quantOver" type="number" min="0" max="30" value="0"><span class="unit">%</span></div><div class="helper">Scale、Zero Point、未量化层等。</div></div>
+            <div class="input-wrap"><label for="gradCheckpoint">训练激活优化</label><div class="input-line"><select id="gradCheckpoint"><option value="off">不启用</option><option value="on">Gradient Checkpointing</option></select></div><div class="helper">省激活显存，但会增加计算。</div></div>
+            <div class="input-wrap"><label for="loraRank">LoRA Rank</label><div class="input-line"><select id="loraRank"><option value="8">8（更省）</option><option value="16" selected>16（常用）</option><option value="32">32（容量更高）</option><option value="64">64</option></select></div><div class="helper">只在 LoRA / QLoRA 中生效。</div></div>
+            <div class="input-wrap"><label for="runtimeBase">每卡固定运行开销</label><div class="input-line"><input id="runtimeBase" type="number" min="0" step="0.1" value="1.2"><span class="unit">GiB</span></div><div class="helper">CUDA、框架和临时 Buffer 的经验值。</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="primary-actions">
+        <button class="secondary-btn" id="showGuide">60 秒使用说明</button>
+        <button class="primary-btn" id="showBreakdown">查看完整显存账单与公式</button>
+      </div>
+    </section>
+
+    <aside class="panel result-panel" id="basicResultPanel" aria-live="polite">
+      <div class="result-panel-toolbar">
+        <button class="result-collapse-btn" id="toggleResultPanel" type="button" aria-expanded="true" title="收起右侧结果栏，让公式区域更宽">
+          <span class="collapse-icon" aria-hidden="true">›</span><span class="collapse-text">收起结果</span>
+        </button>
+      </div>
+      <div class="result-top">
+        <div class="result-kicker">当前配置自动估算</div>
+        <div class="result-title-row"><h2 id="resultTitle">单卡可以运行，但余量有限</h2><span class="result-badge" id="resultBadge">需要关注</span></div>
+        <div class="human-result"><div class="headline" id="humanHeadline">预计单卡峰值约 17.1～18.8 GiB</div><p id="humanText">一张 24GB 显卡可以完成当前单请求推理，仍应保留上下文和运行时波动空间。</p></div>
+        <div class="big-number"><strong id="peakNumber">18.8</strong><span>GiB / 单卡上界估算</span></div>
+        <div class="range-note" id="rangeNote">理论确定项 + 运行时经验范围；不是精确到小数点的承诺。</div>
+        <div class="gauge"><div class="gauge-head"><span>单卡显存占用</span><span id="gaugeText">18.8 / 24 GB</span></div><div class="gauge-track"><div class="gauge-fill" id="gaugeFill"></div></div></div>
+      </div>
+      <div class="result-body">
+        <h3>先看这三个判断</h3>
+        <div class="check-list">
+          <div class="check-item"><span class="check-icon" id="weightIcon">✓</span><span>模型权重能否加载</span><span class="check-state" id="weightState">可以</span></div>
+          <div class="check-item"><span class="check-icon" id="singleIcon">✓</span><span id="singleLabel">单请求能否运行</span><span class="check-state" id="singleState">可以</span></div>
+          <div class="check-item"><span class="check-icon warn" id="serviceIcon">!</span><span id="serviceLabel">目标服务是否稳定</span><span class="check-state" id="serviceState">余量有限</span></div>
+        </div>
+
+        <div class="memory-stack">
+          <h3>显存里主要装了什么</h3>
+          <div class="memory-bar" id="memoryBar">
+            <div class="memory-segment seg-weight" id="barWeight"></div>
+            <div class="memory-segment seg-kv" id="barKv"></div>
+            <div class="memory-segment seg-work" id="barWork"></div>
+            <div class="memory-segment seg-runtime" id="barRuntime"></div>
+            <div class="memory-segment seg-free" id="barFree"></div>
+          </div>
+          <div class="legend" id="legend"></div>
+        </div>
+
+        <div class="best-action"><b>最容易采取的下一步</b><p id="bestActionText">当前配置可先运行；要提高并发，优先减少平均上下文或改用更低精度权重。</p></div>
+        <div class="result-actions"><button id="copyAnswer">生成面试回答</button><button id="reverseCalc">反推可支持规模</button></div>
+      </div>
+    </aside>
+
+    <section class="panel explain-dock" id="explainDock">
+      <div class="explain-nav">
+        <h3>当前选项解释</h3>
+        <button class="active" data-explain-nav="overview">如何使用</button>
+        <button data-explain-nav="weight">模型权重</button>
+        <button data-explain-nav="kv">KV Cache</button>
+        <button data-explain-nav="workspace">激活与工作区</button>
+        <button data-explain-nav="runtime">运行时与余量</button>
+        <button data-explain-nav="interview">面试怎么说</button>
+      </div>
+      <div class="explain-content" id="explainContent"></div>
+    </section>
+  </div>
+  <div class="footer-note">本计算器用于容量规划与教学估算。框架版本、算子实现、模型结构和真实请求分布会让实测结果产生差异，部署前仍需压测。</div>
+</main>
+
+<main class="page teaching-view">
+  <section class="start-strip"><div><h2>课堂讲解模式</h2><p>技术概念不再堆在计算器前面，而是按照“先看现象 → 再看原理 → 回到计算器验证”的顺序讲解。</p></div><div class="three-rules"><span class="rule-pill">每页只讲一个变化</span><span class="rule-pill">公式逐项代入</span><span class="rule-pill">最后回到工作决策</span></div></section>
+  <div class="learning-shell">
+    <aside class="panel lesson-menu" id="lessonMenu">
+      <button class="active" data-lesson="0">01 我们到底在算什么</button>
+      <button data-lesson="1">02 参数量与精度</button>
+      <button data-lesson="2">03 Token 与 KV Cache</button>
+      <button data-lesson="3">04 Prefill 与 Decode</button>
+      <button data-lesson="4">05 训练为何更吃显存</button>
+      <button data-lesson="5">06 LoRA、QLoRA 与全量</button>
+      <button data-lesson="6">07 多卡为什么不能直接相加</button>
+      <button data-lesson="7">08 面试回答结构</button>
+    </aside>
+    <section class="panel lesson-main" id="lessonMain"></section>
+  </div>
+</main>
+
+<main class="page engineering-view">
+  <section class="start-strip"><div><h2>工程计算模式</h2><p>这里开放模型架构、并行和运行时估算参数。没有真实配置文件时，应优先使用零基础模式的预设，而不是随意填写。</p></div><div class="three-rules"><span class="rule-pill">确定值与经验值分开</span><span class="rule-pill">多卡按单卡峰值判断</span><span class="rule-pill">部署前必须压测</span></div></section>
+  <div class="engineering-shell">
+    <section class="panel engineering-panel">
+      <div class="engineering-title"><h2>模型与运行时参数</h2><button class="small-btn" id="syncFromBasic">从零基础配置同步</button></div>
+      <div class="note-box">公式中的权重和 KV Cache 可以根据明确参数直接计算；Prefill 工作区、CUDA、图捕获、通信 Buffer 与碎片属于框架相关估算。</div>
+      <div class="engineering-form">
+        <div class="input-wrap"><label for="eParams">总参数量</label><div class="input-line"><input id="eParams" type="number" value="7" step="0.1"><span class="unit">B</span></div></div>
+        <div class="input-wrap"><label for="eBits">权重位宽</label><div class="input-line"><select id="eBits"><option value="16">16 bit</option><option value="8">8 bit</option><option value="4">4 bit</option><option value="32">32 bit</option></select></div></div>
+        <div class="input-wrap"><label for="eQuantOver">量化开销</label><div class="input-line"><input id="eQuantOver" type="number" value="0"><span class="unit">%</span></div></div>
+        <div class="input-wrap"><label for="eLayers">Transformer 层数</label><div class="input-line"><input id="eLayers" type="number" value="32"></div></div>
+        <div class="input-wrap"><label for="eHidden">Hidden Size</label><div class="input-line"><input id="eHidden" type="number" value="4096"></div></div>
+        <div class="input-wrap"><label for="eQHeads">Query Head</label><div class="input-line"><input id="eQHeads" type="number" value="32"></div></div>
+        <div class="input-wrap"><label for="eKvHeads">KV Head</label><div class="input-line"><input id="eKvHeads" type="number" value="8"></div></div>
+        <div class="input-wrap"><label for="eHeadDim">Head Dimension</label><div class="input-line"><input id="eHeadDim" type="number" value="128"></div></div>
+        <div class="input-wrap"><label for="eKvBits">KV 位宽</label><div class="input-line"><select id="eKvBits"><option value="16">16 bit</option><option value="8">8 bit</option></select></div></div>
+        <div class="input-wrap"><label for="eInput">输入 Token</label><div class="input-line"><input id="eInput" type="number" value="2000"></div></div>
+        <div class="input-wrap"><label for="eOutput">输出 Token</label><div class="input-line"><input id="eOutput" type="number" value="1000"></div></div>
+        <div class="input-wrap"><label for="eConcurrency">并发请求</label><div class="input-line"><input id="eConcurrency" type="number" value="1"></div></div>
+        <div class="input-wrap"><label for="eGpuCount">GPU 数量</label><div class="input-line"><input id="eGpuCount" type="number" value="1"></div></div>
+        <div class="input-wrap"><label for="eGpuMem">单卡显存</label><div class="input-line"><input id="eGpuMem" type="number" value="24"><span class="unit">GB</span></div></div>
+        <div class="input-wrap"><label for="eTp">Tensor Parallel</label><div class="input-line"><input id="eTp" type="number" value="1"></div></div>
+        <div class="input-wrap"><label for="ePp">Pipeline Parallel</label><div class="input-line"><input id="ePp" type="number" value="1"></div></div>
+        <div class="input-wrap"><label for="eUtil">目标使用率</label><div class="input-line"><input id="eUtil" type="number" value="90"><span class="unit">%</span></div></div>
+        <div class="input-wrap"><label for="eWorkspace">Prefill 工作区系数</label><div class="input-line"><input id="eWorkspace" type="number" value="8"></div></div>
+      </div>
+      <div class="primary-actions" style="position:relative;bottom:auto"><button class="primary-btn" id="engineeringCalculate">计算工程配置</button></div>
+    </section>
+    <aside class="panel result-panel" style="position:sticky;top:82px" id="engineeringResultPanel">
+      <div class="result-top"><div class="result-kicker">工程模式结果</div><div class="result-title-row"><h2 id="eResultTitle">等待计算</h2><span class="result-badge" id="eResultBadge">工程估算</span></div><div class="human-result"><div class="headline" id="eHeadline">请确认参数后点击计算</div><p id="eText">系统会检查 Head Dimension 与 Hidden Size 的关系，并按单卡峰值判断。</p></div><div class="big-number"><strong id="ePeak">—</strong><span>GiB / 单卡</span></div></div>
+      <div class="result-body"><h3>参数校验</h3><div class="check-list" id="eChecks"></div><div class="best-action"><b>工程提醒</b><p id="eAdvice">TP × PP 不应超过可用 GPU 数量；Dense 模型通常不使用 Expert Parallel。</p></div></div>
+    </aside>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+'use strict';
+const GiB = 1024 ** 3;
+const state = {
+  mode:'zero', task:'inference', model:'7b', precision:16, lengthPreset:'normal',
+  inputTokens:2000, outputTokens:1000, trainSeq:2048, microBatch:1,
+  concurrency:1, gpu:'1x24', gpuCount:1, gpuMemory:24, utilization:.90,
+  kvBits:16, quantOver:0, gradCheckpoint:false, loraRank:16, runtimeBase:1.2,
+  trainMemoryMode:'standard', customParams:7, customArchitecture:'gqa'
+};
+const presets = {
+  '7b': {label:'7B 级 Dense（GQA 示例）',params:7,layers:32,hidden:4096,q:32,kv:8,head:128,type:'dense',active:7},
+  '14b':{label:'14B 级 Dense（GQA 示例）',params:14,layers:40,hidden:5120,q:40,kv:8,head:128,type:'dense',active:14},
+  '32b':{label:'32B 级 Dense（GQA 示例）',params:32,layers:64,hidden:5120,q:40,kv:8,head:128,type:'dense',active:32},
+  '70b':{label:'70B 级 Dense（GQA 示例）',params:70,layers:80,hidden:8192,q:64,kv:8,head:128,type:'dense',active:70},
+  'moe':{label:'230B MoE 教学示例',params:230,layers:60,hidden:7168,q:56,kv:8,head:128,type:'moe',active:22}
+};
+const gpuPresets = {
+  '1x16':[1,16], '1x24':[1,24], '1x48':[1,48], '1x80':[1,80],
+  '2x24':[2,24], '2x48':[2,48], '2x80':[2,80]
+};
+const lengthPresets = {
+  short:[512,256], normal:[2000,1000], long:[8000,2000], xlong:[32000,4000]
+};
+const $ = id => document.getElementById(id);
+const fmt = (n,d=2) => Number.isFinite(n) ? n.toFixed(d) : '—';
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const toGiB = bytes => bytes/GiB;
+const paramsGiB = (pB,bits,over=0)=>pB*1e9*(bits/8)*(1+over/100)/GiB;
+const rawParamsGiB = (pB,bytes)=>pB*1e9*bytes/GiB;
+
+function selectedModel(){
+  if(state.model!=='custom') return {...presets[state.model]};
+  const p=Math.max(.1,state.customParams||7);
+  let base;
+  if(p<=8) base={layers:32,hidden:4096,q:32,head:128};
+  else if(p<=18) base={layers:40,hidden:5120,q:40,head:128};
+  else if(p<=40) base={layers:64,hidden:5120,q:40,head:128};
+  else base={layers:80,hidden:8192,q:64,head:128};
+  base.kv = state.customArchitecture==='mha'?base.q:(state.customArchitecture==='mqa'?1:Math.max(4,Math.round(base.q/4)));
+  return {label:`自定义 ${p}B（架构估算）`,params:p,type:'dense',active:p,...base};
+}
+function gpuConfig(){
+  if(state.gpu==='custom') return {count:Math.max(1,Math.round(state.gpuCount)),mem:Math.max(1,state.gpuMemory)};
+  const [count,mem]=gpuPresets[state.gpu]; return {count,mem};
+}
+function quantDefaultOver(bits){return bits===4?12:(bits===8?4:0)}
+
+function calculateInference(model,gpu){
+  const bits=state.precision;
+  const over=state.quantOver;
+  const totalSeq=Math.max(1,state.inputTokens+state.outputTokens);
+  const concurrency=Math.max(1,state.concurrency);
+  const tp=Math.max(1,Math.min(gpu.count,gpu.count));
+  const weightTotal=paramsGiB(model.params,bits,over);
+  const weightPer=weightTotal/tp;
+  const kvBytes=state.kvBits/8;
+  const kvTotal=toGiB(concurrency*totalSeq*model.layers*2*model.kv*model.head*kvBytes);
+  const kvPer=kvTotal/tp;
+  const prefillTokens=Math.min(Math.max(1,state.inputTokens),4096);
+  const workspaceRaw=toGiB(concurrency*prefillTokens*model.hidden*2*8);
+  const modelScale=Math.max(.35,Math.min(2.8,weightPer*.035));
+  const workspacePer=Math.max(.45,workspaceRaw/tp + modelScale);
+  const communication=gpu.count>1 ? .22*(gpu.count-1) : 0;
+  const runtimePer=Math.max(state.runtimeBase,weightPer*.055)+communication;
+  const deterministic=weightPer+kvPer;
+  const estimated=workspacePer+runtimePer;
+  const low=deterministic+estimated*.78;
+  const high=deterministic+estimated*1.18;
+  const singleKv=kvPer/concurrency;
+  const singleWork=Math.max(.35,workspacePer/concurrency);
+  const singleHigh=weightPer+singleKv+singleWork+runtimePer*1.18;
+  const usable=gpu.mem*state.utilization;
+  const pieces=[
+    {key:'weight',name:'模型权重',value:weightPer,type:'确定值',color:'seg-weight'},
+    {key:'kv',name:'KV Cache',value:kvPer,type:'确定值',color:'seg-kv'},
+    {key:'workspace',name:'激活与工作区',value:workspacePer,type:'经验估算',color:'seg-work'},
+    {key:'runtime',name:'运行时开销',value:runtimePer,type:'经验估算',color:'seg-runtime'}
+  ];
+  return {task:'inference',model,gpu,tp,weightTotal,weightPer,kvPer,workspacePer,runtimePer,low,high,singleHigh,usable,totalSeq,concurrency,pieces};
+}
+function loraParamsB(model,rank){
+  const targetMatrices=6;
+  return model.layers*targetMatrices*rank*(model.hidden+model.hidden)/1e9;
+}
+function calculateTraining(model,gpu){
+  const isLora=state.task==='lora'||state.task==='qlora';
+  const isQLora=state.task==='qlora';
+  const baseBits=isQLora?4:state.precision;
+  const baseOver=isQLora?Math.max(state.quantOver,12):state.quantOver;
+  const baseWeight=paramsGiB(model.params,baseBits,baseOver);
+  const rank=state.loraRank;
+  const trainableB=isLora?loraParamsB(model,rank):model.params;
+  const trainableComputeWeight=rawParamsGiB(trainableB,2);
+  const master=rawParamsGiB(trainableB,4);
+  const grads=rawParamsGiB(trainableB,4);
+  const optimizer=rawParamsGiB(trainableB,8);
+  let actFactor=12;
+  if(state.gradCheckpoint) actFactor*=.38;
+  const activation=toGiB(Math.max(1,state.microBatch)*Math.max(128,state.trainSeq)*model.hidden*model.layers*2*actFactor);
+  const runtime=Math.max(state.runtimeBase,baseWeight*.04)+.5;
+  let basePer=baseWeight;
+  let trainPer=trainableComputeWeight+master+grads+optimizer;
+  if(gpu.count>1 && state.trainMemoryMode==='zero3'){
+    basePer/=gpu.count;
+    trainPer/=gpu.count;
+  }
+  const low=basePer+trainPer+activation*.78+runtime*.85;
+  const high=basePer+trainPer+activation*1.22+runtime*1.18;
+  const usable=gpu.mem*state.utilization;
+  const pieces=[
+    {key:'weight',name:isLora?'基础模型权重':'计算权重',value:basePer,type:'确定值',color:'seg-weight'},
+    {key:'train',name:isLora?'LoRA 训练状态':'梯度与优化器',value:trainPer,type:'公式估算',color:'seg-kv'},
+    {key:'workspace',name:'激活值',value:activation,type:'经验估算',color:'seg-work'},
+    {key:'runtime',name:'运行时与通信',value:runtime,type:'经验估算',color:'seg-runtime'}
+  ];
+  return {task:state.task,model,gpu,baseWeight,basePer,trainableB,trainPer,activation,runtime,low,high,usable,pieces};
+}
+function calculate(){
+  const model=selectedModel(); const gpu=gpuConfig();
+  return state.task==='inference'?calculateInference(model,gpu):calculateTraining(model,gpu);
+}
+
+function classify(result){
+  const mem=result.gpu.mem, usable=result.usable;
+  const weightNeed=result.task==='inference'?result.weightPer:result.pieces[0].value;
+  const weightFits=weightNeed < usable;
+  const singleFits=result.task==='inference'?result.singleHigh<usable:result.high<usable;
+  const serviceFits=result.high<usable;
+  const ratio=result.high/mem;
+  let level,title,badge,headline,text;
+  if(serviceFits && ratio<.75){
+    level='good'; title='当前配置余量比较充足'; badge='可以运行';
+    headline=`预计单卡峰值约 ${fmt(result.low,1)}～${fmt(result.high,1)} GiB`;
+    text=result.task==='inference'?'当前请求长度和并发下，仍保留了较明显的工程余量。':'当前训练估算可以放入单卡可用显存，但仍建议用真实脚本做峰值验证。';
+  }else if(serviceFits){
+    level='warn'; title='可以运行，但余量有限'; badge='需要关注';
+    headline=`预计单卡峰值约 ${fmt(result.low,1)}～${fmt(result.high,1)} GiB`;
+    text=result.task==='inference'?'权重和当前请求可以运行，但输入变长或并发升高后可能接近 OOM。':'训练状态可以放入当前显卡，但激活峰值、通信和框架实现可能造成波动。';
+  }else if(weightFits && (result.task!=='inference'||singleFits)){
+    level='bad'; title='权重能加载，但目标配置风险很高'; badge='容易 OOM';
+    headline=`预计单卡峰值约 ${fmt(result.low,1)}～${fmt(result.high,1)} GiB`;
+    text=result.task==='inference'?'模型本身能进入显存，但目标上下文或并发使总峰值超过安全可用空间。':'基础模型可能装得下，但训练状态和激活值会让单卡峰值超出安全范围。';
+  }else{
+    level='bad'; title='当前单卡配置无法可靠运行'; badge='显存不足';
+    headline=`预计单卡峰值约 ${fmt(result.low,1)}～${fmt(result.high,1)} GiB`;
+    text=weightFits?'完整运行峰值明显超过当前容量。':'仅模型权重或基础训练状态就已经接近或超过单卡可用显存。';
+  }
+  return {level,title,badge,headline,text,weightFits,singleFits,serviceFits,ratio};
+}
+
+function updateStateFromInputs(){
+  state.inputTokens=Math.max(1,+$('inputTokens').value||1);
+  state.outputTokens=Math.max(1,+$('outputTokens').value||1);
+  state.trainSeq=Math.max(128,+$('trainSeq').value||2048);
+  state.microBatch=Math.max(1,+$('microBatch').value||1);
+  state.customParams=Math.max(.1,+$('customParams').value||7);
+  state.customArchitecture=$('customArchitecture').value;
+  state.gpuCount=Math.max(1,+$('gpuCount').value||1);
+  state.gpuMemory=Math.max(1,+$('gpuMemory').value||24);
+  state.utilization=clamp((+$('utilization').value||90)/100,.5,.98);
+  state.kvBits=+$('kvBits').value||16;
+  state.quantOver=Math.max(0,+$('quantOver').value||0);
+  state.gradCheckpoint=$('gradCheckpoint').value==='on';
+  state.loraRank=+$('loraRank').value||16;
+  state.runtimeBase=Math.max(0,+$('runtimeBase').value||1.2);
+}
+function render(){
+  updateStateFromInputs();
+  const result=calculate(); const cls=classify(result);
+  $('resultTitle').textContent=cls.title;
+  $('resultBadge').textContent=cls.badge;
+  $('resultBadge').className='result-badge '+(cls.level==='good'?'good':cls.level==='bad'?'bad':'');
+  $('humanHeadline').textContent=cls.headline;
+  $('humanText').textContent=cls.text;
+  $('peakNumber').textContent=fmt(result.high,1);
+  $('gaugeText').textContent=`${fmt(result.high,1)} / ${result.gpu.mem} GB`;
+  const pct=clamp(result.high/result.gpu.mem*100,0,100);
+  $('gaugeFill').style.width=pct+'%';
+  $('gaugeFill').className='gauge-fill '+(pct>95?'danger':pct>78?'warn':'');
+  setCheck('weight',cls.weightFits,cls.weightFits?'可以':'不可以');
+  setCheck('single',cls.singleFits,cls.singleFits?'可以':'风险高');
+  setCheck('service',cls.serviceFits,cls.serviceFits?(cls.ratio<.75?'余量充足':'余量有限'):'不稳定');
+  $('singleLabel').textContent=result.task==='inference'?'单请求能否运行':'当前训练配置能否启动';
+  $('serviceLabel').textContent=result.task==='inference'?'目标服务是否稳定':'训练峰值是否有余量';
+  renderMemory(result);
+  $('bestActionText').textContent=bestAction(result,cls);
+  $('quantOverText').textContent=state.quantOver+'%';
+  $('kvPrecisionText').textContent=state.kvBits===16?'BF16 / FP16':'8-bit';
+  const gpu=result.gpu;
+  $('parallelText').textContent=gpu.count===1?'单卡，无需切分':`假设 TP=${gpu.count}，权重与 KV 分到 ${gpu.count} 张卡`;
+  $('trainingParallelText').textContent=state.trainMemoryMode==='zero3'?`ZeRO-3，状态分散到 ${gpu.count} 张卡`:'普通数据并行，每卡保留完整状态';
+  $('utilText').textContent=Math.round(state.utilization*100)+'%';
+  window.currentResult=result;
+  updateAssumptionExplanation(result);
+}
+function setCheck(id,ok,text){
+  const icon=$(id+'Icon'); const st=$(id+'State');
+  icon.textContent=ok?'✓':'!'; icon.className='check-icon '+(ok?'':'bad'); st.textContent=text;
+}
+function renderMemory(result){
+  const total=Math.max(result.high,result.gpu.mem);
+  const used=result.pieces.reduce((a,p)=>a+p.value,0);
+  const free=Math.max(0,result.gpu.mem-used);
+  const map={weight:'barWeight',kv:'barKv',workspace:'barWork',runtime:'barRuntime',train:'barKv'};
+  ['barWeight','barKv','barWork','barRuntime','barFree'].forEach(id=>{$(id).style.width='0';$(id).textContent=''});
+  result.pieces.forEach(p=>{
+    const id=map[p.key]; if(!id) return;
+    const pct=clamp(p.value/total*100,0,100);
+    $(id).style.width=pct+'%'; $(id).textContent=pct>10?p.name:'';
+  });
+  $('barFree').style.width=clamp(free/total*100,0,100)+'%'; $('barFree').textContent=free/result.gpu.mem>.16?'剩余':'';
+  const colorMap={weight:'#306fd0',kv:'#6e7dd5',train:'#6e7dd5',workspace:'#e88a31',runtime:'#8696aa'};
+  $('legend').innerHTML=result.pieces.map(p=>`<div class="legend-item"><span class="legend-left"><span class="legend-dot" style="background:${colorMap[p.key]}"></span><span>${p.name} · ${fmt(p.value,2)} GiB</span></span><button data-explain="${p.key==='train'?'training':p.key}">${p.type}</button></div>`).join('')+`<div class="legend-item"><span class="legend-left"><span class="legend-dot" style="background:#dfe6ef"></span><span>标称剩余 · ${fmt(free,2)} GB</span></span><button data-explain="runtime">为何不能用满</button></div>`;
+  $('legend').querySelectorAll('[data-explain]').forEach(b=>b.addEventListener('click',()=>showExplain(b.dataset.explain)));
+}
+function bestAction(r,c){
+  if(c.serviceFits && c.ratio<.75) return r.task==='inference'?'当前配置可以先作为开发或演示起点；正式服务仍要用真实请求压测峰值。':'当前配置可作为训练起点；建议先跑一个小批次，观察框架报告的 allocated 与 reserved 显存。';
+  if(r.task==='inference'){
+    const largest=[['权重',r.weightPer],['KV Cache',r.kvPer],['工作区',r.workspacePer]].sort((a,b)=>b[1]-a[1])[0][0];
+    if(largest==='权重') return state.precision>4?'最直接的办法是降低权重精度，例如使用 INT8 或 INT4；同时确认量化格式和推理算子支持。':'权重已经较低比特，下一步应减少上下文、并发，或增加单卡容量 / 多卡切分。';
+    if(largest==='KV Cache') return '当前主要压力来自 KV Cache：优先减少平均上下文或并发，必要时在框架支持下使用 8-bit KV Cache。';
+    return '当前主要压力来自 Prefill 和工作区：减少单次输入长度，并确认是否使用高效注意力实现。';
+  }
+  if(state.task==='full') return '全参数训练的主要压力来自梯度、优化器与 Master Weight：优先考虑 ZeRO-3、降低序列或改用 LoRA。';
+  return state.task==='lora'?'LoRA 已省掉大部分完整训练状态；若仍超显存，优先降低序列、Micro Batch，或改用 QLoRA。':'QLoRA 已压缩基础权重；若仍超显存，优先降低序列、Micro Batch，并启用 Gradient Checkpointing。';
+}
+
+const explanations={
+ overview:{tag:'60 秒使用说明',title:'只回答六个问题，就能完成第一次估算',lead:'先选择任务、模型、精度、内容长度、并发和显卡。结果会自动更新，详细公式只在你需要时展开。',cards:[['第一步','先看右侧的人话结论：能不能运行、需要多少显存、最容易怎么改。'],['第二步','点击任意“为什么”，了解当前选项的定义、原理和影响。'],['第三步','点击“查看完整显存账单与公式”，逐项查看数字如何代入。']],formula:'最终单卡峰值 ≈ 权重 + KV Cache + 激活/工作区 + 运行时开销',note:'训练模式会把 KV Cache 换成梯度、优化器和训练激活值。'},
+ task:{tag:'任务选择',title:'先分清你是在“使用模型”还是“训练模型”',lead:'不同任务需要保留的张量完全不同，因此不能用同一条简单公式计算。',cards:[['推理 / 部署','只使用训练好的参数生成答案，主要看权重、KV Cache 和工作区。'],['LoRA / QLoRA','冻结基础模型，只训练少量附加参数，省掉大部分完整梯度和优化器状态。'],['全参数训练','全部参数都参与更新，需要计算权重、Master Weight、梯度、优化器和激活值。']],formula:'推理：W + KV + Workspace + Runtime\n训练：W + Master + Grad + Optimizer + Activation + Runtime',note:'应用开发中的 RAG、Agent 和聊天接口通常属于推理部署。'},
+ inference:{tag:'推理部署',title:'推理不是只有模型权重',lead:'权重加载以后，请求还会产生 KV Cache、Prefill 工作区和框架运行开销。',cards:[['为什么需要 KV Cache','保存历史 Token 的 Key 和 Value，避免生成每个新 Token 时重复计算全部历史。'],['为什么有峰值','Prefill 一次处理大量输入，中间张量可能短时间占用较多显存。'],['为什么要留余量','输入长度、并发和框架临时分配会波动，不能按 100% 显存规划。']],formula:'M_infer = M_weight + M_KV + M_workspace + M_runtime',note:'“权重能加载”不等于“目标并发能够稳定运行”。'},
+ lora:{tag:'LoRA',title:'LoRA 省的是“可训练状态”，不是让基础模型消失',lead:'基础权重仍要放进显存，但它被冻结，不需要为全部参数保存完整梯度与优化器状态。',cards:[['训练什么','给目标线性层增加两个低秩矩阵 A、B，只更新这些小矩阵。'],['省了什么','大幅减少可训练参数对应的梯度、Master Weight 和优化器状态。'],['没有省什么','基础模型权重和前向激活值仍然存在。']],formula:'ΔW = B × A\nP_LoRA ≈ Σ r(d_in + d_out)',note:'Rank 越大，可训练参数越多，显存和适配能力通常一起增加。'},
+ qlora:{tag:'QLoRA',title:'QLoRA = 4-bit 基础模型 + 高精度 LoRA 参数',lead:'它在 LoRA 的基础上进一步压缩冻结的基础权重，适合显存更有限的微调。',cards:[['基础权重','通常以 4-bit 形式保存在显存中。'],['训练参数','LoRA 参数仍使用较高精度参与训练。'],['主要代价','依赖量化实现，可能增加反量化计算并带来兼容性差异。']],formula:'M_QLoRA ≈ M_base_4bit + M_LoRA_state + M_activation + M_runtime',note:'4-bit 权重仍有 Scale、分组信息和未量化层，因此不是严格 0.5 Byte/参数。'},
+ full:{tag:'全参数训练',title:'为什么 7B 全参数训练远不止 14GB',lead:'训练不仅保存计算权重，还要保存更新参数所需的梯度、优化器状态和高精度主权重。',cards:[['计算权重','BF16 / FP16 常按 2 Byte/参数。'],['Master Weight 与梯度','常用保守估算分别按 4 Byte/参数。'],['Adam 状态','一阶矩和二阶矩合计常按 8 Byte/参数。']],formula:'2 + 4 + 4 + 8 = 18 Byte/参数（静态训练状态常用估算）',note:'还没有包含激活值、通信 Buffer 和临时峰值。'},
+ params:{tag:'模型参数量',title:'7B 不是 7GB，而是大约 70 亿个参数',lead:'参数是模型学习得到的数值。每个参数占多少字节，取决于保存精度。',cards:[['B 的含义','Billion，十亿。7B ≈ 7 × 10⁹ 个参数。'],['为什么占显存','推理时每一层计算都要读取权重，因此权重需要进入 GPU 或被分层加载。'],['参数量与计算量','相关但不完全相同；MoE 每次只激活部分专家，但总权重仍需要存储。']],formula:'M_weight = 参数量 × 每个参数字节数',note:'7B × 2 Byte ≈ 14GB，换算成 GiB 约为 13.04GiB。'},
+ modelPreset:{tag:'模型预设',title:'基础模式替你补全了哪些架构参数',lead:'为了计算 KV Cache，需要层数、KV Head 和 Head Dimension。零基础模式使用同规模常见 GQA 架构作为教学预设。',cards:[['自动补全','Transformer 层数、Hidden Size、Query Head、KV Head、Head Dimension。'],['为什么允许估算','只知道参数规模时，也能先完成容量规划的第一轮判断。'],['什么时候不够','真实部署前应从模型 config.json 或官方模型卡读取准确配置。']],formula:'M_KV 与 Layers × KV Heads × Head Dimension 成正比',note:'结果会标记“模型预设”，不会把估算包装成精确事实。'},
+ customModel:{tag:'自定义参数量',title:'只知道参数量也能估算，但 KV Cache 会有误差',lead:'权重可以直接按参数量计算；KV Cache 还依赖模型架构，所以系统必须采用同规模常见结构。',cards:[['比较可靠的部分','权重大小主要由总参数量和精度决定。'],['可能偏差的部分','层数、KV Head、Head Dimension 不同会改变 KV Cache。'],['如何提高准确度','在工程模式填写 config.json 中的真实字段。']],formula:'确定项：P × bits / 8\n架构项：L × H_kv × D_head',note:'第一次估算可以使用预设，正式上线前再替换为真实参数。'},
+ moe:{tag:'MoE 模型',title:'总参数量决定权重仓库，激活参数量决定每次计算量',lead:'不能因为每个 Token 只经过部分专家，就直接按激活参数量计算模型权重。',cards:[['总参数','所有专家权重加起来需要存储的规模。'],['激活参数','每个 Token 实际参与计算的部分，更多影响算力而不是完整权重存储。'],['如何省单卡显存','使用 Expert Parallel、Offload 或分层加载把专家分散。']],formula:'权重估算通常按总参数 P_total\n计算量更多参考 P_active',note:'基础模式的 230B MoE 示例只用于理解这一区别。'},
+ precision:{tag:'精度与单位',title:'bit 决定每个参数需要多少存储空间',lead:'8 bit = 1 Byte。16-bit 权重通常约 2 Byte/参数，4-bit 理论约 0.5 Byte/参数。',cards:[['bit 与 Byte','1 Byte = 8 bit。'],['量化是什么','用更少位数表示权重，并保存 Scale 等信息恢复近似数值。'],['存储与计算精度','权重可能 4-bit 保存，但计算时临时转换到 FP16/BF16。']],formula:'每参数字节数 = bits ÷ 8',note:'GB 使用十进制，GiB 使用 1024³ Byte，两个数字会不同。'},
+ fp16:{tag:'BF16 / FP16',title:'16-bit 权重为什么约 2 Byte/参数',lead:'16 bit ÷ 8 = 2 Byte。它是推理和训练中常见的高精度存储方式。',cards:[['优势','精度和兼容性通常较好。'],['代价','权重显存是 INT8 的约两倍、INT4 的约四倍。'],['怎么选','不确定模型量化质量和算子支持时，先用 BF16/FP16 做基准。']],formula:'16 bit ÷ 8 = 2 Byte',note:'BF16 与 FP16 都是 16-bit，但数值范围和精度分布不同。'},
+ int8:{tag:'8-bit',title:'8-bit 权重理论约 1 Byte/参数',lead:'可以明显降低权重显存，但性能收益取决于硬件和推理算子是否真正支持。',cards:[['省多少','裸权重理论上约为 16-bit 的一半。'],['额外信息','仍可能包含 Scale、分组和未量化层。'],['什么时候用','希望在显存与效果之间取得平衡时。']],formula:'8 bit ÷ 8 = 1 Byte',note:'FP8 与 INT8 的数值表示方式不同，不能只看位宽判断效果。'},
+ int4:{tag:'4-bit',title:'INT4 为什么不是严格占 FP16 的四分之一',lead:'裸权重理论是 0.5 Byte/参数，但量化还需要 Scale、Zero Point、分组元数据和部分高精度层。',cards:[['理论值','4 bit ÷ 8 = 0.5 Byte。'],['工程值','通常需要在裸权重上增加一定比例的量化元数据。'],['代价','可能影响模型效果，也可能受 GPU 和框架算子限制。']],formula:'M_weight ≈ P × 0.5 Byte × (1 + metadata%)',note:'本计算器默认给 4-bit 加 12% 教学估算，可在高级设置修改。'},
+ fp32:{tag:'FP32',title:'FP32 每个参数约 4 Byte',lead:'它精度高，但推理部署时权重占用通常是 BF16/FP16 的两倍。',cards:[['适合什么','高精度主权重、部分优化器状态或特定数值计算。'],['为什么少用于大模型推理','显存和带宽成本都很高。'],['训练中的位置','混合精度训练可能保留 FP32 Master Weight。']],formula:'32 bit ÷ 8 = 4 Byte',note:'“训练使用 BF16”不代表所有训练状态都是 BF16。'},
+ token:{tag:'Token 与上下文',title:'模型按 Token 处理文本，不直接按字数计算',lead:'一次请求的上下文通常包括系统提示、历史对话、检索文档、当前问题和已经生成的输出。',cards:[['输入 Token','在生成第一个 Token 前，模型需要一次性读取的内容。'],['输出 Token','Decode 阶段逐个生成的新内容。'],['上下文长度','当前请求中需要被注意力机制访问的 Token 总量。']],formula:'活跃上下文 T ≈ 输入 Token + 已生成输出 Token',note:'中文字符与 Token 不是固定一一对应，真实数量应由目标模型的分词器统计。'},
+ concurrency:{tag:'并发请求',title:'并发是“同一时刻正在运行”，不是总用户数',lead:'每个活跃请求都需要自己的 KV Cache，因此相似长度下，KV Cache 会随并发近似线性增加。',cards:[['1 个并发','只有一个请求正在生成答案。'],['8 个并发','同时有八个请求占用 KV Cache 和调度资源。'],['为什么不是日活','一天来过 1,000 人，不代表同一时刻有 1,000 个生成任务。']],formula:'M_KV ∝ 并发数 N_request × Token 数 T',note:'实际服务还受 Continuous Batching、请求长度分布和调度策略影响。'},
+ gpu:{tag:'GPU 显存',title:'标称 24GB 不应按 24GB 全部规划',lead:'CUDA Context、框架、临时张量、碎片和请求波动都需要余量。',cards:[['安全使用率','容量规划常把可用上限设在 85%～92% 附近，再通过实测调整。'],['为什么会 OOM','峰值可能在某个算子或 Prefill 阶段突然上升。'],['GB 与 GiB','硬件标称和框架显示口径可能不同，计算时要说明单位。']],formula:'安全可用显存 = 单卡容量 × 目标使用率',note:'本计算器默认使用 90%，不是所有框架的固定规则。'},
+ multiGpu:{tag:'多卡部署',title:'两张 24GB 不是一块连续的 48GB 显存',lead:'每张 GPU 都有独立地址空间，模型必须通过 TP、PP、EP 等方式显式切分。',cards:[['Tensor Parallel','把同一层内的矩阵计算和权重切到多卡。'],['Pipeline Parallel','把不同 Transformer 层分到不同阶段。'],['仍会重复什么','CUDA、部分 Buffer、调度和某些张量不会完全平均切分。']],formula:'单卡权重 ≈ 总权重 ÷ TP（理想近似）',note:'基础模式对多卡推理假设 TP 等于 GPU 数量，并额外加入通信开销。'},
+ kv:{tag:'KV Cache',title:'KV Cache 是推理中最容易被低估的动态显存',lead:'Prefill 为输入 Token 建立 K、V；Decode 每生成一个新 Token，就把新的 K、V 追加到每一层缓存。',cards:[['为什么保存','避免每次生成都重新计算全部历史 Token 的 K、V。'],['受什么影响','并发、上下文长度、层数、KV Head、Head Dimension 和 KV 精度。'],['GQA 为什么省','多个 Query Head 共享更少的 KV Head，减少缓存体积。']],formula:'M_KV = N_request × T × L × 2 × H_kv × D_head × S_kv',note:'公式中的 2 表示同时保存 Key 和 Value。'},
+ weight:{tag:'显存账单：权重',title:'权重是模型加载后的固定大项',lead:'只要模型架构和精度不变，权重大小基本不会随着请求长度和并发变化。',cards:[['确定变量','总参数量和每参数字节数。'],['量化修正','低比特权重通常需要额外元数据。'],['多卡切分','TP 或 PP 可以把权重分到多卡，但不是所有开销都一起平均。']],formula:'M_weight = P × bits ÷ 8 × (1 + overhead)',note:'结果区显示的是按当前多卡假设得到的单卡权重。'},
+ workspace:{tag:'显存账单：激活与工作区',title:'这部分通常是估算范围，而不是一个永远固定的公式',lead:'中间激活、注意力工作区、算子临时张量会受框架、输入长度、Batch 和高效算子影响。',cards:[['Prefill 特征','一次处理较多输入 Token，峰值通常比单步 Decode 更明显。'],['FlashAttention 等实现','可以改变中间张量的保存方式和峰值。'],['为什么给范围','不同框架、版本和算子实现会明显改变实测值。']],formula:'Workspace ≈ f(Batch, Prefill Tokens, Hidden Size, Kernel)',note:'计算器使用保守经验模型，并明确标记“经验估算”。'},
+ runtime:{tag:'显存账单：运行时与余量',title:'CUDA、框架与碎片让“裸公式”无法等于真实峰值',lead:'真实服务还会占用 CUDA Context、图捕获、通信 Buffer、内存池和临时张量。',cards:[['固定开销','即使小模型也会存在一定基础运行开销。'],['随模型增长','部分工作区和图捕获空间会随模型规模增加。'],['为什么留余量','请求长度和并发不会永远等于平均值。']],formula:'工程建议容量 ≈ 预计峰值 ÷ 目标使用率',note:'不能把 24GB 显卡的 24GB 都当成稳定可用空间。'},
+ training:{tag:'训练状态',title:'训练显存的核心是“每个可训练参数不只保存一份”',lead:'除了计算权重，还可能存在 FP32 Master Weight、梯度和 Adam 的一阶、二阶矩。',cards:[['静态状态','全参数训练常用保守估算约 18 Byte/参数。'],['激活值','序列长度、Micro Batch、层数和 Hidden Size 越大，通常越占显存。'],['Checkpointing','少保存激活，反向时重新计算，以计算换显存。']],formula:'M_train ≈ W + Master + Grad + Optimizer + Activation + Runtime',note:'LoRA 只为少量可训练参数保存完整训练状态。'},
+ dp:{tag:'数据并行',title:'普通数据并行主要提高吞吐，不自动降低单卡模型状态',lead:'每张 GPU 都放一份完整模型，各自处理不同数据，再同步梯度。',cards:[['复制什么','模型权重、梯度和优化器状态通常每卡都有一份。'],['省了什么','它主要分担数据，而不是直接分担模型状态。'],['什么时候使用','单卡能放下模型，希望增加训练吞吐时。']],formula:'普通 DP：每卡状态 ≈ W + G + O',note:'因此“GPU 数量增加”不等于“单卡显存自动除以 GPU 数量”。'},
+ zero:{tag:'ZeRO-3',title:'ZeRO-3 把参数、梯度和优化器状态分散到多卡',lead:'它可以显著降低静态训练状态的单卡占用，但会增加通信和调度复杂度。',cards:[['ZeRO-1','主要切优化器状态。'],['ZeRO-2','继续切梯度。'],['ZeRO-3','进一步切模型参数。']],formula:'ZeRO-3 理想近似：每卡静态状态 ≈ (W + G + O) ÷ GPU 数',note:'激活值、通信 Buffer 和临时峰值仍需单独计算。'},
+ shortContext:{tag:'短上下文',title:'适合简单问答和短指令',lead:'输入较短时，KV Cache 和 Prefill 工作区通常都比较小。',cards:[['典型内容','一句问题、简短系统提示和少量历史。'],['适用阶段','本地快速验证、接口连通性测试。'],['注意','真实 RAG 通常还会加入检索片段，长度会增加。']],formula:'示例：512 输入 + 256 输出',note:'这是教学预设，不是所有应用的固定长度。'},
+ normalContext:{tag:'普通问答',title:'用一个中等长度作为第一次容量估算',lead:'2,000 输入加 1,000 输出可以覆盖一定系统提示、历史和少量检索内容。',cards:[['为什么不是 8K','模型支持 8K 不代表每次都实际使用满 8K。'],['为什么加输出','输出 Token 生成后也会加入 KV Cache。'],['如何改进','上线后应根据日志统计 P50/P95 活跃长度。']],formula:'示例活跃长度：2,000 + 1,000 = 3,000 Token',note:'服务容量应根据真实请求分布，而不是只看最大上下文。'},
+ longContext:{tag:'长上下文',title:'上下文增加时，KV Cache 会近似线性增长',lead:'如果并发不变，Token 数扩大 4 倍，传统 KV Cache 大小也会接近扩大 4 倍。',cards:[['输入更长','Prefill 处理量和工作区可能同时增加。'],['输出更长','Decode 时间更久，缓存保留时间也更长。'],['工程影响','长上下文会降低同一显存下可支持的并发。']],formula:'M_KV ∝ T',note:'注意力计算量和延迟的增长规律可能比 KV 存储更复杂。'},
+ interview:{tag:'面试表达',title:'显存计算题不要只报一个数字',lead:'最稳妥的回答顺序是：先定义口径，再拆分显存，再代入关键变量，最后说明工程余量与优化方案。',cards:[['定义','参数量 × 精度只得到权重理论值。'],['拆分','推理还包括 KV Cache、工作区、CUDA 和框架开销。'],['结论','给出理论值、估算范围和稳定部署建议，不承诺绝对精确。']],formula:'定义 → 公式 → 代入 → 工程修正 → 优化建议',note:'面试官更关注你是否知道哪些变量会改变结果。'},
+};
+function showExplain(key){
+  const x=explanations[key]||explanations.overview;
+  $('explainContent').innerHTML=`<span class="tag">${x.tag}</span><h2>${x.title}</h2><p class="lead">${x.lead}</p><div class="explain-grid">${x.cards.map(c=>`<div class="explain-card"><b>${c[0]}</b><p>${c[1]}</p></div>`).join('')}</div><div class="formula-box">${x.formula.replace(/\n/g,'<br>')}</div><div class="formula-note">${x.note}</div>`;
+  document.querySelectorAll('[data-explain-nav]').forEach(b=>b.classList.toggle('active',b.dataset.explainNav===key));
+  if(window.innerWidth<820) $('explainDock').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function updateAssumptionExplanation(result){
+  const title=state.task==='inference'?'当前正在估算推理部署':'当前正在估算训练 / 微调';
+  $('rangeNote').textContent=`${title}：确定项与经验项分开显示；模型架构为${state.model==='custom'?'同规模估算':'教学预设'}。`;
+}
+
+function choose(group,value,card){
+  document.querySelectorAll(`[data-group="${group}"]`).forEach(x=>x.classList.remove('selected'));
+  card.classList.add('selected');
+  if(group==='task'){
+    state.task=value; updateTaskUI();
+    if(value==='qlora'){
+      state.precision=4; selectCard('precision','4'); $('quantOver').value=12;
+    }
+  }else if(group==='model'){
+    state.model=value; $('customModelRow').classList.toggle('hidden',value!=='custom');
+  }else if(group==='precision'){
+    state.precision=+value; $('quantOver').value=quantDefaultOver(state.precision);
+  }else if(group==='lengthPreset'){
+    state.lengthPreset=value; const [i,o]=lengthPresets[value]; $('inputTokens').value=i; $('outputTokens').value=o;
+  }else if(group==='concurrency') state.concurrency=+value;
+  else if(group==='gpu'){
+    state.gpu=value; $('customGpuRow').classList.toggle('hidden',value!=='custom');
+    if(value!=='custom'){const [c,m]=gpuPresets[value];$('gpuCount').value=c;$('gpuMemory').value=m;}
+  }else if(group==='trainMemoryMode') state.trainMemoryMode=value;
+  render();
+}
+function selectCard(group,value){
+  const card=document.querySelector(`[data-group="${group}"][data-value="${value}"]`);
+  if(card){document.querySelectorAll(`[data-group="${group}"]`).forEach(x=>x.classList.remove('selected'));card.classList.add('selected');}
+}
+function updateTaskUI(){
+  const training=state.task!=='inference';
+  $('inferenceLengthBlock').style.display=training?'none':'';
+  $('trainingLengthBlock').style.display=training?'':'none';
+  $('concurrencyOptions').style.display=training?'none':'';
+  $('trainingOptions').style.display=training?'':'none';
+  $('lengthQuestionTitle').textContent=training?'每条训练样本有多长、每张卡一次放几条？':'一次请求大约要处理多少内容？';
+  $('lengthQuestionDesc').textContent=training?'训练激活值通常随序列长度和 Micro Batch 增长。':'输入和输出 Token 会影响 KV Cache；输入阶段还会影响 Prefill 峰值。';
+  $('concurrencyTitle').textContent=training?'多卡时，你是否要分散训练状态？':'同一时间大约有多少个请求正在生成答案？';
+  $('concurrencyDesc').textContent=training?'普通数据并行每卡仍保留完整状态；ZeRO-3 才会进一步切分。':'并发不是一天有多少用户，而是同一时刻有多少个请求正在占用模型。';
+  const precisionCards=[...document.querySelectorAll('[data-group="precision"]')];
+  precisionCards.forEach(card=>{
+    const disabled=state.task==='qlora' && card.dataset.value!=='4';
+    card.disabled=disabled;
+    card.style.opacity=disabled?'.46':'';
+    card.style.cursor=disabled?'not-allowed':'';
+  });
+  if(state.task==='qlora'){
+    state.precision=4; selectCard('precision','4'); $('quantOver').value=12;
+    $('precisionQuestionTitle').textContent='QLoRA 的基础模型固定按 4-bit 保存';
+    $('precisionQuestionDesc').textContent='其他精度已锁定；LoRA 附加参数仍会使用较高精度训练。';
+  }else{
+    if(state.task==='full' && state.precision<16){state.precision=16;selectCard('precision','16');$('quantOver').value=0;}
+    $('precisionQuestionTitle').textContent='模型权重用什么精度保存？';
+    $('precisionQuestionDesc').textContent='精度越低，权重通常越省显存，但可能带来效果、速度或兼容性代价。';
+  }
+}
+
+function fullBreakdown(){
+  const r=window.currentResult||calculate();
+  let html='';
+  const factor=(value,label,kind='')=>`<div class="formula-factor ${kind}"><strong>${value}</strong><small>${label}</small></div>`;
+  const op=(value)=>`<div class="formula-op">${value}</div>`;
+  const note=(value,label)=>`<div class="factor-note"><b>${value}</b><br>${label}</div>`;
+  if(r.task==='inference'){
+    const m=r.model;
+    const bytes=state.precision/8;
+    const kvBytes=state.kvBits/8;
+    const prefillTokens=Math.min(Math.max(1,state.inputTokens),4096);
+    const workspaceRaw=toGiB(r.concurrency*prefillTokens*m.hidden*2*8);
+    const modelScale=Math.max(.35,Math.min(2.8,r.weightPer*.035));
+    const workspaceBeforeFloor=workspaceRaw/r.tp+modelScale;
+    const communication=r.gpu.count>1?.22*(r.gpu.count-1):0;
+    const runtimeByModel=r.weightPer*.055;
+    const runtimeBaseChosen=Math.max(state.runtimeBase,runtimeByModel);
+    const deterministic=r.weightPer+r.kvPer;
+    const estimated=r.workspacePer+r.runtimePer;
+    const weightAnnotated=[
+      factor(m.params,'模型参数量：'+m.params+'B'),op('×'),
+      factor('10⁹','把 B（十亿）换成参数个数','convert'),op('×'),
+      factor(fmt(bytes,2)+' Byte','每个参数占用：'+state.precision+' bit ÷ 8'),op('×'),
+      factor('(1 + '+state.quantOver+'%)','量化 Scale / Zero Point 等额外信息','assumption'),op('÷'),
+      factor('1024³','Byte 换算为 GiB','convert'),op('÷'),
+      factor(r.tp,'TP 切分到 '+r.tp+' 张卡','parallel')
+    ].join('');
+    const kvAnnotated=[
+      factor(r.concurrency,'同时生成答案的请求数'),op('×'),
+      factor(r.totalSeq,'每请求活跃 Token：输入 '+state.inputTokens+' + 输出 '+state.outputTokens),op('×'),
+      factor(m.layers,'Transformer 层数'),op('×'),
+      factor('2','同时保存 Key 和 Value'),op('×'),
+      factor(m.kv,'每层 KV Head 数'),op('×'),
+      factor(m.head,'每个 Head 的维度'),op('×'),
+      factor(fmt(kvBytes,2)+' Byte','KV 每个元素占用字节'),op('÷'),
+      factor('1024³','Byte 换算为 GiB','convert'),op('÷'),
+      factor(r.tp,'KV 随 TP 分到 '+r.tp+' 张卡','parallel')
+    ].join('');
+    const workAnnotated=[
+      factor(r.concurrency,'并发请求数'),op('×'),
+      factor(prefillTokens,'本次计入峰值的 Prefill Token'),op('×'),
+      factor(m.hidden,'Hidden Size'),op('×'),
+      factor('2 Byte','BF16 / FP16 激活元素'),op('×'),
+      factor('8','Q/K/V、Attention、MLP 等中间张量经验倍数','assumption'),op('÷'),
+      factor('1024³','Byte 换算为 GiB','convert'),op('÷'),
+      factor(r.tp,'按 TP 分摊','parallel'),op('+'),
+      factor(fmt(modelScale,2)+' GiB','随模型规模增加的工作区经验项','assumption')
+    ].join('');
+    const runtimeAnnotated=[
+      factor(fmt(state.runtimeBase,2)+' GiB','手动设置的每卡固定运行开销','assumption'),op('与'),
+      factor(fmt(runtimeByModel,2)+' GiB','模型权重 × 5.5%','assumption'),op('取较大值 +'),
+      factor(fmt(communication,2)+' GiB','多卡通信经验开销','assumption')
+    ].join('');
+    html=`<span class="tag">完整显存账单 · 逐项解释版</span>
+      <h2>每一个数字分别代表什么</h2>
+      <p class="lead">每笔账都按照“公式骨架 → 当前数字代入 → 数字解释 → 得到结果”展开。蓝灰项来自模型或输入，橙色项属于工程经验假设。</p>
+      <div class="estimate-warning"><b>先分清两类数字：</b>模型权重和 KV Cache 可以按张量形状直接计算；激活、工作区和框架开销依赖推理框架、算子、批处理策略与碎片，因此只能给估算范围。</div>
+      <div class="calc-breakdown-stack">
+        <section class="calc-step-card">
+          <div class="calc-step-head"><div class="calc-step-title"><span class="calc-step-num">1</span><div><h3>模型权重</h3><p>模型参数加载到每张 GPU 后占用多少显存。</p></div></div><div class="calc-step-result"><strong>${fmt(r.weightPer,2)} GiB/卡</strong><span>可直接计算</span></div></div>
+          <div class="calc-step-body"><div class="calc-label">公式骨架</div><div class="symbol-formula">权重显存 = 参数量 × 每参数字节数 ×（1 + 量化额外开销）÷ GiB换算 ÷ TP切分数</div><div class="calc-label">当前配置逐项代入</div><div class="annotated-formula">${weightAnnotated}</div><div class="factor-legend">${note(m.params+'B','当前模型约有 '+m.params+' × 10⁹ 个参数。')}${note(state.precision+' bit','一个参数用 '+state.precision+' 个二进制位保存，因此占 '+fmt(bytes,2)+' Byte。')}${note(state.quantOver+'%','用于 Scale、Zero Point、分组信息等；BF16 通常为 0%。')}${note('1024³','1 GiB = 1024³ Byte，不是十进制的 10⁹ Byte。')}${note('TP='+r.tp,'假设权重均匀切分；单卡时除以 1，不改变结果。')}</div><div class="calc-conclusion"><b>本项结论：</b>${m.params}B 参数使用 ${state.precision}-bit 权重，${state.quantOver?'加上 '+state.quantOver+'% 量化元数据后，':'不计额外量化元数据，'}总权重约 ${fmt(r.weightTotal,2)} GiB；分到 ${r.tp} 张卡后，每卡约 ${fmt(r.weightPer,2)} GiB。</div></div>
+        </section>
+        <section class="calc-step-card">
+          <div class="calc-step-head"><div class="calc-step-title"><span class="calc-step-num">2</span><div><h3>KV Cache</h3><p>为每个请求保存所有历史 Token 的 Key 和 Value。</p></div></div><div class="calc-step-result"><strong>${fmt(r.kvPer,2)} GiB/卡</strong><span>可直接计算</span></div></div>
+          <div class="calc-step-body"><div class="calc-label">公式骨架</div><div class="symbol-formula">KV显存 = 并发 × 活跃Token × 层数 × K/V两份 × KV Head × Head维度 × 每元素字节 ÷ 1024³ ÷ TP</div><div class="calc-label">当前配置逐项代入</div><div class="annotated-formula">${kvAnnotated}</div><div class="factor-legend">${note(r.concurrency,'同一时刻有 '+r.concurrency+' 个请求正在生成，不是一天的用户数。')}${note(r.totalSeq+' Token','按输入 '+state.inputTokens+' + 预计输出 '+state.outputTokens+' 计算每个请求的活跃长度。')}${note(m.layers+' 层','每一层都要保存自己的 K 和 V。')}${note('2 份','第一个 2 表示 Key 与 Value，不是 2 Byte。')}${note(m.kv+' 个 KV Head','GQA/MQA 会减少 KV Head，因此能明显降低缓存。')}${note(fmt(kvBytes,2)+' Byte','第二个“2 Byte”来自 '+state.kvBits+'-bit KV 精度。')}</div><div class="calc-conclusion"><b>本项结论：</b>${r.concurrency} 个并发请求、每个 ${r.totalSeq} Token，在 ${m.layers} 层、${m.kv} 个 KV Head 的模型中，共需约 ${fmt(r.kvPer*r.tp,2)} GiB KV Cache；按 TP=${r.tp} 分摊后每卡约 ${fmt(r.kvPer,2)} GiB。</div></div>
+        </section>
+        <section class="calc-step-card">
+          <div class="calc-step-head"><div class="calc-step-title"><span class="calc-step-num">3</span><div><h3>激活与工作区</h3><p>Prefill 计算中的中间张量和模型执行工作空间。</p></div></div><div class="calc-step-result"><strong>${fmt(r.workspacePer,2)} GiB/卡</strong><span>经验估算</span></div></div>
+          <div class="calc-step-body"><div class="calc-label">本计算器采用的教学估算</div><div class="symbol-formula">工作区 ≈ max（0.45 GiB，Prefill中间张量 ÷ TP + 模型规模工作区）</div><div class="calc-label">当前配置逐项代入</div><div class="annotated-formula">${workAnnotated}</div><div class="factor-legend">${note(prefillTokens+' Token','按 min（输入 '+state.inputTokens+'，4096）估算一次 Prefill 峰值；表示默认采用分块 Prefill 的教学假设。')}${note('8 倍','不是模型固定常数，而是用于覆盖 Attention、MLP、投影和临时 Buffer 的经验系数。')}${note(fmt(workspaceRaw,3)+' GiB','仅按本次 Prefill 张量形状得到的原始中间量估计。')}${note(fmt(modelScale,2)+' GiB','按每卡权重 × 3.5%，并限制在 0.35～2.8GiB，模拟模型执行工作区。')}${note('下限 0.45GiB','避免小模型得到不现实的接近零工作区。')}</div><div class="calc-conclusion"><b>本项结论：</b>原始 Prefill 中间量约 ${fmt(workspaceRaw,3)} GiB，除以 TP 后再加模型工作区 ${fmt(modelScale,2)} GiB，计算值为 ${fmt(workspaceBeforeFloor,2)} GiB；与最低 0.45GiB 比较后，本次采用 ${fmt(r.workspacePer,2)} GiB。关闭分块 Prefill、换框架或算子后，实测峰值可能不同。</div></div>
+        </section>
+        <section class="calc-step-card">
+          <div class="calc-step-head"><div class="calc-step-title"><span class="calc-step-num">4</span><div><h3>CUDA / 框架运行开销</h3><p>CUDA Context、Kernel Workspace、框架缓存、碎片和多卡通信。</p></div></div><div class="calc-step-result"><strong>${fmt(r.runtimePer,2)} GiB/卡</strong><span>经验估算</span></div></div>
+          <div class="calc-step-body"><div class="calc-label">本计算器采用的教学估算</div><div class="symbol-formula">运行时开销 ≈ max（固定开销，单卡权重 × 5.5%）+ 多卡通信开销</div><div class="calc-label">当前配置逐项代入</div><div class="annotated-formula">${runtimeAnnotated}</div><div class="factor-legend">${note(fmt(state.runtimeBase,2)+' GiB','高级设置中的固定运行开销，默认用于 CUDA Context、框架和小型临时 Buffer。')}${note(fmt(runtimeByModel,2)+' GiB','权重越大，Kernel Workspace、图缓存和临时张量通常也会增加。')}${note(fmt(communication,2)+' GiB','多卡时按 0.22 ×（GPU数量−1）估算；单卡为 0。')}${note(fmt(runtimeBaseChosen,2)+' GiB','固定值与模型比例值取较大者，避免重复相加。')}</div><div class="calc-conclusion"><b>本项结论：</b>max（${fmt(state.runtimeBase,2)}，${fmt(runtimeByModel,2)}）+ ${fmt(communication,2)} = ${fmt(r.runtimePer,2)} GiB/卡。这不是通用硬件定律，应通过真实框架启动后的显存基线校准。</div></div>
+        </section>
+      </div>
+      <div class="range-compare">
+        <div class="range-card optimistic"><b>⑤ 偏乐观估算</b><strong>${fmt(r.low,2)} GiB/卡</strong><p>确定项 ${fmt(deterministic,2)} + 经验项 ${fmt(estimated,2)} × 78% = ${fmt(r.low,2)}。只缩放经验项，权重和 KV Cache 不打折。</p></div>
+        <div class="range-card conservative"><b>⑥ 保守上界</b><strong>${fmt(r.high,2)} GiB/卡</strong><p>确定项 ${fmt(deterministic,2)} + 经验项 ${fmt(estimated,2)} × 118% = ${fmt(r.high,2)}。用于覆盖算子、碎片和请求波动。</p></div>
+      </div>
+      <div class="variable-map"><div class="variable-map-title">这两个百分比是什么意思？</div><div class="variable-row"><code>确定项</code><span>模型权重 + KV Cache，可由参数量和张量形状直接计算。</span><em>${fmt(deterministic,2)} GiB</em></div><div class="variable-row"><code>经验项</code><span>激活工作区 + CUDA/框架开销，会随实现和运行环境变化。</span><em>${fmt(estimated,2)} GiB</em></div><div class="variable-row"><code>78% / 118%</code><span>本计算器用来形成估算区间的教学系数，不是行业统一常数，也不是把总显存乘百分比。</span><em>仅作用于经验项</em></div></div>
+      <div class="formula-box">M_peak ≈ M_weight + M_KV + M_workspace + M_runtime</div><div class="formula-note">当前模型架构：${m.label}；${r.gpu.count>1?`假设 TP=${r.tp}`:'单卡'}。页面中的橙色经验系数都可在工程模式中校准；正式部署仍需用真实模型、框架和请求分布压测。</div>`;
+  }else{
+    const isLora=r.task==='lora'||r.task==='qlora';
+    const baseBits=r.task==='qlora'?4:state.precision;
+    const baseOver=r.task==='qlora'?Math.max(state.quantOver,12):state.quantOver;
+    const trainStateBytes=18;
+    const shard=(r.gpu.count>1&&state.trainMemoryMode==='zero3')?r.gpu.count:1;
+    const actFactor=state.gradCheckpoint?12*.38:12;
+    const baseFormula=[factor(r.model.params,'模型参数量：'+r.model.params+'B'),op('×'),factor('10⁹','B 换成参数个数','convert'),op('×'),factor(fmt(baseBits/8,2)+' Byte','基础权重精度'),op('×'),factor('(1 + '+baseOver+'%)','量化元数据','assumption'),op('÷'),factor('1024³','Byte 换成 GiB','convert'),op('÷'),factor(shard,state.trainMemoryMode==='zero3'?'ZeRO-3 分片数':'未切分','parallel')].join('');
+    const trainFormula=[factor(fmt(r.trainableB,4)+'B','实际可训练参数量'),op('×'),factor(trainStateBytes+' Byte','计算权重2 + Master4 + 梯度4 + Adam8'),op('×'),factor('10⁹','B 换成参数个数','convert'),op('÷'),factor('1024³','Byte 换成 GiB','convert'),op('÷'),factor(shard,state.trainMemoryMode==='zero3'?'ZeRO-3 分片数':'未切分','parallel')].join('');
+    const activationRaw=toGiB(Math.max(1,state.microBatch)*Math.max(128,state.trainSeq)*r.model.hidden*r.model.layers*2*actFactor);
+    const activationFormula=[factor(state.microBatch,'Micro Batch'),op('×'),factor(state.trainSeq,'序列长度'),op('×'),factor(r.model.hidden,'Hidden Size'),op('×'),factor(r.model.layers,'层数'),op('×'),factor('2 Byte','激活精度'),op('×'),factor(fmt(actFactor,2),'激活经验系数','assumption'),op('÷'),factor('1024³','Byte 换成 GiB','convert')].join('');
+    html=`<span class="tag">训练显存账单 · 逐项解释版</span><h2>训练中的每一个数字分别代表什么</h2><p class="lead">训练比推理多出可训练参数的梯度、优化器状态和 Master Weight；激活值仍然是实现相关的经验项。</p><div class="calc-breakdown-stack">
+      <section class="calc-step-card"><div class="calc-step-head"><div class="calc-step-title"><span class="calc-step-num">1</span><div><h3>${isLora?'基础模型权重':'训练计算权重'}</h3><p>${isLora?'基础模型仍需放入显存，只是通常被冻结。':'全参数训练需要为整个模型保留计算权重。'}</p></div></div><div class="calc-step-result"><strong>${fmt(r.basePer,2)} GiB/卡</strong><span>公式计算</span></div></div><div class="calc-step-body"><div class="annotated-formula">${baseFormula}</div><div class="calc-conclusion"><b>本项结论：</b>基础权重总计约 ${fmt(r.baseWeight,2)} GiB；当前分片方式下每卡约 ${fmt(r.basePer,2)} GiB。</div></div></section>
+      <section class="calc-step-card"><div class="calc-step-head"><div class="calc-step-title"><span class="calc-step-num">2</span><div><h3>${isLora?'LoRA 可训练状态':'全部参数训练状态'}</h3><p>包含计算权重、FP32 Master Weight、梯度和 Adam 一二阶矩。</p></div></div><div class="calc-step-result"><strong>${fmt(r.trainPer,2)} GiB/卡</strong><span>18 Byte/可训练参数</span></div></div><div class="calc-step-body"><div class="annotated-formula">${trainFormula}</div><div class="factor-legend">${note('2 Byte','BF16/FP16 计算权重。')}${note('4 Byte','FP32 Master Weight。')}${note('4 Byte','每个可训练参数对应的梯度。')}${note('8 Byte','Adam 一阶矩 4 Byte + 二阶矩 4 Byte。')}</div><div class="calc-conclusion"><b>本项结论：</b>可训练参数约 ${fmt(r.trainableB,4)}B，静态训练状态按约 18 Byte/参数估算，每卡约 ${fmt(r.trainPer,2)} GiB。</div></div></section>
+      <section class="calc-step-card"><div class="calc-step-head"><div class="calc-step-title"><span class="calc-step-num">3</span><div><h3>激活值</h3><p>前向传播产生、反向传播需要复用的中间结果。</p></div></div><div class="calc-step-result"><strong>${fmt(r.activation,2)} GiB/卡</strong><span>经验估算</span></div></div><div class="calc-step-body"><div class="annotated-formula">${activationFormula}</div><div class="factor-legend">${note(fmt(actFactor,2),'激活经验系数；'+(state.gradCheckpoint?'已考虑 Gradient Checkpointing，按基础系数的 38%。':'未开启 Gradient Checkpointing。'))}${note(fmt(activationRaw,2)+' GiB','当前张量规模代入后的激活估算。')}</div><div class="calc-conclusion"><b>本项结论：</b>序列、Micro Batch、层数和 Hidden Size 都会放大激活值。此项对具体模型实现最敏感。</div></div></section>
+      <section class="calc-step-card"><div class="calc-step-head"><div class="calc-step-title"><span class="calc-step-num">4</span><div><h3>运行时与通信</h3><p>CUDA、框架、临时 Buffer 和通信空间。</p></div></div><div class="calc-step-result"><strong>${fmt(r.runtime,2)} GiB/卡</strong><span>经验估算</span></div></div><div class="calc-step-body"><div class="symbol-formula">运行时 ≈ max（固定运行开销，基础权重 × 4%）+ 0.5 GiB</div><div class="calc-conclusion"><b>本项结论：</b>当前估算为 ${fmt(r.runtime,2)} GiB/卡，应使用真实训练脚本校准。</div></div></section></div>
+      <div class="range-compare"><div class="range-card optimistic"><b>偏乐观估算</b><strong>${fmt(r.low,2)} GiB/卡</strong><p>静态状态 + 激活 × 78% + 运行时 × 85%。</p></div><div class="range-card conservative"><b>保守上界</b><strong>${fmt(r.high,2)} GiB/卡</strong><p>静态状态 + 激活 × 122% + 运行时 × 118%。</p></div></div><div class="formula-note">训练激活和运行时区间属于教学经验模型，不是所有框架通用的固定比例。</div>`;
+  }
+  $('explainContent').innerHTML=html; $('explainDock').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function interviewAnswer(){
+  const r=window.currentResult||calculate(); const c=classify(r);
+  let text;
+  if(r.task==='inference'){
+    text=`这类显存题不能只用参数量乘精度。当前按 ${r.model.label}、${state.precision}-bit 权重、${r.totalSeq} Token 活跃上下文、${r.concurrency} 并发计算。权重单卡约 ${fmt(r.weightPer,2)}GiB，KV Cache 约 ${fmt(r.kvPer,2)}GiB，再加入 Prefill 工作区和 CUDA/框架开销后，单卡峰值估算约 ${fmt(r.low,1)} 到 ${fmt(r.high,1)}GiB。当前单卡是 ${r.gpu.mem}GB，因此结论是“${c.title}”。工程上我还会保留显存余量并使用真实请求压测；如果不足，会优先根据最大占用项选择量化、减少上下文或并发、KV 量化或多卡切分。`;
+  }else{
+    text=`训练显存需要拆成基础模型、可训练参数状态、激活值和运行时。当前 ${r.model.label} 使用 ${state.task==='lora'?'LoRA':state.task==='qlora'?'QLoRA':'全参数训练'}，单卡峰值估算约 ${fmt(r.low,1)} 到 ${fmt(r.high,1)}GiB。${state.task==='full'?'全参数训练要为全部参数保存梯度、优化器和 Master Weight，静态状态常远大于权重本身。':'LoRA/QLoRA 只为少量附加参数保存完整训练状态，但基础模型和激活值仍然存在。'}最终还要用真实训练脚本观察峰值，并根据序列、Micro Batch、Checkpointing 和 ZeRO 调整。`;
+  }
+  navigator.clipboard?.writeText(text).then(()=>toast('面试回答已复制')).catch(()=>{});
+  $('explainContent').innerHTML=`<span class="tag">可直接练习的面试回答</span><h2>当前配置的结构化回答</h2><p class="lead">${text}</p><div class="formula-box">回答结构：定义口径 → 拆分显存 → 代入变量 → 给出范围 → 说明优化与压测</div>`;
+  $('explainDock').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function reverseCalculation(){
+  const r=window.currentResult||calculate();
+  let html;
+  if(r.task==='inference'){
+    const m=r.model; const fixed=r.weightPer+r.runtimePer+r.workspacePer;
+    const perReqKv=r.kvPer/Math.max(1,r.concurrency);
+    const maxConc=Math.max(0,Math.floor((r.usable-fixed)/Math.max(.000001,perReqKv)));
+    const perToken=toGiB(m.layers*2*m.kv*m.head*(state.kvBits/8))/r.tp;
+    const maxTokens=Math.max(0,Math.floor((r.usable-r.weightPer-r.runtimePer-r.workspacePer)/(Math.max(1,r.concurrency)*perToken)));
+    html=`<span class="tag">反向容量规划</span><h2>现有显卡大约还能支持什么</h2><p class="lead">在保持其他假设不变时，反推结果只能作为第一轮容量规划。</p><div class="explain-grid"><div class="explain-card"><b>最大并发粗估</b><p>约 ${maxConc} 个相似长度请求。</p></div><div class="explain-card"><b>最大活跃 Token 粗估</b><p>约 ${maxTokens.toLocaleString()} Token / 当前并发总假设。</p></div><div class="explain-card"><b>安全可用显存</b><p>${fmt(r.usable,1)} GiB（${Math.round(state.utilization*100)}% 使用率）。</p></div></div><div class="formula-box">Max concurrency ≈ (Usable - Fixed) ÷ KV_per_request</div><div class="formula-note">实际吞吐还受算力、延迟、调度和请求长度分布影响，显存允许不代表速度达标。</div>`;
+  }else html=`<span class="tag">训练反向规划</span><h2>训练场景不适合只反推一个“最大 Batch”</h2><p class="lead">训练激活值与算子实现关系较大。更可靠的做法是 Micro Batch 从 1 开始，逐步增加，并观察峰值。</p><div class="explain-grid"><div class="explain-card"><b>优先调节</b><p>序列长度、Micro Batch、Gradient Checkpointing。</p></div><div class="explain-card"><b>静态状态过大</b><p>使用 LoRA/QLoRA、ZeRO-3 或 Offload。</p></div><div class="explain-card"><b>验证方式</b><p>先跑一次前向+反向+优化器更新完整步骤。</p></div></div>`;
+  $('explainContent').innerHTML=html; $('explainDock').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+const lessons=[
+ {title:'我们到底在算什么',intro:'先区分模型文件、权重显存和运行显存。学生最常见的错误，是把“参数量 × 精度”当成最终显存。',steps:[['模型文件','保存在磁盘中的权重文件，可能还包含索引、配置和量化信息。'],['权重显存','模型加载到 GPU 后，参数本身占用的空间。'],['运行总显存','权重之外，还包括 KV Cache、激活值、训练状态和框架开销。']],visual:['模型文件','加载','模型权重','接收请求','运行总显存']},
+ {title:'参数量与精度',intro:'参数量决定有多少个数值，精度决定每个数值占多少 bit。两者共同决定裸权重大小。',steps:[['7B 是什么','7B 约等于 70 亿个参数，不是 7GB。'],['16-bit','每个参数约 2 Byte。'],['4-bit','裸权重理论约 0.5 Byte，但还要量化元数据。']],visual:['7B 参数','×','2 Byte','≈','14GB 裸权重']},
+ {title:'Token 与 KV Cache',intro:'推理时，模型需要保存历史 Token 的 K 和 V，避免每生成一个 Token 都重算全部历史。',steps:[['Token','模型实际处理文本的基本单位。'],['KV Cache','每层保存历史 Token 的 Key 与 Value。'],['增长规律','并发、上下文、层数、KV Head 和位宽越大，缓存越大。']],visual:['输入 Token','Prefill 建缓存','Decode 追加','KV Cache 变长']},
+ {title:'Prefill 与 Decode',intro:'同一次请求有两个计算特征不同的阶段。Prefill 更像批量阅读，Decode 更像逐字生成。',steps:[['Prefill','一次处理已有输入，计算密集，中间工作区峰值明显。'],['首 Token','Prefill 完成后才能生成第一个 Token。'],['Decode','每次生成一个新 Token，并把新的 K、V 追加到缓存。']],visual:['输入 2000 Token','Prefill','首 Token','逐 Token Decode']},
+ {title:'训练为何更吃显存',intro:'训练要记录参数该如何更新，所以每个可训练参数不只保存一份。',steps:[['梯度','损失对参数的变化方向。'],['优化器状态','Adam 的一阶矩、二阶矩帮助稳定更新。'],['Master Weight','混合精度训练中常保留 FP32 主权重。']],visual:['2B 计算权重','+4B Master','+4B 梯度','+8B Adam','=','18B/参数']},
+ {title:'LoRA、QLoRA 与全量',intro:'三种方式的区别，不是“有没有训练”，而是哪些参数参与训练、哪些状态需要保存。',steps:[['全参数训练','全部参数都有梯度和优化器状态。'],['LoRA','基础权重冻结，只训练低秩附加矩阵。'],['QLoRA','基础权重进一步用 4-bit 保存。']],visual:['全量：全部可训练','LoRA：冻结基础权重','QLoRA：4-bit 基础权重']},
+ {title:'多卡为什么不能直接相加',intro:'每张 GPU 都有独立显存，必须通过并行策略显式切分模型。',steps:[['TP','切同一层中的矩阵与权重。'],['PP','切不同 Transformer 层。'],['重复开销','CUDA、通信 Buffer 和部分运行时空间不会完全平均。']],visual:['GPU 0：一部分模型','通信','GPU 1：另一部分模型']},
+ {title:'面试回答结构',intro:'不要只报“7B FP16 大约 14GB”。完整回答要说明口径、拆分、变量、范围和优化。',steps:[['定义口径','14GB 只是十进制裸权重，不是最终运行显存。'],['拆分账单','权重、KV、激活/工作区、运行时。'],['工程结论','结合上下文、并发和 GPU 余量判断能否稳定部署。']],visual:['定义','公式','代入','工程修正','优化建议']}
+];
+function renderLesson(i){
+  const l=lessons[i];
+  $('lessonMain').innerHTML=`<span class="status-chip"><span class="status-dot"></span>课堂讲解 ${i+1} / ${lessons.length}</span><h2>${l.title}</h2><p class="intro">${l.intro}</p>${l.steps.map(s=>`<div class="lesson-step"><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('')}<div class="visual-demo"><div class="visual-row">${l.visual.map((v,idx)=>`${idx?'<span class="arrow">→</span>':''}<span class="visual-box">${v}</span>`).join('')}</div></div><div class="primary-actions" style="position:relative;bottom:auto;margin-top:18px"><button class="secondary-btn" id="prevLesson" ${i===0?'disabled':''}>上一节</button><button class="primary-btn" id="nextLesson">${i===lessons.length-1?'回到零基础计算器':'下一节'}</button></div>`;
+  $('prevLesson').onclick=()=>{if(i>0){selectLesson(i-1)}};
+  $('nextLesson').onclick=()=>{if(i<lessons.length-1)selectLesson(i+1);else switchMode('zero')};
+}
+function selectLesson(i){
+  document.querySelectorAll('[data-lesson]').forEach(b=>b.classList.toggle('active',+b.dataset.lesson===i));renderLesson(i);
+}
+
+function syncEngineering(){
+  const m=selectedModel(),g=gpuConfig();
+  $('eParams').value=m.params;$('eBits').value=state.precision;$('eQuantOver').value=state.quantOver;$('eLayers').value=m.layers;$('eHidden').value=m.hidden;$('eQHeads').value=m.q;$('eKvHeads').value=m.kv;$('eHeadDim').value=m.head;$('eKvBits').value=state.kvBits;$('eInput').value=state.inputTokens;$('eOutput').value=state.outputTokens;$('eConcurrency').value=state.concurrency;$('eGpuCount').value=g.count;$('eGpuMem').value=g.mem;$('eTp').value=g.count;$('ePp').value=1;$('eUtil').value=Math.round(state.utilization*100);
+  toast('已同步当前零基础配置');
+}
+function engineeringCalculate(){
+  const v=id=>+$((id)).value;
+  const p=v('eParams'),bits=v('eBits'),over=v('eQuantOver'),layers=v('eLayers'),hidden=v('eHidden'),q=v('eQHeads'),kv=v('eKvHeads'),head=v('eHeadDim'),kvBits=v('eKvBits'),input=v('eInput'),output=v('eOutput'),conc=v('eConcurrency'),gpuCount=v('eGpuCount'),gpuMem=v('eGpuMem'),tp=Math.max(1,v('eTp')),pp=Math.max(1,v('ePp')),util=v('eUtil')/100,workFactor=v('eWorkspace');
+  const shard=tp*pp;
+  const checks=[];
+  const relation=q*head===hidden;
+  checks.push([relation,`Query Head × Head Dimension = ${q*head}，Hidden Size = ${hidden}`]);
+  checks.push([shard<=gpuCount,`TP × PP = ${shard}，可用 GPU = ${gpuCount}`]);
+  checks.push([kv<=q,`KV Head = ${kv}，Query Head = ${q}`]);
+  const weight=paramsGiB(p,bits,over)/shard;
+  const kvMem=toGiB(conc*(input+output)*layers*2*kv*head*(kvBits/8))/tp;
+  const workspace=Math.max(.4,toGiB(conc*Math.min(input,4096)*hidden*2*workFactor)/shard+weight*.035);
+  const runtime=Math.max(1.2,weight*.055)+(gpuCount>1?.22*(gpuCount-1):0);
+  const peak=weight+kvMem+workspace+runtime;
+  const usable=gpuMem*util;
+  const ok=checks.every(x=>x[0])&&peak<usable;
+  $('eResultTitle').textContent=ok?'工程配置通过基础校验':'需要调整配置';
+  $('eResultBadge').className='result-badge '+(ok?'good':'bad');$('eResultBadge').textContent=ok?'可继续压测':'存在问题';
+  $('eHeadline').textContent=`单卡峰值约 ${fmt(peak,2)} GiB`;
+  $('eText').textContent=`权重 ${fmt(weight,2)} + KV ${fmt(kvMem,2)} + 工作区 ${fmt(workspace,2)} + 运行时 ${fmt(runtime,2)} GiB。`;
+  $('ePeak').textContent=fmt(peak,1);
+  $('eChecks').innerHTML=checks.map(x=>`<div class="check-item"><span class="check-icon ${x[0]?'':'bad'}">${x[0]?'✓':'!'}</span><span>${x[1]}</span><span class="check-state">${x[0]?'通过':'检查'}</span></div>`).join('')+`<div class="check-item"><span class="check-icon ${peak<usable?'':'bad'}">${peak<usable?'✓':'!'}</span><span>峰值 ${fmt(peak,1)} GiB，安全可用 ${fmt(usable,1)} GiB</span><span class="check-state">${peak<usable?'通过':'超出'}</span></div>`;
+  $('eAdvice').textContent=peak<usable?'基础显存校验通过，但仍需在目标框架中压测 Prefill、最大上下文和并发峰值。':'优先检查 TP/PP 关系，再从权重精度、上下文、并发或 GPU 容量中选择调整项。';
+}
+function setResultPanelCollapsed(collapsed,announce=false){
+  const grid=document.querySelector('.zero-view .app-grid');
+  const panel=$('basicResultPanel');
+  const btn=$('toggleResultPanel');
+  if(!grid||!panel||!btn)return;
+  if(window.matchMedia('(max-width:1180px)').matches){collapsed=false;}
+  grid.classList.toggle('results-collapsed',collapsed);
+  panel.classList.toggle('collapsed',collapsed);
+  btn.setAttribute('aria-expanded',String(!collapsed));
+  btn.setAttribute('title',collapsed?'展开右侧结果栏':'收起右侧结果栏，让公式区域更宽');
+  const text=btn.querySelector('.collapse-text');
+  if(text)text.textContent=collapsed?'展开结果':'收起结果';
+  if(announce)toast(collapsed?'已收起右侧结果栏，公式区域已加宽':'已展开右侧结果栏');
+}
+
+function switchMode(mode){
+  state.mode=mode;document.body.className=mode==='teaching'?'mode-teaching':mode==='engineering'?'mode-engineering':'';
+  document.querySelectorAll('.mode-tab').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(mode==='engineering') syncEngineering();
+}
+function reset(){
+  Object.assign(state,{task:'inference',model:'7b',precision:16,lengthPreset:'normal',inputTokens:2000,outputTokens:1000,trainSeq:2048,microBatch:1,concurrency:1,gpu:'1x24',gpuCount:1,gpuMemory:24,utilization:.90,kvBits:16,quantOver:0,gradCheckpoint:false,loraRank:16,runtimeBase:1.2,trainMemoryMode:'standard',customParams:7,customArchitecture:'gqa'});
+  ['task','model','precision','lengthPreset','concurrency','gpu','trainMemoryMode'].forEach(g=>selectCard(g,String(state[g])));
+  $('inputTokens').value=2000;$('outputTokens').value=1000;$('trainSeq').value=2048;$('microBatch').value=1;$('customParams').value=7;$('customArchitecture').value='gqa';$('gpuCount').value=1;$('gpuMemory').value=24;$('utilization').value=90;$('kvBits').value=16;$('quantOver').value=0;$('gradCheckpoint').value='off';$('loraRank').value=16;$('runtimeBase').value=1.2;
+  $('customModelRow').classList.add('hidden');$('customGpuRow').classList.add('hidden');updateTaskUI();showExplain('overview');render();toast('已恢复教学示例');
+}
+function exportConfig(){
+  const r=calculate(); const config={generatedAt:new Date().toISOString(),inputs:{...state},model:selectedModel(),gpu:gpuConfig(),result:{lowGiB:+r.low.toFixed(3),highGiB:+r.high.toFixed(3),pieces:r.pieces}};
+  const blob=new Blob([JSON.stringify(config,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='大模型显存估算配置.json';a.click();URL.revokeObjectURL(a.href);toast('配置已导出');
+}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),1800)}
+
+// events
+document.querySelectorAll('.mode-tab').forEach(b=>b.addEventListener('click',()=>switchMode(b.dataset.mode)));
+document.querySelectorAll('.option-card').forEach(card=>card.addEventListener('click',e=>{if(e.target.closest('.why-link'))return;choose(card.dataset.group,card.dataset.value,card)}));
+document.querySelectorAll('[data-explain]').forEach(el=>el.addEventListener('click',e=>{e.stopPropagation();showExplain(el.dataset.explain)}));
+document.querySelectorAll('[data-explain-nav]').forEach(b=>b.addEventListener('click',()=>showExplain(b.dataset.explainNav)));
+['inputTokens','outputTokens','trainSeq','microBatch','customParams','customArchitecture','gpuCount','gpuMemory','utilization','kvBits','quantOver','gradCheckpoint','loraRank','runtimeBase'].forEach(id=>$(id).addEventListener('input',render));
+$('advancedToggle').addEventListener('click',()=>{$('advancedContent').classList.toggle('open');$('advancedArrow').textContent=$('advancedContent').classList.contains('open')?'－':'＋'});
+$('showBreakdown').addEventListener('click',()=>{setResultPanelCollapsed(true,true);fullBreakdown();});$('showGuide').addEventListener('click',()=>showExplain('overview'));
+$('toggleResultPanel').addEventListener('click',()=>setResultPanelCollapsed(!$('basicResultPanel').classList.contains('collapsed'),true));
+$('copyAnswer').addEventListener('click',interviewAnswer);$('reverseCalc').addEventListener('click',reverseCalculation);
+$('resetAll').addEventListener('click',reset);$('exportConfig').addEventListener('click',exportConfig);
+document.querySelectorAll('[data-lesson]').forEach(b=>b.addEventListener('click',()=>selectLesson(+b.dataset.lesson)));
+$('syncFromBasic').addEventListener('click',syncEngineering);$('engineeringCalculate').addEventListener('click',engineeringCalculate);
+
+window.addEventListener('resize',()=>{if(window.matchMedia('(max-width:1180px)').matches)setResultPanelCollapsed(false,false)});
+
+// defaults and first render
+showExplain('overview');renderLesson(0);render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# 构建产物
+site/
+.cache/
+__pycache__/
+*.pyc
+
+# 大文件归档（不发布）
+_大文件归档/
+
+# 系统与编辑器
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 本地环境
+.env
+.venv/
+venv/

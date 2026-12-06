@@ -1,0 +1,181 @@
+site_name: AI 大模型应用开发 · 速成面试站
+site_description: RAG / Agent / FDE / 微调 / 部署 —— 从速成路线到高频真题，一页找到该学什么
+site_author: llm_interview
+site_url: https://llm-interview.pages.dev/
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  language: zh
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: 切换到深色
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: 切换到浅色
+  font:
+    text: Noto Sans SC
+    code: JetBrains Mono
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.sections
+    - navigation.expand
+    - navigation.indexes
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.tabs.link
+    - toc.follow
+
+nav:
+  - 首页: index.md
+  - 速成总纲:
+    - "速成总纲说明": 00-速成总纲/README.md
+    - "高频面试题库-分类统计版": 00-速成总纲/01-高频面试题库-分类统计版.md
+    - "AI大模型应用开发-系统知识手册": 00-速成总纲/02-AI大模型应用开发-系统知识手册.md
+  - "面试真题":
+    - "目录说明": 01-面试真题/README.md
+    - "模拟面试参考题": 01-面试真题/模拟面试参考题.md
+    - "教学就业与简历素材":
+      - "大模型开发学科面试题汇总": 01-面试真题/教学就业与简历素材/大模型开发学科面试题汇总.md
+      - "教学就业计划实施方案(运维、大模型学科)": 01-面试真题/教学就业与简历素材/教学就业计划实施方案(运维、大模型学科).md
+    - "求职流程":
+      - "就业启动会与入职材料":
+        - "3期-就业启动会": 01-面试真题/求职流程/就业启动会与入职材料/00-3期-就业启动会.md
+        - "投递话术": 01-面试真题/求职流程/就业启动会与入职材料/01-投递话术.md
+        - "AI应用开发入职指南": 01-面试真题/求职流程/就业启动会与入职材料/02-AI应用开发入职指南.md
+        - "背调信息": 01-面试真题/求职流程/就业启动会与入职材料/03-背调信息.md
+        - "离职证明模板": 01-面试真题/求职流程/就业启动会与入职材料/04-离职证明模板.md
+    - "简历优化专项":
+      - "简历反馈少，专项问题梳理": 01-面试真题/简历优化专项/简历反馈少，专项问题梳理.md
+    - "简历素材":
+      - "简历示例": 01-面试真题/简历素材/简历示例.md
+    - "面试逐字稿":
+      - "微调逐字稿": 01-面试真题/面试逐字稿/微调逐字稿.md
+    - "项目素材":
+      - "完整技术方案（成本推导与代码）": 01-面试真题/项目素材/04_完整技术方案（成本推导与代码）.md
+      - "运维工程师项目经历素材库-80个项目": 01-面试真题/项目素材/运维工程师项目经历素材库-80个项目.md
+  - "知识体系":
+    - "RAG高频面试题横向扩展及纵向延伸-答案版": 02-知识体系/RAG高频面试题横向扩展及纵向延伸-答案版.md
+    - "目录说明": 02-知识体系/README.md
+    - "大模型面试题-Agent-2026": 02-知识体系/大模型面试题-Agent-2026.md
+    - "面试核心知识库-分享版": 02-知识体系/面试核心知识库-分享版.md
+    - "Agent大模型学习资源": 02-知识体系/Agent大模型学习资源/_index.md
+    - "AI-Agent专题": 02-知识体系/AI-Agent专题/_index.md
+    - "大模型-加强课": 02-知识体系/大模型-加强课/_index.md
+  - "专题深挖":
+    - "EduRAG-简历与面试指南": 03-专题深挖/EduRAG-简历与面试指南.md
+    - "目录说明": 03-专题深挖/README.md
+    - "专题解答": 03-专题深挖/专题解答/_index.md
+  - "FDE":
+    - "目录说明": 04-FDE/README.md
+    - "核心教程":
+      - "FDE 能力地图": 04-FDE/00-核心教程/FDE 能力地图.md
+      - "FDE教程-原README": 04-FDE/00-核心教程/FDE教程-原README.md
+      - "FDE教程":
+        - "导读与学习地图": 04-FDE/00-核心教程/FDE教程/00-导读与学习地图.md
+        - "认知与转型篇": 04-FDE/00-核心教程/FDE教程/01-认知与转型篇.md
+        - "岗位认知篇": 04-FDE/00-核心教程/FDE教程/02-岗位认知篇.md
+        - "交付流程篇": 04-FDE/00-核心教程/FDE教程/03-交付流程篇.md
+        - "技术基础篇": 04-FDE/00-核心教程/FDE教程/04-技术基础篇.md
+        - "Agent与RAG原理篇": 04-FDE/00-核心教程/FDE教程/05-Agent与RAG原理篇.md
+        - "工程化与AI编程篇": 04-FDE/00-核心教程/FDE教程/06-工程化与AI编程篇.md
+        - "就业与面试篇": 04-FDE/00-核心教程/FDE教程/07-就业与面试篇.md
+        - "术语表与讲次索引": 04-FDE/00-核心教程/FDE教程/08-术语表与讲次索引.md
+    - "绿皮书与训练计划":
+      - "FDE90天训练与14天面试冲刺计划": 04-FDE/03-绿皮书与训练计划/FDE90天训练与14天面试冲刺计划.md
+      - "FDE绿皮书v2-分层教程与8行业案例": 04-FDE/03-绿皮书与训练计划/FDE绿皮书v2-分层教程与8行业案例.md
+    - "飞书精编":
+      - "FDE是干什么的？普通人如何上车？": 04-FDE/04-飞书精编/FDE是干什么的？普通人如何上车？.md
+      - "中小企业AI落地手册（意心会）": 04-FDE/04-飞书精编/中小企业AI落地手册（意心会）.md
+      - "从 1 到 2：如何用自己的数据微调一个大模型？从 Qwen 到个人写作模型的完整实战": 04-FDE/04-飞书精编/从 1 到 2：如何用自己的数据微调一个大模型？从 Qwen 到个人写作模型的完整实战.md
+      - "手脑分离与边界治理：企业级 Agent 平台的总体架构设计": 04-FDE/04-飞书精编/手脑分离与边界治理：企业级 Agent 平台的总体架构设计.md
+      - "案例-Skill工程化迭代实录（视频剪辑）": 04-FDE/04-飞书精编/案例-Skill工程化迭代实录（视频剪辑）.md
+      - "案例-项目周期上下文管理平台架构（FDE工作台）": 04-FDE/04-飞书精编/案例-项目周期上下文管理平台架构（FDE工作台）.md
+      - "用AI搭建企业的知识体系": 04-FDE/04-飞书精编/用AI搭建企业的知识体系.md
+    - "其他资料":
+      - "论文速览":
+        - "本周顶级AI论文速览": 04-FDE/05-其他资料/论文速览/本周顶级AI论文速览.md
+
+hooks:
+  - hooks/search_trim.py
+
+plugins:
+  - search:
+      lang: zh
+      separator: '[\s\u200b\-]'
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.mark
+  - pymdownx.caret
+  - pymdownx.tilde
+  - tables
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+      toc_depth: 3
+  - footnotes
+
+extra_css:
+  - assets/extra.css
+
+extra_javascript:
+  - assets/progress.js
+
+extra:
+  generator: false
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/
+      name: GitHub
+
+copyright: 内容整理自公开面经与课程资料，仅供学习交流
+
+# 排除不参与构建的文件
+exclude_docs: |
+  ../_大文件归档/
+  .site-src/
+  site/
+  *.txt
+  unref_images.txt
+
+# 站点资源（不影响构建）
+watch:
+  - docs/assets
+
+validation:
+  links:
+    absolute_links: ignore
+    unrecognized_links: ignore
+  nav:
+    omitted_files: ignore
+    not_found: warn
+    absolute_links: ignore
