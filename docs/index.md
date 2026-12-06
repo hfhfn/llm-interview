@@ -14,15 +14,15 @@ title: 首页
 **就业冲刺期，时间不够按周学。这份资料按「面试会被问什么」倒排，先保命，再补深度。**
 
 <div class="hero-actions">
-<a class="md-button md-button--primary" href="#3-天速成路线">🚀 3 天速成路线</a>
-<a class="md-button" href="#按岗位选路线">🎯 按岗位选路线</a>
-<a class="md-button" href="#高频统计长什么样">📊 高频统计</a>
+<a class="md-button md-button--primary" href="#speedrun">🚀 3 天速成路线</a>
+<a class="md-button" href="#by-role">🎯 按岗位选路线</a>
+<a class="md-button" href="#stats">📊 高频统计</a>
 </div>
 </div>
 
 ---
 
-## 30 秒看懂这个站
+## 30 秒看懂这个站 {: #overview }
 
 <div class="grid cards" markdown>
 
@@ -53,7 +53,7 @@ title: 首页
 
 ---
 
-## 3 天速成路线
+## 3 天速成路线 {: #speedrun }
 
 > 适用：**明天/后天就要面试**，没有时间系统学。只做"能被问到不翻车"的最低准备。
 
@@ -96,7 +96,7 @@ title: 首页
 
 ---
 
-## 按岗位选路线
+## 按岗位选路线 {: #by-role }
 
 <div class="grid cards" markdown>
 
@@ -140,7 +140,7 @@ title: 首页
 
 ---
 
-## 高频统计长什么样
+## 高频统计长什么样 {: #stats }
 
 > 口径：4 份面经 Excel 清洗后 977 道有效题，覆盖 77 家公司。完整分析见[题库文档](00-速成总纲/01-高频面试题库-分类统计版.md)。
 
