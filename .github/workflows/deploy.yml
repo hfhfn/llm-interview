@@ -33,7 +33,7 @@ jobs:
       - name: Build site
         env:
           SITE_URL: https://hfhfn.github.io/llm-interview/
-        run: mkdocs build --strict=false
+        run: mkdocs build
 
       - uses: actions/upload-pages-artifact@v3
         with:
