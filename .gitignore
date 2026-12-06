@@ -7,6 +7,10 @@ __pycache__/
 # 大文件归档（不发布）
 _大文件归档/
 
+# 已整合完毕的原始目录（内容已进入 docs/）
+fde-practice/
+vibe_coding/
+
 # 系统与编辑器
 .idea/
 .vscode/

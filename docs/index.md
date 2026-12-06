@@ -49,6 +49,12 @@ title: 首页
     ---
     FDE 是另一套考法：五层落差、八工作流、Echo/Delta、客户沟通。有 9 篇 83 讲 + 6 本教材。
     [进入 FDE →](04-FDE/README.md)
+
+- :material-robot: **Vibe Coding / AI 编程**
+
+    ---
+    六阶段四门禁 SOP、三版面试话术、Coding Agent 八层架构、可直接安装的 Skill 工具包。
+    [进入 VibeCoding →](05-VibeCoding/README.md)
 </div>
 
 ---
@@ -127,6 +133,15 @@ title: 首页
     2. [FDE 教程 03 交付流程](04-FDE/00-核心教程/FDE教程/03-交付流程篇.md)
     3. [FDE 教程 07 就业面试](04-FDE/00-核心教程/FDE教程/07-就业与面试篇.md)
     4. [绿皮书 + 8 行业案例](04-FDE/03-绿皮书与训练计划/FDE绿皮书v2-分层教程与8行业案例.md)
+
+- ### Vibe Coding / AI 编程
+
+    ---
+    **重心**：SOP + 面试话术 + Agent 机制
+    1. [VC-SOP 规范](05-VibeCoding/01-SOP/VC-SOP-v1.0.md)
+    2. [面试话术](05-VibeCoding/02-面试话术/面试话术与详细流程.md)
+    3. [Coding Agent 技术栈](05-VibeCoding/03-技术栈/CodingAgent技术栈拆解.md)
+    4. [Skill 工具包](05-VibeCoding/04-Skill工具包/vibe-coding-sop/README.md)
 
 - ### 私有化 / 部署
 
@@ -235,6 +250,19 @@ title: 首页
 </div>
 <div markdown>
 
+### 🤖 [05-VibeCoding](05-VibeCoding/README.md)
+
+AI 编程 SOP 与面试话术：
+
+- VC-SOP 六阶段四门禁
+- 三版面试话术 + 32 题
+- Coding Agent 八层架构
+- 可安装 Skill 工具包
+- 118 篇课程原始资料
+
+</div>
+<div markdown>
+
 ### 🏗️ [04-FDE](04-FDE/README.md)
 
 FDE 专项（133MB）：
@@ -265,3 +293,4 @@ FDE 专项（133MB）：
 3. **遇到不懂的再跳去手册**（`00-速成总纲/02`）补机制。
 4. **原题 CSV 用来验证**：按公司筛，看自己能不能答。
 5. **FDE 岗另开一条线**，不要和 AI 应用岗混着准备。
+6. **Vibe Coding 单独成模块**——它考的是"你怎么用 AI 做交付"，和"你怎么做 AI 产品"是两套话术。

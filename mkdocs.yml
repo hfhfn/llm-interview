@@ -110,6 +110,23 @@ nav:
     - "其他资料":
       - "论文速览":
         - "本周顶级AI论文速览": 04-FDE/05-其他资料/论文速览/本周顶级AI论文速览.md
+  - "VibeCoding":
+    - "目录说明": 05-VibeCoding/README.md
+    - "SOP 规范": 05-VibeCoding/01-SOP/VC-SOP-v1.0.md
+    - "面试话术":
+      - "面试话术与详细流程": 05-VibeCoding/02-面试话术/面试话术与详细流程.md
+      - "一页速查卡": 05-VibeCoding/02-面试话术/一页速查卡.md
+    - "技术栈拆解": 05-VibeCoding/03-技术栈/CodingAgent技术栈拆解.md
+    - "Skill 工具包":
+      - "安装与使用": 05-VibeCoding/04-Skill工具包/vibe-coding-sop/README.md
+      - "SKILL 主文件": 05-VibeCoding/04-Skill工具包/vibe-coding-sop/SKILL.md
+      - "六阶段详解": 05-VibeCoding/04-Skill工具包/vibe-coding-sop/references/stages.md
+      - "反模式库": 05-VibeCoding/04-Skill工具包/vibe-coding-sop/references/anti-patterns.md
+      - "Agent 内部机制": 05-VibeCoding/04-Skill工具包/vibe-coding-sop/references/agent-internals.md
+      - "提示词包": 05-VibeCoding/04-Skill工具包/vibe-coding-sop/references/prompt-pack.md
+      - "完整示例": 05-VibeCoding/04-Skill工具包/vibe-coding-sop/references/example-walkthrough.md
+      - "来源映射": 05-VibeCoding/04-Skill工具包/vibe-coding-sop/references/sources.md
+    - "课程资料": 05-VibeCoding/05-课程资料/_index.md
 
 hooks:
   - hooks/search_trim.py
