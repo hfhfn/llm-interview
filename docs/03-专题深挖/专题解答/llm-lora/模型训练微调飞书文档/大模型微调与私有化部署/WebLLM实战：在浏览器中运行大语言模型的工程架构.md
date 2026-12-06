@@ -97,6 +97,7 @@ async function translateText(engine, text, targetLanguage)
 ### 3.1 模型缓存策略 (Cache API)
 
 大模型的权重文件通常在 2GB 到 5GB 之间。如果用户每次打开页面都需要重新下载，体验将是灾难性的。
+
 WebLLM 默认使用了浏览器的 `Cache API`。第一次下载完成后，模型权重会被持久化存储在 IndexedDB 或 Cache Storage 中。在构建应用时，你必须在 UI 上明确提示用户：“首次加载需要下载 4GB 数据，请在 Wi-Fi 环境下进行”。
 
 ### 3.2 Service Worker 隔离
@@ -117,8 +118,11 @@ WebLLM 默认使用了浏览器的 `Cache API`。第一次下载完成后，模�
 ## FAQ 常见问题解答
 
 **Q: 哪些浏览器和设备支持 WebLLM？**
+
 A: 目前，基于 Chromium 内核的浏览器（如 Chrome 113+, Edge）在 Windows、macOS 和 Android 上已默认开启 WebGPU 支持。Safari 的支持正在逐步完善中。
+
 **Q: 模型加载失败，提示 `Out of Memory (OOM)` 怎么办？**
+
  A: 这通常是因为用户的显存不足以容纳选定的模型。请在初始化 `CreateMLCEngine` 时选择更小级别的量化模型（如 `q3f16` 或 `q4f16`），或者引导用户关闭其他占用大量显存的标签页。
 
 ---
@@ -126,4 +130,5 @@ A: 目前，基于 Chromium 内核的浏览器（如 Chrome 113+, Edge）在 Win
 ## 总结
 
 WebLLM 彻底打破了“前端只能做 UI，后端负责炼丹”的传统认知。通过将算力下放至边缘设备（Edge Devices），我们不仅能为用户提供绝对隐私、离线可用的 AI 体验，还能将高昂的服务端推理成本彻底清零。
+
 虽然目前在显存管理和设备兼容性上仍有挑战，但“Browser-Native AI”的时代已经到来。

@@ -7,6 +7,7 @@
 #### `多层次记忆架构`
 
 <callout emoji="🔔">
+
 **Mem0支持用户级、会话级、Agent级的记忆。**
 
 > 这种结构让AI能跨会话、跨场景地“记住”用户的偏好、习惯和历史互动，提升了个性化体验的连贯性
@@ -17,6 +18,7 @@
 #### `记忆提取与向量化存储`
 
 <callout emoji="📌">
+
 **Mem0依赖大语言模型（如OpenAI）通过定制Prompt，从非结构化文本中抽取“事实、偏好、记忆”**
 
 > 抽取后的记忆会被向量化，存入向量数据库。这种方式便于后续的相似度检索和快速调用，技术上类似于RAG（检索增强生成），但更聚焦于个体用户的长期数据
@@ -27,6 +29,7 @@
 #### `自适应与可更新机制`
 
 <callout emoji="📌">
+
 **每次用户与AI交互，Mem0会自动分析新信息与历史记忆的关系。**
 
 > 决定是新增、合并还是更新已有记忆
@@ -40,6 +43,7 @@
 #### `API友好与开发者体验`
 
 <callout emoji="📌">
+
 **Mem0提供了简单的API接口，支持Python调用。**
 
 > 开发者可以通过add、search、update等方法灵活管理记忆，schema可自定义，适合不同场景的需求。
@@ -81,6 +85,7 @@
 
 ![](images/KPKrbhN86osXfTxAUntcsw3Hnah.webp)
 <callout emoji="📌">
+
 **`任务推理：`**
 
 > 知识图谱通过提取多跳子图信息，增强`大语言模型（LLM）Agent`的任务理解能力，帮助推理复杂任务逻辑。树状或复杂图结构可组织Agent的中间思维，形成清晰推理路径。
@@ -99,6 +104,7 @@
 
 ![](images/SUwOb8XcHoBUCHxSYVncCY0mn5D.webp)
 <callout emoji="📌">
+
 **`工具使用：`**
 
 > 工具图清晰展示工具互连关系，帮助Agent高效管理和调用工具，选择最优工具组合。
@@ -113,6 +119,7 @@
 
 ![](images/WDjZbNQMWodFXmxXLgGcBufWnHr.webp)
 <callout emoji="📌">
+
 **`记忆组织：`**
 
 > 知识图谱系统化存储长期记忆，便于调用。
@@ -131,6 +138,7 @@
 
 ![](images/ZfOqbHEGJoGPIbxA5YdcY34Onng.webp)
 <callout emoji="📌">
+
 **`任务特定关系：`**
 
 > 任务依赖图优化任务分配与执行。
@@ -168,6 +176,7 @@
 #### main context
 
 <callout emoji="📌">
+
 **由LLM prompt tokens组成，属于输入到LLM的上下文窗口。**
 
 > 分成三个连续的部分：the system instructions, working context, and FIFO Queue。
@@ -177,7 +186,9 @@
 #### external context
 
 <callout emoji="📌">
+
 **外部数据库，不属于LLM的提示词。**
+
 包括：
 
 - archival storage (存储任意长度文本对象的读/写数据库)
@@ -316,6 +327,7 @@ Cognee是一个开源的端到端知识图谱构建与检索框架。它的流�
 ### `Cognee架构`
 
 <callout emoji="🌐">
+
 **cognee使用Docker的内置DNS服务发现机制，使服务能够通过容器名称相互访问。**
 
 > 例如，主服务可以通过"postgres"主机名访问PostgreSQL数据库。
@@ -397,6 +409,7 @@ appVersion: "1.0.0"
 ```
 
 <callout emoji="📌">
+
 **架构作用：**
 
 - 根据需求选择和部署所需的组件

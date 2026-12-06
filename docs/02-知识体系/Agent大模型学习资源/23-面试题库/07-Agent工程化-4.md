@@ -2,8 +2,8 @@
 
 # Agent工程化 · 题库
 
-> 本文件 **87 题**｜多来源命中 0 题｜有成型答案 87 题。  
-> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。  
+> 本文件 **87 题**｜多来源命中 0 题｜有成型答案 87 题。
+> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。
 > 全库题目导航见 题库总览，按主题整理的知识点见各主题目录下的 `知识点/`。
 
 ## 1. Agent 死循环怎么检测和防止的
@@ -52,12 +52,14 @@
 
 ## 2. Agent Router 应以什么运行形态存在，请求数据流如何设计
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 654 字  
+> 被问 **1** 次｜来源：zero2Agent｜答案 654 字
 > 来源：[字节 AI Infra 实习一面](https://www.nowcoder.com/feed/main/detail/fcf6cf54ae5f437eb9356b98cc69fd9f)【[月之暗面（Moonshot）- Agent 应用开发岗](https://www.nowcoder.com/discuss/926274239747952640)追问：如何设计路由机制，将请求交给合适的 Agent？】；本轮追问：什么是数据流分析？能补齐 AST 的哪些短板？（[本轮追问](https://www.nowcoder.com/feed/main/detail/c639e7ea920b49b1834839f2a090809e)）
 
 **新手答**：“用一个模型判断请求应该交给哪个 Agent。”
 **高手答**：
+
 Router 可以是进程内库、Workflow 节点或独立服务。低延迟、策略简单时进程内更省开销；多团队共享、策略频繁变化或需要独立扩容审计时，服务化更合适。典型数据流是 Gateway 完成身份和租户解析，Router 提取任务特征、召回候选 Agent/Tool，再结合能力、权限、预算、延迟和健康度打分，最后交给 Runtime 创建带版本快照的 Run。
+
 策略要支持灰度、热更新、回滚和确定性 Fallback，并记录候选集、决策版本与结果反馈。这里讨论的是通用 Router 设计，不把某个项目中的同名组件当成行业标准。
 **差距在哪**：新手只谈分类准确率，高手会交代部署边界、权限门禁、策略版本和端到端数据流。
 
@@ -67,12 +69,14 @@ Router 可以是进程内库、Workflow 节点或独立服务。低延迟、策�
 
 ## 3. Agent 如何实现主动向用户推送消息
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 651 字  
+> 被问 **1** 次｜来源：zero2Agent｜答案 651 字
 > 来源：[9.8 小厂 agent开发实习 面经](https://www.nowcoder.com/feed/main/detail/2f4e4cde4e524a16aae5f55a89c49273)；本轮追问：医院里大家排队买药取药，屏幕上轮播患者名字；现在要设计一个 PC 页面实现类似的轮播通知，每个用户看到自己的轮播信息，用户之间的信息相互隔离。后端通过实时数仓的 MQ 接收每秒推送的消息，后端消费后发送给前端，前端轮播展示最近 20 条。这个功能你会如何设计和实现？（[(秋招) 9.16 字节中交广 - 交易与广告业务 - AI全栈开发工程师](https://www.nowcoder.com/discuss/932587389027962880)）
 
 **新手答**：由事件或定时任务触发 Agent，再通过消息通道发送结果。
 **高手答**：
+
 事件总线接收业务事件，Scheduler 创建带幂等键的 run，Runtime 执行后把通知投递到 WebSocket、SSE、站内信或短信。消息服务负责模板、偏好、重试和回执；用 outbox 保证状态与消息一致，去重避免重复推送，失败进入死信并支持取消和审计。
+
 按用户或屏幕建立租户/用户隔离的订阅主题，消费 MQ 后按 userId 路由到对应 WebSocket/SSE 连接，服务端校验鉴权，不能广播全量消息。前端维护环形队列，仅保留最近 20 条并按序号去重；后端设置消费组、断线重连补偿、背压和积压告警，验证隔离、顺序、重复与断线恢复。
 **差距在哪**：考察事件驱动、异步执行和通知可靠性。
 
@@ -136,19 +140,23 @@ Router 可以是进程内库、Workflow 节点或独立服务。低延迟、策�
 | 简单文章图也默认走 Draw.io，导出成本高 | 改为 Mermaid 默认，Draw.io 仅作例外 | 图表迭代直接留在 Markdown 中完成 |
 
 最后一行就是本次真实迭代。我们先观察到默认 Draw.io 与实际写作偏好不一致，再定位到根 `AGENTS.md` 和 `new-article` Skill 中两处旧规则，只修改这两个 Harness 工件，并在本篇文章中直接使用 Mermaid 验证新规则。
+
 这仍然是**人工 Harness 迭代**：人发现问题、给出方向并决定是否保留。向 Auto Harness 再走一步，不是增加更多表单，而是让系统从已有运行证据中自动完成两件事：发现高频失效模式，生成可审查的最小 Diff。
 
 > 出处：`zero2Agent/learn-agent-practice/04-auto-harness/index.md`
 
 ## 6. Kubernetes 在 Agent Infra 中负责什么
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 644 字  
+> 被问 **1** 次｜来源：zero2Agent｜答案 644 字
 > 来源：Kubernetes 调度与 Controller 高频题【阿里 Agent Infra 一面题库同题：单 Agent 单 Pod、冷启动与 Reconcile 幂等】；本轮追问：项目中包含哪些 Agent？每个 Agent 分别负责什么？（[本轮追问](https://www.nowcoder.com/discuss/927597050630270976)）
 
 **新手答**：“负责创建 Pod、自动扩容和故障迁移。”
 **高手答**：
+
 Kubernetes 管的是计算实例和资源期望状态，不负责恢复 Agent 的业务状态。Pod 被重建以后，Run 能否继续取决于外部状态、lease、Checkpoint 和工具幂等。
+
 它适合承担 Worker/Sandbox 生命周期、资源请求与限制、节点选择、弹性伸缩、ServiceAccount 和 NetworkPolicy。Controller 的 Reconcile 是 level-triggered：每次都根据 Desired State 和 Actual State 收敛，必须能处理重复事件、缓存陈旧和部分成功。
+
 “一个 Agent 一个 Pod”还会带来 API Server/etcd 对象规模、Scheduler 吞吐、镜像拉取、IP 消耗、资源碎片和回收压力。短任务可以使用 Worker Pool 或预热 Sandbox；强隔离任务可以保留一任务一环境，但要通过池化和容量规划控制冷启动。
 **差距在哪**：新手把 Kubernetes 当业务恢复系统，高手明确基础设施重调度与 Agent 状态恢复的责任边界。
 
@@ -188,6 +196,7 @@ Kubernetes 管的是计算实例和资源期望状态，不负责恢复 Agent �
    - 确定性和灵活性的平衡是 Agent 架构的核心挑战。
    - 可观测性和可控性是企业级 Agent 落地的关键。
 **Result：**
+
 这些观点不仅是对技术趋势的判断，也指导了我们的技术选型和架构演进方向。
 
 ---
@@ -533,6 +542,7 @@ async def process_query(query):
 ---
 
 **本章小结：**
+
 本章完成了 API 部分的交付级收尾：
 
 ```Plaintext
@@ -659,9 +669,10 @@ spec:
 > 被问 **1** 次｜来源：zero2Agent｜答案 556 字
 
 长任务真正困难的不是“把聊天文本保存到文件”，而是恢复到一个仍能继续工作的状态：用户目标、工具事实、模型选择、活动分支、关键决策和未完成步骤都不能凭空丢失，过长日志又不能原样塞进每次模型请求。
+
 Pi 把 Session 保存成 JSONL 树，并把持久历史、活动路径和模型 Context 分开处理。理解这三层后，`/resume`、`/tree`、`/fork`、`/clone` 和 `/compact` 才不会变成一组孤立命令。
 
-> 本文基于官方 [Sessions](https://pi.dev/docs/latest/sessions)、[Session Format](https://pi.dev/docs/latest/session-format)、[Compaction](https://pi.dev/docs/latest/compaction)、[RPC](https://pi.dev/docs/latest/rpc) 与 [SDK](https://pi.dev/docs/latest/sdk) 文档，以及源码 commit [`a470b121`](https://github.com/badlogic/pi-mono/tree/a470b121bf683b4c2b9fc0b3a7c807de7e0cfe9c)。  
+> 本文基于官方 [Sessions](https://pi.dev/docs/latest/sessions)、[Session Format](https://pi.dev/docs/latest/session-format)、[Compaction](https://pi.dev/docs/latest/compaction)、[RPC](https://pi.dev/docs/latest/rpc) 与 [SDK](https://pi.dev/docs/latest/sdk) 文档，以及源码 commit [`a470b121`](https://github.com/badlogic/pi-mono/tree/a470b121bf683b4c2b9fc0b3a7c807de7e0cfe9c)。
 > 出处：`zero2Agent/learn-pi/08-session-runtime/index.md`
 
 ## 19. 模型输出格式异常怎么处理
@@ -709,11 +720,12 @@ Pi 把 Session 保存成 JSONL 树，并把持久历史、活动路径和模型 
 
 ## 20. Agent 工作流框架中的节点抽象如何设计
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 546 字  
+> 被问 **1** 次｜来源：zero2Agent｜答案 546 字
 > 来源：[27秋招-恒生电子AI面试-AI应用开发岗-26.9.23](https://www.nowcoder.com/feed/main/detail/724b6bc0f02b42e58ff7397be51df3b5)
 
 **新手答**：“节点通常把一个独立步骤封装起来，定义输入、处理逻辑和输出，再由工作流编排节点之间的执行顺序。”
 **高手答**：
+
 节点抽象应把“可执行能力”与“编排关系”分开：节点声明输入输出 Schema、配置、依赖和执行入口，运行时接收受控上下文并返回结构化结果、状态与错误；工作流层负责串并行、条件分支、循环、暂停恢复和状态持久化。工程上要明确超时、取消、重试、幂等和副作用边界，外部写操作最好使用幂等键或补偿机制，避免重试造成重复扣款、重复发信等问题。节点还应统一日志、trace、指标和敏感数据脱敏，并在运行前后做 Schema 校验。验证可覆盖单节点契约测试、失败注入、恢复测试和端到端回放。强类型接口提升可观测性与可维护性，但会降低动态探索能力；过度通用的上下文则易产生隐式依赖，因此应限制可写状态并显式声明依赖。
 **差距在哪**：浅层回答只描述“输入—处理—输出”，而面试官更关注节点契约、状态与副作用、失败恢复、可观测性，以及灵活性和可维护性之间的取舍。
 
@@ -854,6 +866,7 @@ develop 冻结 → 创建 release 分支 → 集成测试 → 修复 bug
 6. 把改动、验证结果和剩余风险交给用户。
 
 **DeepSeek Harness解决的，就是“模型会回答，但不会稳定干活”这层问题。**
+
 它把模型、工具和工作环境组织成一个执行闭环。官方默认能力包括文件读写、命令执行、计划维护、子任务委派和会话记录；遇到权限策略要求确认的操作，Web UI 会先询问用户。
 所以它最适合下面几类任务：
 
@@ -899,6 +912,7 @@ develop 冻结 → 创建 release 分支 → 集成测试 → 修复 bug
    - 人机协作而非完全替代：AI 处理简单重复，人处理复杂创意。
    - 持续投入评估和优化，AI 系统不是一次性项目。
 **Result：**
+
 这个理解帮助团队始终围绕业务价值做技术决策，避免了"技术炫技"的陷阱。
 
 ---
@@ -910,6 +924,7 @@ develop 冻结 → 创建 release 分支 → 集成测试 → 修复 bug
 > 被问 **1** 次｜来源：llm-master｜答案 512 字
 
 DeepSeek Harness 底层由 Cordis 驱动。它把模型适配器、工具注册、会话日志、Agent循环、文件系统、沙箱和审批策略都做成插件。
+
 这不是为了多造一个插件市场，而是为了让企业可以替换其中一层，不必 Fork 整套代码：
 
 - 模型换成公司网关，执行层不动；
@@ -962,11 +977,12 @@ npx @deepseek-ai/dsh --profile web --dump-config
 
 ## 28. Agent Workbench 解决什么问题？应具备哪些核心能力
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 510 字  
+> 被问 **1** 次｜来源：zero2Agent｜答案 510 字
 > 来源：[去哪儿ai应用技术面（挂）](https://www.nowcoder.com/feed/main/detail/e79fbb2d602641569079523ef84445fe)
 
 **新手答**：“Agent Workbench 是用于统一开发、调试、评估和部署 Agent 的平台。”
 **高手答**：
+
 Agent Workbench 的核心价值是把 Agent 从一次性 Demo 变成可复现、可观测、可治理的工程系统。它应提供提示词、模型、工具、记忆和工作流的配置管理，支持本地调试、版本发布、环境隔离、权限控制与密钥托管；运行层要记录输入输出、工具调用、延迟、成本、错误和人工接管，并对敏感数据脱敏。评估层应支持固定数据集、回放、模型或提示词对比、轨迹检查，以及正确性、安全性、鲁棒性和成本评估。生产上还需沙箱限制工具权限、超时重试、幂等设计、审批和回滚。平台越统一，越可能形成供应商耦合和流程负担，因此应保留开放接口，并通过真实脱敏流量和故障演练验证，而非只看 Demo 成功率。
 **差距在哪**：浅层把 Workbench 当作可视化开发工具，深入回答应覆盖全生命周期、可观测与评估、权限隔离、回滚及平台化带来的成本和耦合。
 
@@ -976,11 +992,12 @@ Agent Workbench 的核心价值是把 Agent 从一次性 Demo 变成可复现、
 
 ## 29. 如何判断一个 Agent 基础设施是否完备？应从哪些能力和质量指标评估
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 509 字  
+> 被问 **1** 次｜来源：zero2Agent｜答案 509 字
 > 来源：[字节 aime 一面 9.10](https://www.nowcoder.com/feed/main/detail/ed5e9d17f26e489da94afbf1241b885e)
 
 **新手答**：“完善的 Agent 基础设施应具备工具调用、状态管理、监控、权限控制、评估和故障恢复能力。”
 **高手答**：
+
 Agent 基础设施的角色是让 Agent 能稳定执行而非只完成一次 Demo。能力面应覆盖工作流编排与暂停恢复、版本化提示词和工具注册、结构化状态与长期记忆、超时重试和幂等、权限与密钥隔离、审计追踪、成本限额、人工接管及模型和工具评估。质量指标应同时看任务成功率、关键步骤正确率、工具调用失败率、延迟、成本、恢复率、越权拦截率和可追溯性，不能只看最终文本评分。验证方式包括离线基准、真实任务回放、对抗测试、故障注入、并发压测和灰度回滚；还要按模型、工具、租户和版本切分指标。平台能力越强，抽象和运维成本越高，因此应优先建设可观测、可恢复和安全边界，再扩展自治能力。
 **差距在哪**：浅层只列工具、记忆和监控，深入回答要建立从编排到安全、评估、恢复的能力模型，并用成功率、成本、延迟、越权和故障演练验证完备性。
 
@@ -1005,12 +1022,14 @@ Agent 基础设施的角色是让 Agent 能稳定执行而非只完成一次 Dem
 
 ## 31. Agent Worker 或 Sandbox 滚动发布时，如何逐步切流并保护长任务
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 507 字  
+> 被问 **1** 次｜来源：zero2Agent｜答案 507 字
 > 来源：[虾皮 AI Infra 实习一面](https://www.nowcoder.com/feed/main/detail/e610f57cfd3548cd96a27d92e2f8b25e)
 
 **新手答**：“用 Deployment 滚动更新和 Readiness Probe，新 Pod 好了就切流。”
 **高手答**：
+
 Deployment 通过新旧 ReplicaSet 和 `maxSurge`、`maxUnavailable` 控制替换速度；新 Pod 通过 Startup/Readiness Probe 后才应进入 Service Endpoint。旧 Pod 终止前先摘流，执行 `preStop` 和优雅终止。对长生命周期 Agent，仅靠 HTTP 摘流不够：Worker 要停止领取新 lease，等待可完成步骤 drain；超时任务持久化 Checkpoint、释放租约，由新 Worker 幂等恢复。
+
 还要验证客户端重连、重复请求和版本兼容。PDB 主要约束自愿驱逐，并不保存 Agent 业务状态；不同入口控制器和服务网格的切流细节也不能一概而论。
 **差距在哪**：新手只讲 Pod 数量，高手同时处理 Kubernetes 发布、任务租约、状态恢复和协议兼容。
 
@@ -1080,9 +1099,13 @@ Deployment 通过新旧 ReplicaSet 和 `maxSurge`、`maxUnavailable` 控制替�
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 494 字
 
 **回答：**
+
 首先定位现有系统的瓶颈：是模型能力、检索质量、工具接口，还是执行状态不可恢复、上下文管理混乱、扩展成本过高。只有后几类问题直接属于 Harness 的主要职责。
+
 接入采用适配方式：企业身份与权限、知识库和消息队列保留独立服务边界，把业务查询、文档读取和受控操作包装为稳定工具；Harness 负责上下文与执行循环。原有 tracing、预算、取消、审计与评测接到扩展点，避免让某个框架专有对象成为业务数据库的核心数据模型。
+
 先选择低风险只读任务做离线回放，再在小流量场景灰度。固定模型、任务、工具和预算，对比任务成功率、工具错误、P95 延迟、成本、摘要后续接成功率与恢复时间。检查状态迁移、多租户隔离、模型供应商切换和框架升级是否可控。
+
 如果现有方案任务边界清楚、运行稳定、扩展成本低，可以只吸收摘要、事件日志和工具中间件等设计。若框架确实能减少大量自建运行时维护，并在相同约束下提升指标，再逐模块替换。替换必须有回退路径，不能同时更换模型、检索、工具和 Harness 后再声称某一项带来了收益。
 
 > 出处：`AIGC-Interview-Book/大厂高频面试题（实时更新）/字节跳动高频面试题.md`
@@ -1111,9 +1134,13 @@ Deployment 通过新旧 ReplicaSet 和 `maxSurge`、`maxUnavailable` 控制替�
 - 用户问"为什么这么回答"，你能不能还原过程？
 
 这些问题都指向同一个核心：
+
 **Multi-Agent 系统里，决策权到底在 Agent 手里，还是在 Harness 手里。**
+
 生产级原则只有一句：
+
 **Agent 负责局部智能，Harness 负责全局控制。**
+
 如果你把调度、权限、预算、重试、终止都交给模型自己决定。
 那系统就很容易变成：
 
@@ -1151,8 +1178,11 @@ Deployment 通过新旧 ReplicaSet 和 `maxSurge`、`maxUnavailable` 控制替�
 > 被问 **1** 次｜来源：zero2Agent｜答案 490 字
 
 如果目标只是增加搜索、Skill 或少量 Hook，声明式扩展加短暂重启通常更便宜。若目标是研究可替换 Agent Loop、运行时组合多个产品形态、动态装配有状态能力，或者为自进化探索提供物理插槽，DSH 才真正体现差异。
+
 它不会自动让模型更聪明，也不保证日常 Coding 体验超过成熟产品。它提供的是一个更高的 Harness 可变上限，并把生命周期、兼容性、权限和生态治理的复杂度一起交给开发者。
+
 参考官方 [Architecture](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.1.0-rc.8/docs/architecture.zh.md)。社区解读文章（如 [DeepSeek Harness Agent OS](https://blog.anionex.me/archives/deepseek-harness-agent-os)）可作为阅读线索，但实现细节可能与当前版本不同，以官方仓库为准。
+
 下一篇建议继续看：本模块已结束，可回到 DeepSeek Harness 总览 按设计问题复习。
 
 > 出处：`zero2Agent/learn-deepseek-harness/13-runtime-surfaces/index.md`
@@ -1322,12 +1352,14 @@ Extension 作者必须分清 `custom` 和 `custom_message`。把只供程序恢�
 
 ## 43. Agent Infra 为什么能提升 Agent 的能力上限和任务成功率
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 468 字  
+> 被问 **1** 次｜来源：zero2Agent｜答案 468 字
 > 来源：[字节跳动 Agent 后端开发业务终面](https://www.nowcoder.com/feed/main/detail/1dd33c4b7bda453a82f7d645bde7f3ff)
 
 **新手答**：“Infra 更稳定、并发更高，所以 Agent 效果会更好。”
 **高手答**：
+
 Infra 不会直接提高基础模型智力，但会扩大模型可可靠利用的能力：Context 组装提高有效信息密度，Tool/Router 把决策连接到可执行动作，Memory 支撑跨步骤延续，Checkpoint 和幂等让长任务能够恢复，Sandbox 与权限门禁允许系统安全放权，Trace/Eval 则把 Badcase 变成可迭代数据。
+
 最难的是模型语义不确定性与分布式部分失败叠加：一次“成功”既要判断基础设施完成，也要判断任务语义正确。证明收益应在同模型、同任务集下做消融，对比任务成功率、步骤数、工具失败率、恢复率、延迟和成本，避免把流量变化误认为能力提升。
 **差距在哪**：新手把能力等同于可用性，高手能建立基础设施机制、效果指标与反馈闭环之间的因果关系。
 
@@ -1450,11 +1482,12 @@ Infra 不会直接提高基础模型智力，但会扩大模型可可靠利用�
 
 ## 47. Agent 文件系统访问边界与工作目录隔离如何设计
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 463 字  
+> 被问 **1** 次｜来源：zero2Agent｜答案 463 字
 > 来源：[字节剪映AI应用开发一面](https://www.nowcoder.com/feed/main/detail/7211e82c75284d23a89b569cd9dc289d)
 
 **新手答**：“Agent 是否能读取工作目录外的文件，取决于运行环境的权限和访问控制配置。”
 **高手答**：
+
 工作目录只是路径约束，不应被当作安全边界。生产设计应让 Agent 在受限身份、容器或沙箱中运行，并采用默认拒绝的路径策略：仅允许工作目录及明确授权的只读目录，拦截绝对路径、路径穿越、符号链接逃逸和挂载点绕过；对越权读写进行审计，必要时在执行前向用户申请授权。工具层、操作系统权限和宿主机文件系统要多层防护，不能只依赖提示词。验证时应覆盖正常访问、../、软链接、并发任务和异常中断等用例，并检查是否存在缓存、日志泄露。便捷性与隔离强度之间需按任务风险取舍。
 **差距在哪**：浅层回答只讨论当前目录或权限现象，深入回答会把工作目录、工具策略、OS 沙箱、越权绕过和可验证的授权审计区分开，这是面试官考察的安全边界与工程落地能力。
 
@@ -1511,7 +1544,9 @@ Infra 不会直接提高基础模型智力，但会扩大模型可可靠利用�
 这个问题不要一上来背组件。
 建议按“目标、架构、Harness、治理、组织”五步回答。
 可以直接这样说：
+
 **我理解的生产级 Agent，不是模型接几个工具，而是一套可控制、可观测、可恢复、可评估的业务系统。第一步我会判断场景是否真的需要 Agent，固定流程能解决的部分保留 Workflow，只把不确定决策交给 Agent。架构上由确定性外层管理身份、权限、状态、预算、审批和交付，Harness 负责上下文装配、模型调用、工具路由、失败恢复和停止条件，模型只在授权范围内决策。工具层采用最小权限、结构化参数、幂等和审计，高风险动作必须 Human in the Loop。评估时既看最终业务结果，也看执行轨迹、成本、延迟、错误恢复和正确失败率；线上失败通过 Trace 回放进入回归评估，并沉淀成规则、工具、测试或权限策略。组织上由场景团队对业务结果负责，平台团队提供通用 Runtime 和治理能力，安全与运营团队负责边界和持续反馈。这样才能让 Agent 从一次 Demo 变成可持续运营的生产能力。**
+
 如果面试官继续追问，可以往下面几个方向展开。
 
 > 出处：`llm-master/docs/interview/llm/production_agent_architecture_harness_org_talent.md`
@@ -1640,12 +1675,14 @@ Anthropic 系统总结了 Agent 在复杂项目中的四类失败：
 
 ## 54. Kubernetes Scheduler 的三个队列如何流转
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 441 字  
+> 被问 **1** 次｜来源：zero2Agent｜答案 441 字
 > 来源：[虾皮 AI Infra 实习二面](https://www.nowcoder.com/feed/main/detail/62b9123e4b7f497285e7d6f68844cdd6)
 
 **新手答**：“Pod 排队，调度失败就过一会儿重试。”
 **高手答**：
+
 典型实现中，ActiveQ 保存当前可尝试调度的对象；调度失败且暂时没有合适节点时进入 Unschedulable 集合；需要退避的对象进入 BackoffQ，退避到期后再回 ActiveQ。节点容量、标签等相关集群事件发生时，Queueing Hint 或等价机制可以只激活可能受益的对象，避免无差别重试；对象停留过久也要获得再次尝试的机会。
+
 这些是 kube-scheduler 的内部队列，不是 Agent Runtime 的 MQ。具体类型名和 PodGroup 等能力会随版本、特性门控变化，面试应先讲状态转换和触发条件，再补当前版本实现。
 **差距在哪**：新手只说重试，高手能解释失败对象为何沉淀、何时被事件唤醒，以及如何避免热循环。
 
@@ -1712,6 +1749,7 @@ Anthropic 系统总结了 Agent 在复杂项目中的四类失败：
 > 被问 **1** 次｜来源：zero2Agent｜答案 425 字
 
 Agent 最擅长的是“目标清晰、范围有界、可验证”的任务。大任务必须拆：
+
 **拆分原则**：
 
 1. **每个子任务可独立验证**：完成后能跑测试或肉眼确认
@@ -1822,9 +1860,10 @@ Step 4: 生成 PR 描述
 > 被问 **1** 次｜来源：zero2Agent｜答案 416 字
 
 Pi 的 `read`、`write`、`edit`、`bash` 和 Extension 默认继承当前用户权限。模型说“我不会执行危险操作”，不能限制文件系统和网络；界面显示“项目已信任”，也不代表代码运行在沙箱里。
+
 安全设计的第一步不是选 Docker 命令，而是分清每一层到底阻止什么。把 project trust、工具审批和系统隔离混成一个“安全模式”，会让边界看起来比实际更强。
 
-> 本文以 Pi [Security](https://pi.dev/docs/latest/security) 与 [Containerization](https://pi.dev/docs/latest/containerization) 文档、官方源码 commit [`a470b121`](https://github.com/badlogic/pi-mono/tree/a470b121bf683b4c2b9fc0b3a7c807de7e0cfe9c) 为事实基线。  
+> 本文以 Pi [Security](https://pi.dev/docs/latest/security) 与 [Containerization](https://pi.dev/docs/latest/containerization) 文档、官方源码 commit [`a470b121`](https://github.com/badlogic/pi-mono/tree/a470b121bf683b4c2b9fc0b3a7c807de7e0cfe9c) 为事实基线。
 > 出处：`zero2Agent/learn-pi/05-security-model/index.md`
 
 ## 62. 怎么做技术债务管理
@@ -2013,6 +2052,7 @@ ROI = (年化收益 - 年化成本) / 年化成本 × 100%
 | 多次独立运行 | 均值、波动和失败分布 |
 
 还要加入一个朴素基线：固定旧 Harness，只增加相同预算的并行采样或顺序重试。如果候选不比这个基线更好，所谓“迭代收益”可能只是多花了计算量。
+
 通过验证后，候选成为 `H_t+1`，同时保留父版本和修改原因；失败候选也值得记录成负面经验，避免下一轮重复提出同一种无效规则。这里不需要复杂平台，Git Commit 加一份结构化评估结果就能起步。
 
 > 出处：`zero2Agent/learn-agent-practice/04-auto-harness/index.md`
@@ -2028,7 +2068,9 @@ Agent 安全有三种实现路径：
 3. **平台原生隔离**：操作系统强制限制进程能做什么（Codex CLI）
 
 第三种路径的核心优势是：**安全边界不在你的代码里，在内核里。** 即使你的 Agent 代码有 bug，沙箱策略在内核层面强制执行，绕不过去。
+
 但平台原生隔离也有明确的代价：平台耦合（每个 OS 需要不同实现）、粒度限制（操作系统不理解"这是一个 MCP 工具调用"）、调试困难（沙箱报错信息通常很晦涩）。
+
 Codex CLI 选择了这条路径，用 macOS 的 Seatbelt 和 Linux 的 Bubblewrap 实现。理解它的实现方式和边界条件，能帮你判断什么时候平台沙箱够用，什么时候需要补充其他安全层。
 
 > 出处：`zero2Agent/learn-codex/03-sandbox-security/index.md`
@@ -2038,6 +2080,7 @@ Codex CLI 选择了这条路径，用 macOS 的 Seatbelt 和 Linux 的 Bubblewra
 > 被问 **1** 次｜来源：AgentGuide｜答案 350 字
 
 **参考答案：**
+
 （根据实际经验回答，这里给出一个参考模板）
 我在项目中主要使用了以下工具：
 
@@ -2172,17 +2215,18 @@ LangChain、OpenAI Agents SDK、AgentScope 做的都是这些——只是加了�
 4. **缓存命中**（Redis 中相似问题的历史回答）
 5. **兜底消息**（"服务暂时不可用"）
 
-> 配合熔断器：连续 5 次调用 OpenAI 失败 → 熔断器开启 → 60 秒内所有请求直接走本地模型，不再尝试 OpenAI → 60 秒后半开状态，放一个请求试探 → 成功则关闭熔断器恢复正常。  
-> 实际效果：OpenAI 出过两次大面积故障（各约 30 分钟），我们的服务可用性保持在 99.5%+，用户基本无感知（只是回答质量略降）。  
+> 配合熔断器：连续 5 次调用 OpenAI 失败 → 熔断器开启 → 60 秒内所有请求直接走本地模型，不再尝试 OpenAI → 60 秒后半开状态，放一个请求试探 → 成功则关闭熔断器恢复正常。
+> 实际效果：OpenAI 出过两次大面积故障（各约 30 分钟），我们的服务可用性保持在 99.5%+，用户基本无感知（只是回答质量略降）。
 > 出处：`agent-interview-hub/项目实战/03-生产级Agent应用.md`
 
 ## 76. Agent 执行过程中如何提供安全停止功能
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 319 字  
+> 被问 **1** 次｜来源：zero2Agent｜答案 319 字
 > 来源：[青岛弯弓 Agent](https://www.nowcoder.com/feed/main/detail/89e9597f580840f5a6e9f740cc6b0b97)
 
 **新手答**：提供取消按钮或 API，通知运行时停止后续步骤并回收资源。
 **高手答**：
+
 为每个 run 保存 `cancel_requested` 状态和租约；取消 API 校验权限后写入状态并发送 cancellation token，Worker 在工具调用边界和心跳点检查。不可中断的外部操作需补偿或标记 UNKNOWN，最终状态只能从 RUNNING 进入 CANCELLED/FAILED 等终态，所有转换可审计。
 **差距在哪**：考察分布式取消语义、权限和不可逆工具边界。
 
@@ -2207,11 +2251,12 @@ LangChain、OpenAI Agents SDK、AgentScope 做的都是这些——只是加了�
 
 ## 78. 用户点击停止后，系统需要完成哪些清理和收尾
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 304 字  
+> 被问 **1** 次｜来源：zero2Agent｜答案 304 字
 > 来源：[青岛弯弓 Agent](https://www.nowcoder.com/feed/main/detail/89e9597f580840f5a6e9f740cc6b0b97)
 
 **新手答**：停止调度、取消执行、释放资源，并把最终状态和结果保存下来。
 **高手答**：
+
 入口先幂等写入取消请求，Scheduler 不再派发新任务；Worker 取消模型流和子进程，释放 sandbox、锁和临时文件。对已提交的外部副作用执行补偿或记录 UNKNOWN，持久化 checkpoint、取消原因和部分输出，通知前端最终状态；设置超时兜底和孤儿任务回收。
 **差距在哪**：考察停止流程是否覆盖状态、资源、副作用和用户反馈。
 
@@ -2264,8 +2309,11 @@ flowchart TB
 > 被问 **1** 次｜来源：zero2Agent｜答案 287 字
 
 每个 Coding Agent 都需要回答一个问题：模型想做某件事时，谁来决定允不允许？
+
 Claude Code 的答案是：运行时动态判断，权限规则编码在框架内部，用户通过交互式 prompt 授权。DeepSeek Harness 的答案是：策略平面 + Approval 插件，权限规则本身是可替换的插件。
+
 Codex CLI 的答案是第三种：**权限规则编码在 TOML 配置文件中，层级覆盖，解析在 Rust 层完成，运行时只做查表。** 没有复杂的策略引擎，没有可编程的审批逻辑——就是配置文件。
+
 这个设计选择的工程含义是：权限行为完全可预测（读配置就知道结果），但灵活性有限（不能根据上下文动态调整策略）。
 
 > 出处：`zero2Agent/learn-codex/02-config-permission/index.md`
@@ -2282,9 +2330,13 @@ Codex CLI 的答案是第三种：**权限规则编码在 TOML 配置文件中�
 哪些证据已经拿到。
 哪些结论还不能下。
 所以它很容易出现两种问题。
+
 **一种是提前交付。**
+
 只完成了 30%，就开始总结。
+
 **另一种是丢失上下文。**
+
 前面查到的证据，后面忘了。
 ![图片展示了多步任务中断时的流程。步骤1为读取目录结构，步骤2定位核心模块，步骤3失败时记录失败，若无状态则提前交付，步骤4重试代码待检查，步骤5优先级待汇总。若任务状态板检查能交付，交付门验证证据是否够、缺口是否说明，若不能继续则可恢复推进，重试覆盖率、标记缺口阶段性交付。该图与上下文讨论的提前交付问题相关，直观呈现了任务中断时的决策与执行流程。](images/SvRFbj9gyoe7d5xGGHCcsAiVnJx.webp)
 
@@ -2326,7 +2378,7 @@ class IdempotentExecutor:
 4. **逐步放量**：10% → 30% → 50% → 100%，每步观察 15 分钟
 5. **快速回滚**：任何指标异常，一条命令把 v2 权重改为 0
 
-> 关键是可观测性要到位——Grafana dashboard 按版本标签分组展示指标，一眼能看出 v2 有没有问题。  
+> 关键是可观测性要到位——Grafana dashboard 按版本标签分组展示指标，一眼能看出 v2 有没有问题。
 > 出处：`agent-interview-hub/项目实战/03-生产级Agent应用.md`
 
 ## 85. 选择一个节点后，Context 怎样变化
@@ -2351,7 +2403,9 @@ Pi 不是简单把 leaf 前面的物理行全部发送给模型。恢复活动�
 > 被问 **1** 次｜来源：zero2Agent｜答案 261 字
 
 一次用户 turn 可能包含 assistant tool call、多个 tool result 和最终 assistant message。若摘要边界切在 tool call 与 result 之间，模型会看到悬空请求或孤立结果。
+
 Pi 的切点规则不会把 tool result 当作独立有效切点。即使一个 turn 本身非常大，也要在可恢复语义上处理 split turn，并保留工具配对关系。
+
 这与教材的 Context checkpoint 一致：预算只能选择完整交互组；最新一组即使超限，也不能为了满足数字预算把 call/result 拆开后假装 Context 仍有效。
 
 > 出处：`zero2Agent/learn-pi/08-session-runtime/index.md`

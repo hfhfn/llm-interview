@@ -178,6 +178,7 @@ MCP 在 2025-2026 年完成了从"Anthropic 提议的开放标准"到"事实上�
 #### 生态规模与采用
 
 截至 2026 年初，PulseMCP 已收录超 5500 个 MCP Server，覆盖数据库、SaaS API、IDE、Git、文件系统等主流场景。据 Stacklok《State of MCP 2026》报告，约 80% 的 Fortune 500 企业已开始参与 MCP 生态（评估试点或内部部署）。官方 Roadmap 于 2026-03-05 更新，明确了下一阶段重点：认证增强、Elicitation（Server 向 Client 主动请求补充信息）、Registry（统一的 Server 注册与发现机制）。
+
 但生态爆发也带来工程挑战。ACM 2026 学术研究（对开发者痛点的实证分析）揭示：文件系统操作问题占开发者反馈的 21.32%，居首位；其次是数据验证和类型问题。这说明社区 MCP Server 的工程质量参差不齐，选型时不能只看功能列表——后文「Server 选型清单」展开。
 
 #### 生产部署模式：从本地 stdio 到远程托管
@@ -209,6 +210,7 @@ MCP 的两种传输方式对应两种部署形态，生产环境的选择直接�
 #### 认证授权：OAuth 2.1
 
 早期 MCP 协议不在传输层定义认证——认证完全由 Server 内部处理（Server 持有 API 密钥，Agent 不接触凭证）。这在本地 stdio 场景可行，但远程部署时暴露了核心问题：Server 如何安全地验证调用者身份、如何将工具操作绑定到具体用户？
+
 MCP 规范为 HTTP 传输引入了基于 OAuth 2.1 的授权框架，将 MCP Server 定位为 OAuth 中的 Resource Server：
 
 ```Plain Text
@@ -254,6 +256,7 @@ MCP 的开放性——任何人都能发布 Server——使得 Server 治理成�
 MCP Server 生产安全风险全景：
 <sheet sheet-id="yotgJi" token="VNf7slfpfhiVBktHyVMcwZlfnzc"></sheet>
 生产级部署应将每个 MCP Server 运行在独立沙箱中（容器或微 VM），限制其文件系统访问范围、网络出口和资源配额。沙箱选型可参考 [Agent Sandbox / Runtime 选型](https://github.com/BigKunLun/Agent-Interview-100/blob/main/10-production-and-deployment/112-agent-sandbox-runtime.md)（`#112`）中的隔离强度对比。
+
 对于企业级治理，官方 Roadmap 中的 MCP Registry 将提供 Server 的可信发布与签名验证，类似 npm / PyPI 的包管理机制。在 Registry 成熟前，企业应维护内部 Server 白名单并定期审计其权限范围。
 
 #### Server 选型清单
@@ -301,6 +304,7 @@ MCP 的加载模式（启动即加载）：
 
 对比表：
 <sheet sheet-id="JPBpvS" token="VNf7slfpfhiVBktHyVMcwZlfnzc"></sheet>
+
 **两者协同（Anthropic 官方推荐模式）：**
 
 ```Python

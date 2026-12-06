@@ -11,6 +11,7 @@
 ### 感知模块（Perception）
 
 感知模块是 Agent 的"感官系统"，负责接收和预处理来自环境的各种信号。
+
 **职责：**
 
 - 接收用户自然语言输入
@@ -42,6 +43,7 @@ class PerceptionModule:
 ### 推理模块（Reasoning / Cognitive Core）
 
 推理模块是 Agent 的"大脑"，通常由 LLM 担任，负责理解任务、制定计划、做出决策。
+
 **核心能力：**
 
 - 任务理解：解析用户目标，理解隐含需求
@@ -51,6 +53,7 @@ class PerceptionModule:
 - 反思：评估中间结果，判断是否需要调整策略
 
 **主流推理范式：**
+
 <sheet sheet-id="dKLf5A" token="Q8IWs7o9vhZN1FtY4mpcRk07n1e"></sheet>
 
 ```Python
@@ -73,6 +76,7 @@ class ReasoningModule:
 ### 行动模块（Action / Execution）
 
 行动模块是 Agent 与外部世界交互的"手脚"，负责执行推理模块做出的决策。
+
 **行动类型：**
 
 - 工具调用：执行 Function Calling（搜索、计算、API 请求）

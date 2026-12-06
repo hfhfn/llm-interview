@@ -2,8 +2,8 @@
 
 # Agent核心原理 · 题库（其他高频与杂项）
 
-> 本文件 **3 题**｜多来源命中 0 题｜有成型答案 3 题。  
-> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。  
+> 本文件 **3 题**｜多来源命中 0 题｜有成型答案 3 题。
+> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。
 > 全库题目导航见 题库总览，按主题整理的知识点见各主题目录下的 `知识点/`。
 
 ## 1. 你对加班的看法
@@ -50,10 +50,11 @@
 
 ## 2. 最重要的一条规则 --- “先理解再委派”
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 11770 字  
+> 被问 **1** 次｜来源：zero2Agent｜答案 11770 字
 > When workers report research findings, **you must understand them before directing follow-up work**. Never write “based on your findings” or “based on the research.” You never hand off understanding to another worker.
 
 这是区分好 Coordinator 和差 Coordinator 的分水岭。差的 Coordinator 是传话筒（“根据你的发现去修”）；好的 Coordinator 先消化结果，再给出精确指令（“修 src/auth/validate.ts:42 的空指针，Session.expired 为 true 时 user 字段是 undefined”）。
+
 **1.4 Worker 的工具上下文注入**
 
 ```TypeScript
@@ -92,6 +93,7 @@ export function getCoordinatorUserContext(
 > 源文件：`src/tasks/DreamTask/DreamTask.ts`
 
 Dream Task 是 Claude Code 的 **后台记忆整理** 机制 --- 像人睡觉时整理白天记忆一样（所以叫 “Dream”）。
+
 **2.1 状态模型**
 
 ```TypeScript
@@ -119,7 +121,9 @@ Coder 要执行 `rm -rf src/`。这种危险操作需要 Leader 审批，不能�
 ##### 源码实证：SendMessageTool 的结构化消息
 
 Claude Code 的 `SendMessage` 工具不只是发文本——它用 Zod discriminated union 定义了三种**结构化消息类型**，这就是内置的协议层。
+
 **消息类型定义**
+
 源码位于 `src/tools/SendMessageTool/SendMessageTool.ts`：
 
 ```TypeScript
@@ -149,7 +153,9 @@ const StructuredMessage = lazySchema(() =>
 ```
 
 关键设计：`message` 字段是 `z.union([z.string(), StructuredMessage])`——普通文本和协议消息走同一个工具，用类型区分。
+
 **输入验证规则**
+
 源码中有严格的验证约束：
 
 ```TypeScript

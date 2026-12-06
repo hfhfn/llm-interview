@@ -7,7 +7,9 @@
 > 举例说明：首次调用告知模型偏好橘子，若第二次调用未将该内容拼接至提示词中，模型便无法知晓此前的对话信息。
 
 <callout emoji="💡">
+
 **智能体（Agent）实现对话记忆的原理如下：**
+
 用户每发起一轮交互，系统都会将完整历史对话随请求一同传入提示词，以此保留近期对话内容。当对话总量超出模型上下文长度上限时，系统会对历史记录进行总结压缩，再将精简后的内容重新写入提示词，从而释放空间、延续对话。
 </callout>
 以上即为大模型在长对话场景下维持记忆的完整逻辑，若理解存在困惑，可结合图示进一步参考。
@@ -86,6 +88,7 @@
 </callout>
 ![](images/YigwbjGtwoVOQUxfSf3cDkfwnm3.webp)
 **抽取发生在三种情况下:**
+
 <callout emoji="💡">
 
 1. 对话即将被压缩的时候：这个时候会讲有价值的信息写入**每日日志中**。
@@ -93,7 +96,9 @@
 3. 用户要求记忆时候：自行判断存储在任意一种记忆中。
 
 </callout>
+
 **检索会发生在下面两种情况：**
+
 <callout emoji="💡">
 
 1. 开启一个新的对话，就会将memory.md 都会被自动注入到 prompt，而且还会去读今天和昨天的每日日志，以获取最近的上下文。
@@ -106,8 +111,8 @@
 ![](images/WQINbA2HhomLDjxc9RUc75UCnHe.webp)
 OpenClaw 的记忆系统问题不少：
 
-> 1. 很费Token  
-> 2. Markdown 没了记忆就消失  
+> 1. 很费Token
+> 2. Markdown 没了记忆就消失
 > 3. 经常遗忘东西
 
 ## 企业级 Agent 记忆系统
@@ -157,6 +162,7 @@ OpenClaw 的记忆系统问题不少：
 ### **第二问：抽取、更新、检索怎么做？**
 
 **如何抽取记忆？**
+
 记忆单元，每个单元里装 4 样东西：
 <callout emoji="💡">
 
@@ -184,6 +190,7 @@ OpenClaw 的记忆系统问题不少：
 具体如下图所示：
 ![](images/TQ12biTJEo0F0ox8m8CcePT5nTd.webp)
 **如何检索记忆呢？**
+
 4 种检索方式，按场景选：
 <callout emoji="💡">
 
@@ -234,9 +241,9 @@ mature = [s for s in skills.data.agent_skills if s.maturity_score >= 0.7]
 ![](images/CT8mbmjInocKqJxIKKRcSZ9Bnwb.webp)
 简单说一个代码上的用法，但这个项目作为Agent的基础设施，有着极为价值的真实使用案例。
 
-> - **MemoCare（阿尔茨海默记忆助手）**：给认知衰退的患者配一个永不遗忘的外部记忆——这是其中最有温度的一个公益项目  
-> - **Claude Code Plugin**：给 Claude Code 装上长期记忆，跨 session 不忘  
-> - **Game of Thrones**：给 AI 灌权游剧情演角色，长期记得自己是谁  
-> - **OpenHer**：AI 女友，情感陪伴 + 记忆演化  
-> - **Computer-Use with Memory**：让 Agent 操控电脑，记住每次操作的经验  
+> - **MemoCare（阿尔茨海默记忆助手）**：给认知衰退的患者配一个永不遗忘的外部记忆——这是其中最有温度的一个公益项目
+> - **Claude Code Plugin**：给 Claude Code 装上长期记忆，跨 session 不忘
+> - **Game of Thrones**：给 AI 灌权游剧情演角色，长期记得自己是谁
+> - **OpenHer**：AI 女友，情感陪伴 + 记忆演化
+> - **Computer-Use with Memory**：让 Agent 操控电脑，记住每次操作的经验
 > - **Memory Graph Visualization**：把记忆系统画成可视化图谱

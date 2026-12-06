@@ -5,7 +5,9 @@
 ### 1.1 定义
 
 Skill 是一个文件夹，里面装着指令文档、参考资料、可执行脚本等资源。AI 拿到它，就能胜任一项原本不会的特定工作。
+
 比如一个 `pdf-editor` 技能文件夹里，可能有一份"怎么处理 PDF"的操作指令、一个旋转 PDF 的 Python 脚本、一份 API 参考文档——AI 不需要从外部再找任何东西，这个文件夹里全有了。
+
 这个概念不限于某一个产品。无论是 Codex、Claude 还是其他 AI Agent，skill 的本质都一样。你可以把它理解为 AI 的一个能力插件——插上去，AI 就多了一项专长；拔掉，AI 还是原来那个通用助手。
 
 ### 1.2 最小形态
@@ -37,6 +39,7 @@ description: >-                   #    AI 靠这里决定要不要激活这个�
 ```
 
 上半部分叫 frontmatter（`---` 之间的 YAML），包含 `name` 和 `description` 两个字段。AI 在每次对话开始时都会扫描所有已安装技能的 frontmatter，靠 description 来判断"这个技能和当前请求相关吗"——这是技能被触发的唯一依据。
+
 下半部分叫 body（Markdown 正文），是技能被激活之后才加载的操作指令。如果技能没被触发，AI 永远不会读到这里。
 
 ### 1.3 完整结构
@@ -115,6 +118,7 @@ description: 代码审查技能
 - description 只写了"代码审查技能" — AI 靠 description 判断是否触发，"代码审查技能"五个字太模糊：用户说"帮我看看这段代码"要触发吗？"这个函数性能怎么样"要触发吗？
 
 每一条单独看都不是"错"，但它们都是写给人看的。问题不在于写得不够多，而在于写错了对象。
+
 那正确的写法是什么样的？我们来看一个现成的答案——codex的skill-creator。它是一个"创建 skill 的 skill"，它自己的 SKILL.md 就是一份关于"如何给 AI 写指令"的最佳实践。
 
 ---
@@ -122,6 +126,7 @@ description: 代码审查技能
 ## 三、skill-creator 的整体框架
 
 打开 skill-creator 的 SKILL.md（约 370 行），在深入任何细节之前，我们先建立对它的整体认知。
+
 skill-creator 要解决的问题只有一个：怎么在有限的上下文窗口里，给 AI 最有效的指令？
 围绕这个问题，它给出了一套完整的设计体系，可以用三个层次来理解。
 
@@ -146,6 +151,7 @@ AI 的上下文窗口是有限的，而且是共享的（系统提示、对话�
 
 不是所有任务都适合让 AI 自由发挥。
 举个例子：让 AI 写一篇技术博客，十个人写出十种风格都可以——你只需要给方向，具体怎么写让 AI 自己决定。这就是高自由度。
+
 但让 AI 生成一个 YAML 配置文件就不一样了。比如 skill-creator 要生成的 `openai.yaml`，里面有个 `short_description` 字段，要求 25-64 个字符、首字母大写、不能有引号。AI 写成 65 个字符？不行，产品界面会截断。写成 24 个字符？不行，校验不通过。漏了首字母大写？界面显示不一致。这种任务差一个字符就出问题，你不能让 AI 自由发挥，必须用脚本来锁死格式——这就是低自由度。这类任务叫"脆弱操作"：不是说它复杂，而是说它做对只有一种方式，做错有一百种方式。
 ![图片展示了skill-creator中任务自由度与任务脆弱性的关系。左侧为高自由度任务，包括理解产品需求与用户对话、编写SKILL.md等内容创作，以及设计技能架构等架构决策；右侧为低自由度任务，如int_skill.py初始化技能、generate_openai_yaml.py生成YAML等。中间部分为中自由度任务，包括选择技能结构模式、规划资源类型等。该图与上下文紧密相关，直观呈现了技能创建中不同任务的自由度与脆弱性情况。](images/IKF4bhydOohZEvxUiydcEkW1niF.webp)
 
@@ -201,7 +207,9 @@ Skill-creator 明确列出了禁止清单：
 > 请用温暖、克制、有洞察力的语气写作。
 
 这种正面描述看起来清晰，但对 AI 来说，"温暖"的程度、"克制"和"有洞察力"之间的平衡——全是模糊空间。
+
 它做的是写了一份反模式清单（`references/anti-patterns.md`）：
+
 <sheet sheet-id="88X697" token="PR39sOCgJhBXBFtVVDscC1Vfncd"></sheet>
 每一条都是具体的、可检测的、有明确修正方案的。
 背后的原理：
@@ -214,6 +222,7 @@ Skill-creator 明确列出了禁止清单：
 ```
 
 skill-creator 自身也遵循了这个原则——它的 SKILL.md 用了很大篇幅说"什么不该写"（What to Not Include in a Skill），而不是泛泛地说"写好内容"。
+
 当你写完 SKILL.md，做一次"反转测试"：每一条正面指导，能不能改写成"不要做X"的形式？如果可以，改写后通常更精确。
 
 ### 4.4 统一使用祈使语气
@@ -226,8 +235,8 @@ skill-creator 要求 SKILL.md 的正文统一使用祈使语气/不定式（Alwa
 
 skill-creator 原文对三个层级的定义：
 
-> 1. Metadata (name + description) - Always in context (\~100 words)  
-> 2. SKILL.md body - When skill triggers (<5k words)  
+> 1. Metadata (name + description) - Always in context (\~100 words)
+> 2. SKILL.md body - When skill triggers (<5k words)
 > 3. Bundled resources - As needed by Codex (Unlimited because scripts can be executed without reading into context window)
 
 <sheet sheet-id="b4y4wK" token="PR39sOCgJhBXBFtVVDscC1Vfncd"></sheet>
@@ -660,6 +669,7 @@ description: >-
 ```
 
 **Body 写法：**
+
 写给另一个 Codex 实例的操作指令。包含对 Codex 有帮助但不显而易见的信息：程序性知识、领域细节、可复用资源的使用方式。
 统一使用祈使语气/不定式。
 

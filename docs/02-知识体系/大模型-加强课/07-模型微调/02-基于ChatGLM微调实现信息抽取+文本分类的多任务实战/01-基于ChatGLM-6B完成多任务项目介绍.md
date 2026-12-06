@@ -191,12 +191,14 @@ modelscope download --model ZhipuAI/ChatGLM-6B --local_dir ./
 - python文件下载
 
 如果configuration_chatglm.py、modeling_chatglm.py、quantization.py、tokenization_chatglm.py文件没有下载成功，则手动下载，然后添加到chatglm-6b的文件夹中。
+
 下载位置：https://modelscope.cn/models/ZhipuAI/ChatGLM-6B/files
 
 ## 4. 项目架构
 
 整个项目从「数据准备」到「推理应用」的完整链路如下图所示，各环节职责清晰：
 说明：训练数据与验证数据经过「指令模板化 + 分词编码」后送入预训练大模型，通过 LoRA / P-Tuning 参数高效微调，最终服务于信息抽取与文本分类两个下游任务。
+
 项目的核心数据流转（从原始样本到模型可用的 `input_ids` / `labels`）如下：
 ![](images/Y6TabzAYaoGKtgxQNEdczShanRg.gif)
 

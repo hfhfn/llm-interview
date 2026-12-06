@@ -20,6 +20,7 @@ Agentic RAG 在传统 RAG 的"检索→生成"流水线上增加了一个 AI Age
 ### Agentic RAG 的核心升级
 
 Agentic RAG 不是简单的 RAG 改进版，而是在 RAG 上增加了控制循环。这个循环可以：
+
 传统 RAG：Query → Retrieve → Generate → Answer，线性流水线一发即忘。
 ![这张图展示了Agentic RAG的工作流程，以Query为起点，先经过Agent决策环节。Agent会根据查询需求，判断需要执行哪类操作：若需要检索，就进行多源检索，检索渠道包括向量库、SQL、Web；若需要工具，则调用API、SQL、计算器这类工具；若需要分解，则会把原查询拆成子问题分别处理。操作完成后会进入“信息够了吗？”的判断环节，若信息不足则继续循环迭代，信息充分后才生成最终回答，整个流程围绕Agent控制实现迭代式的回答生成，和线性流程的传统RAG形成明确区分。](images/YI5lb5MC8oSgVyx7xBkchwNynnb.webp)
 *传统 RAG 是线性流水线一发即忘，Agentic RAG 把检索、工具、分解收进 Agent 控制循环，迭代到信息充分才生成回答。

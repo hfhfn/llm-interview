@@ -147,6 +147,7 @@ inputKey: "input",
 # 选型对比：什么场景用哪种？
 
 <sheet sheet-id="0nk7FB" token="Yjgms7cOBhQ082t1oWQcJZ3dnSd"></sheet>
+
 **选型决策树：**
 
 - 对话轮数 < 10 轮 → 窗口截断（最简单）

@@ -30,7 +30,9 @@ OpenClaw 的记忆依赖 Markdown 文件（SOUL.md、AGENTS.md），高级能力
 1. **技能体系**
 
 OpenClaw 的技能完全依赖人工编写或从 ClawHub 社区下载，目前有 13729+ 个扩展插件，生态确实庞大。但技能不会自己变多，能力边界由你装了多少插件决定。
+
 Hermes Agent 的技能系统走的是另一条路。每当 Agent 完成一个复杂任务——特别是中间出过错然后自己修了、走了非显而易见但有效的路径、或者你做了纠正——它会自动触发学习循环，在 `~/.hermes/skills/` 目录下生成一个标准的 SKILL.md 文件，包含完整的步骤、陷阱和验证方法。格式兼容 agentskills.io 开放标准，理论上可以和 OpenClaw 生态互通。
+
 说得直白一点：OpenClaw 是**用现成技能**，Hermes 是**自己造技能**。
 
 1. **安全设计**
@@ -54,6 +56,7 @@ OpenClaw 默认全量加载所有已安装技能，技能越多，每次请求�
 
 <sheet sheet-id="QW7vOx" token="MIphsjSSEhlpAytO9A6c27p9nMb"></sheet>
 Hermes 走的是国际主流加密通讯平台的路线，对国内社交渠道的支持在 v0.9.0 之后快速补齐。OpenClaw 在国内平台生态上积淀更深，覆盖也更成熟。值得一提的是，Hermes 官方在宣布支持微信时专门用中文发推、用中文回复社区留言，这个细节在中文圈刷了不少好感度。
+
 **选型建议一句话版：**
 
 - 追求开箱即用、海量插件 → **OpenClaw**
@@ -115,9 +118,12 @@ Always consider error handling and edge cases.
 ## 三、记忆系统：不是"记住对话"，而是"理解你"
 
 很多人把 Hermes 的记忆简单理解为"聊天记录存盘"，其实远不止于此。它的记忆是一个分层体系，每一层有不同用途和不同时间跨度：
+
 <sheet sheet-id="gUYQsh" token="MIphsjSSEhlpAytO9A6c27p9nMb"></sheet>
 关键点在于"Agent 自主维护"这几个字。MEMORY.md 和 USER.md 的内容不是你手动写的，而是 Agent 根据对话模式自己决定存什么。2,200 字符的上限看起来很小，但这个限制反而迫使 Agent 只保留最重要的信息——相当于一种自动的信息压缩机制。
+
 如果你想扩大记忆容量，可以接入 Honcho 作为外部记忆提供者，支持无限量的跨会话用户建模和语义搜索。截至 2026 年 4 月，Hermes 已支持 8 种外部记忆提供者插件，同一时间只能激活一个 alongside 内置记忆。
+
 **实际使用技巧：**
 
 - 不需要手动编辑 MEMORY.md 或 USER.md——让 Agent 自己管理
@@ -152,6 +158,7 @@ hermes -r "fix-auth"   # 按标题精确恢复某个会话（resume by title）
 ### 4.3 Context Caching 省钱技巧
 
 LLM 的 API 定价里有一个容易被忽略的细节：如果连续请求的系统提示（system prompt）完全相同，很多模型提供商会自动命中缓存，缓存命中的 input token 价格通常比正常便宜 50% 以上。
+
 Hermes Agent 的系统提示由固定的框架结构 + 动态的上下文文件 + 记忆文件 + 工具定义组成。要想最大化缓存命中率：
 
 1. **保持系统提示稳定**：不要频繁修改 SOUL.md 和 AGENTS.md，改了之后缓存就失效了
@@ -210,6 +217,7 @@ Agent 先拿到技能列表（Level 0，约 3k token），判断需要哪个技�
 ### 5.4 条件激活（Fallback Skills）
 
 技能可以根据当前可用的工具自动显示或隐藏。一个实际例子：内置的 `duckduckgo-search` 技能设置了 `fallback_for_toolsets: [web]`。如果你配了 `FIRECRAWL_API_KEY`，web 工具集可用，Agent 用 `web_search` 做搜索，DuckDuckGo 技能自动隐藏。如果 API Key 没配，web 工具集不可用，DuckDuckGo 技能就自动冒出来作为替代方案。
+
 这个机制的好处是：你可以给同一类任务准备"高级方案"和"备选方案"，不用手动切换。
 
 ### 5.5 安全的环境变量管理
@@ -241,6 +249,7 @@ hermes cron start
 ### 6.2 创建定时任务
 
 两种方式都行：
+
 **方式一：用斜杠命令**
 
 ```C#
@@ -393,6 +402,7 @@ hermes claw migrate
 ```
 
 这个命令会检测 `~/.openclaw` 目录，把你的技能、上下文文件、工作流配置全部迁移过来。Hermes 首次安装时也会自动检测 OpenClaw 的存在并提示迁移。
+
 迁移完成后，原来的 OpenClaw 配置不会被删除，所以你可以两个都留着对比使用。agentskills.io 格式的技能文件在两个平台之间是互通的。
 
 ---

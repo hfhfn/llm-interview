@@ -20,6 +20,7 @@
 ## 什么是 LLMOps？
 
 LLMOps（Large Language Model Operations）是指在大语言模型应用开发中，为了提高迭代效率、保障生产稳定性而建立的一系列实践、技术和文化。
+
 如果说 **MLOps = Data + Model + Code**，那么 **LLMOps = Prompt + RAG + Evaluation + Guardrails**。
 
 ### LLMOps vs. MLOps

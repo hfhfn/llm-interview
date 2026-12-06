@@ -129,6 +129,7 @@ L0 类型 → L1 静态检查 → L2 单测 → L3 集成 → L4 端到端 → L
 ```
 
 AI 的默认行为是跳过 L0/L1 直奔 L2，或只跑它自己新写的那一个测试。类型错在 L0 就该拦住。
+
 全量单测 > 5 分钟时必须有测试选择机制（`jest --findRelatedTests`、`pytest --lf`），否则 AI 会因为"跑一次太贵"而开始跳过测试。
 
 **每轮回复必须带状态块**：
@@ -281,6 +282,7 @@ L3 额外要求：
 | AI 说"跑过了"但没有输出 | 缺 verify + 缺 hook | `task.py done` 强制跑 verify |
 
 更多反模式与救场见 `references/anti-patterns.md`。
+
 Agent 内部机制（八层架构、失效场景、评估指标）见 `references/agent-internals.md`。
 
 ---

@@ -110,6 +110,7 @@ Strands Agents 最适合**已深度使用 AWS 生态的团队**，以及需要�
 ### 核心架构
 
 [LangGraph](https://qubittool.com/zh/glossary/langgraph) 是四大框架中**状态管理最精细**的一个。它将 [Agentic Workflow](https://qubittool.com/zh/glossary/agentic-workflow) 建模为有向图（Directed Graph），每个节点是一个执行步骤，每条边是一个转换条件，全局状态对象在图中传递和更新。
+
 关于 LangGraph 与 [AutoGen](https://qubittool.com/zh/glossary/autogen) 的详细架构对比，可以参考 [LangGraph vs AutoGen 多智能体框架选型对比](https://qubittool.com/zh/blog/langgraph-vs-autogen-multi-agent-frameworks)。
 python
 
@@ -233,6 +234,7 @@ OpenAI Agents SDK 是**快速原型开发和中等复杂度生产系统**的理�
 ### MCP 与工具生态
 
 [MCP（Model Context Protocol）](https://qubittool.com/zh/glossary/mcp) 正在成为 Agent 工具调用的事实标准。框架对 MCP 的支持深度直接影响了 Agent 可以访问的工具生态广度。
+
 Claude Agent SDK 在这个维度领先明显——它不仅原生支持 MCP，而且其工具生态直接继承了 Claude Code 的丰富 MCP 服务器集群。Strands Agents 在 1.0 中追上了这一能力。LangGraph 和 OpenAI Agents SDK 在 MCP 原生支持上仍有差距，但通过社区适配器和第三方桥接可以弥补。关于 MCP 生态的深入了解，参考 [MCP 协议核心概念与实战](https://qubittool.com/zh/blog/mcp-protocol-complete-guide)。
 
 ### 安全与可观测性
@@ -267,10 +269,13 @@ Claude Agent SDK 在这个维度领先明显——它不仅原生支持 MCP，�
 ## 面向未来：框架融合趋势
 
 2026 年的 Agent 框架生态有一个明显的趋势：**从竞争走向互操作**。
+
 A2A（Agent-to-Agent）协议的出现使得不同框架构建的 Agent 可以互相通信和协作。MCP 协议的普及使得工具生态逐渐统一。这意味着框架选型不再是一个"all-in"的决策——你完全可以用 LangGraph 构建核心工作流引擎，同时用 Claude Agent SDK 构建执行复杂工具操作的子 Agent，再通过 A2A 协议让它们协同工作。
+
 关于 [AI Agent](https://qubittool.com/zh/glossary/ai-agent) 开发的完整知识体系，推荐从 [AI Agent 架构设计与代码实战](https://qubittool.com/zh/blog/ai-agent-development-complete-guide) 开始系统学习。对于[提示工程](https://qubittool.com/zh/glossary/prompt-engineering)在 Agent 系统中的应用、[RAG](https://qubittool.com/zh/glossary/rag) 与 Agent 的结合模式，这些都是框架选型之外同样重要的工程实践。
 
 ## 总结
 
 框架选型从来不是一道单选题。Claude Agent SDK 的 MCP 深度集成、Strands Agents 的模型驱动简洁性、LangGraph 的状态化精细控制、OpenAI Agents SDK 的快速落地能力——它们各自解决了 Agent 工程化过程中的不同痛点。
+
 最务实的策略是：**从你最熟悉的模型和生态出发，选择学习曲线最平缓的框架快速交付 MVP，然后在生产中根据实际痛点评估是否需要引入其他框架的能力**。在 A2A 和 MCP 推动互操作性的趋势下，"选错框架"的代价正在快速降低。

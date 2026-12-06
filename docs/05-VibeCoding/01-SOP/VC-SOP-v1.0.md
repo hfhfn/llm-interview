@@ -588,7 +588,6 @@ npx tsc -p packages/api/tsconfig.json --noEmit             # 只跑受影响项�
 | 性能基线 | 改了数据库查询 | 有数据量的基准（真实案例：内存从 6745MB 降到 609MB） |
 | 视觉/交互 | 前端任务 | 真实浏览器截图对比 |
 | 业务不变量 | 关键路径 | `assert 退款总额 == 订单金额 - 已退金额`，不是 `assert result is not None` |
-
 | 工作类型 | 反馈回路 |
 |---|---|
 | 后端逻辑 | `make test`（失败非零退出） |

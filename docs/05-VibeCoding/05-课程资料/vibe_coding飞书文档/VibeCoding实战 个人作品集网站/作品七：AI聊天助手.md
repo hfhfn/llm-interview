@@ -3,7 +3,9 @@
 **AI 聊天助手是最基础也是最实用的 AI 应用 。**
 
 <callout emoji="💤">
+
 **通过这个项目 ，你可以学习如何用 Vibe Coding 的方式快速开发一个完整的 AI 对话应用 。**
+
 </callout>
 
 这个项目要实现一个完整的聊天界面 ，用户可以输入问题，AI 给出回答 。要支持多轮对话，AI 能记住之前说过的内容，这样对话才连贯 。
@@ -20,6 +22,7 @@
 <callout emoji="🔷">
 技术选型
 我们使用**` React + TypeScript + Vite `**作为前端框架，Tailwind CSS 来写样式 。
+
 AI 能力通过调用大模型 API 实现，对话历史用 **`LocalStorage`** 保存，AI 的回答用 react-markdown 来渲染，这样可以支持代码高亮等格式。
 </callout>
 

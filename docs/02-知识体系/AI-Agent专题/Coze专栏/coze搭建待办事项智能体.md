@@ -22,20 +22,30 @@
 #### 详细步骤
 
 点击添加工作流并点击创建工作流，进入工作流编辑面板。
+
 **part.1 判断内容是否重复**
+
 第一个节点
 首先添加一个数据库节点，用来查询最近7天内的全部记录
+
 **查询语句如下：**
+
 SELECT do_des, do_content FROM todo_list WHERE create_at>= DATE_SUB(CURRENT_DATE, INTERVAL 7 DAY)
+
 **提示：**
+
 查询时不支持 select \
 ![图片展示的是coze搭建待办事项智能体中数据库节点的设置界面。界面中输入部分设置参数名为input，引用为开始 - input。SQL部分显示查询语句，用于查询最近7天内的全部记录，即SELECT do_des,do_content FROM todo_list WHERE create_at>=DATE_SUB(CURRENT_DATE,INTERVAL 7 DAY)。输出部分设置变量名outputList，类型为Array，变量类型为Object，还设置rowNum为Integer。该图片与上文介绍的数据库节点查询最近7天内全部记录的设置内容相呼应。](images/QbOLbinJTowJhhx1HvdcCmDCn0e.webp)
 **输出参数：**
+
 outputList，系统默认 rowNum，系统默认
 第二个节点
 使用代码节点，用来将查询数据库得到的数据转换为一个字符串，以便作为上下文提供给大模型
+
 **输入参数：**
+
 list，引用各个数据库查询的输出`outputList`。
+
 **代码如下：**
 
 ```Java
@@ -45,6 +55,7 @@ list，引用各个数据库查询的输出`outputList`。
 ```
 
 **输出参数：**
+
 status，判断查询结果是否为空，如果为空则直接到第三步。data，将数据库查询结果转为字符串的结果。time，当前的时间
 第三个节点
 使用选择器节点，用来判断数据库查询结果是否为空，如果为空则直接生成摘要以及后续动作，否则需要判断已经保存过类似的事项。
@@ -56,7 +67,9 @@ status，判断查询结果是否为空，如果为空则直接到第三步。da
 添加一个大模型节点，因为doto_list参数的值可能会比较长，因此我们尽量使用上下文较长的模型。
 ![图片展示的是添加大模型节点的设置界面。模型选择GLM - 4 128K，输入参数有todo_list和data，分别引用代码节点的输出参数`data`和开始节点的输入参数`input`。提示词部分未展开。输出参数中，变量名result，类型为Boolean，描述为“请描述变量的用途”。该图片与上下文紧密相关，是判断事项是否重复步骤中添加大模型节点设置参数的具体呈现。](images/WAG7b7PpkoymCfxlykgcIN1Dn8g.webp)
 **输入参数：**
+
 todo_list，引用代码节点的输出参数`data`。data，引用开始节点的输入参数`input`。
+
 **提示词：**
 
 ```Python
@@ -75,6 +88,7 @@ true
 ```
 
 **输出参数：**
+
 result，类型选择布尔类型
 随后再添加一个判断节点
 ![这张图片展示的是coze平台中待办事项智能体工作流里的“判断是否已经有相似事项”的条件判断节点配置界面。该节点用于判断是否存在重复的待办事项，界面设有“条件分支”区域，“如果”分支下已配置为“判断是否有类似的事项”且条件设定为“为false”，仅当设定的条件成立时，会运行对应的下游分支，若所有条件均不成立，则运行“否则”分支，界面还支持新增条件分支，该节点的作用是依据大模型输出的布尔型结果，判断待办事项是否重复，以此作为后续生成摘要、保存数据或返回已存在结果的前置判断步骤。](images/PInKbOmSUoOt7OxzFPLcnINtnpc.webp)
@@ -85,7 +99,9 @@ result，类型选择布尔类型
 添加一个大模型用来生成摘要。
 ![图片展示的是生成摘要节点的设置界面。模型选择为通义千问Max 8K，输入引用开始节点的输入input，提示词为“角色作为一个任务管理的专业人士，帮我总结事项，上下文事项的详细内容如下：[input\]，行动总结事项内容”，输出格式为JSON，输出变量为output，类型为String。该图片与上文“添加一个大模型用来生成摘要”的内容对应，是生成摘要节点的具体配置展示。](images/V5sLbB1xao5pLmx3p3dcV4EpnNd.png)
 **输入参数：**
+
 input，引用开始节点的输入input。
+
 **提示词：**
 
 ```Python
@@ -100,14 +116,20 @@ input，引用开始节点的输入input。
 ```
 
 **输出参数：**
+
 output，为生成的摘要结果。
 添加一个数据库节点，用来执行保存信息。
 ![图片展示的是coze搭建待办事项智能体中“判断事项是否重复”环节的数据库1配置界面。界面中“输入”部分有do_des、do_content、time三个参数，均设置为引用，分别对应do_des、do_content、time输入。SQL语句为INSERT INTO todo_list (do_des,do_content,create_at) VALUES ({{do_des}},{{do_content}},{{time}}) 。输出部分有outputList、rowNum两个参数，outputList为Array - Object类型，rowNum为Integer类型。该图片与上下文介绍的输入参数、SQL语句及输出内容相呼应，是该环节数据库配置的具体呈现。](images/TtuObZSjsoqnsJxi4xNc3SEpntg.webp)
 **输入参数：**
+
 do_des，引用大模型生成摘要 do_content，引用开始节点的input time，引用当前时间
+
 **SQL语句：**
+
 INSERT INTO todo_list (do_des, do_content,create_at) VALUES (‘{{do_des}}’, ‘{{do_content}}’, ‘{{time}}’)
+
 **输出：**
+
 outputList，系统默认 rowNum，系统默认
 
 #### 统一输出内容
@@ -116,6 +138,7 @@ outputList，系统默认 rowNum，系统默认
 添加一个代码节点，这个节点处理也比较简单，就是判断一下是否重复。
 ![这是coze搭建待办事项智能体时，用于判断待办事项是否重复的代码节点配置界面截图。输入参数为status，是引用判断重复的大模型的输出结果，用于判断是否重复。代码节点内的代码以分支判断逻辑处理status参数，当status为true时，输出“该事项已经被放过”；当status为其他值时，输出“事项保存成功”，最终将处理后得到的output作为输出参数，传给结束节点，该代码节点的设置与上文提到的判断待办事项是否重复的节点功能要求完全匹配。](images/KQIVbNdl3o20jHxIqSGcwLAyneq.webp)
 **输入参数：**
+
 status，引用判断重复的大模型的输出结果
 
 ```JavaScript
@@ -125,6 +148,7 @@ async function main({ params }: Args): Promise<Output> {       const { status } 
 ```
 
 **输出参数：**
+
 output，传给结束节点的内容。结束节点选择，使用设定内容直接回答即可
 ![图片展示了coze搭建待办事项智能体工作流中“结束”节点的设置界面。该节点是工作流的最终节点，用于返回工作流运行后的结果信息。其选择回答模式为“使用设定的内容直接回答”，并有输出变量设置，参数名是“output”，参数值为“引用”，代码为“代码_1 - outpi”。该图片与上下文紧密相关，上下文提到在判断事项是否重复后，将不同情况的结果统一处理，最后返回给结束节点，此图直观呈现了结束节点的设置情况。](images/K61UbUZlmohW5wxjxr3cEmccnGo.webp)
 
@@ -152,13 +176,17 @@ output，传给结束节点的内容。结束节点选择，使用设定内容�
 输入参数：
 list，引用代码节点处理的数据库查询结果
 input，引用开始节点的输入参数
+
 **输出参数：**
+
 output，大模型的处理结果。
 代码节点
 将不同分支的结果统一处理为返回内容
 ![图片展示的是coze搭建待办事项智能体流程中代码节点的代码编写界面。代码为一个async函数，判断status是否为0，若为0则输出“无可查询的事项”，否则输出result。该图片与上下文紧密相关，上下文提到代码节点处理数据库查询结果并转为字符串，此图呈现了代码节点中代码的具体编写情况，是代码节点功能实现的代码示例。](images/FQ5jbL845oNliAx8tPncEOS3nqe.webp)
 **输入参数：**
+
 result，引用大模型的处理结果 status，引用代码节点的判断7天内是否存在待办事项的结果。
+
 **代码：**
 
 ```JavaScript
@@ -168,6 +196,7 @@ async function main({ params }: Args): Promise<Output> {       const {result, st
 ```
 
 **输出参数：**
+
 output，输出处理结果
 
 ### Agent的Prompt

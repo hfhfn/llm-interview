@@ -115,7 +115,9 @@ RECOMMENDED_RESOLUTION = (1024, 768)
 ## 三、与传统 API Agent 的本质对比
 
 要理解 Computer Use 的定位，必须将它与基于 [Function Calling](https://qubittool.com/zh/glossary/function-calling) 的传统 [AI Agent](https://qubittool.com/zh/glossary/ai-agent) 方案进行系统对比。两者不是替代关系，而是互补关系。
+
 关于 API Agent 的工作原理，可以参考 [AI Agent 架构设计与代码实战指南](https://qubittool.com/zh/blog/ai-agent-development-complete-guide)。
+
 <sheet sheet-id="MydUUj" token="PaEmsOuFrh1uoPtnMNtcv8nDnNb"></sheet>
 
 ### 什么时候该用 Computer Use
@@ -351,6 +353,7 @@ async def legacy_data_entry(records: list[dict]):
 ### 场景三：跨系统流程编排
 
 假设一个业务流程需要从系统 A 导出报表、在系统 B 中查询关联数据、最终在系统 C 中提交审批。三个系统分别由不同供应商开发，没有统一的 API。这正是 Computer Use 结合[多 Agent 系统](https://qubittool.com/zh/blog/multi-agent-system-complete-guide)的典型场景：
+
 每个系统分配一个专门的 Agent 实例，由一个 Orchestrator Agent 协调整体流程。Orchestrator 负责任务分解和数据传递，各子 Agent 通过 Computer Use 在各自的沙箱中操作对应系统。这种架构模式在 [Agentic Workflow](https://qubittool.com/zh/glossary/agentic-workflow) 中被称为"编排者模式"。
 
 ## 七、局限与失败模式
@@ -382,6 +385,7 @@ Computer Use 目前仍处于技术成熟度的早期阶段。清楚认知其局�
 ### 性能基准参考
 
 根据 Anthropic 和社区的公开测试数据，Computer Use 在标准 GUI 操作任务上的表现：
+
 <sheet sheet-id="na3lLI" token="PaEmsOuFrh1uoPtnMNtcv8nDnNb"></sheet>
 这些数据说明一个关键事实：Computer Use 目前更适合"可以容忍偶尔失败、有人工兜底"的场景，而非要求 100% 可靠性的关键业务流程。
 

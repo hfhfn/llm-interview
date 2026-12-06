@@ -25,7 +25,9 @@ Agent 是当前 AI 领域非常火热的概念，越来越多的开发者开始�
 ![](images/ROzBbZRVqo8Mpkx0WbWcWKwnnTf.webp)
 在学习 Agent 之前，我们先梳理一下 Agent 的概念
 名词解释Lite版：Agent 是一种基于大模型、能够根据用户指令执行复杂任务的程序。
+
 它与传统 Chatbot 的核心区别在于执行能力。Chatbot 负责对话，根据输入生成文本回复，一问一答；而 Agent 则接收一个目标，通过大模型规划步骤、调用外部工具（API、数据库等）、处理中间结果，最终交付完成的任务。
+
 它的核心构成可以概括为：大模型（LLM） + 工具（Tools） + 记忆（Memory） + 规划（Plan）。
 
 ## 二、Agent 学习路线规划

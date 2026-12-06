@@ -5,6 +5,7 @@
 ## 简短回答
 
 Eval Harness（评测引擎）≠ Benchmark（数据集）。Benchmark 是题库与评分标准（SWE-bench、GAIA、τ²-bench），Eval Harness 是"考场"——由 Task Loader + Sandbox + Scorer + 日志 四原语组成的运行时框架。Inspect AI 把这套架构显式拆为 `dataset → Task → Solver → Scorer` 四个独立组件，让"同 Benchmark 在不同 Harness 跑出 20+ 分差距"成为必然而非 bug。
+
 主流 Harness 形成"三足鼎立 + METR 范式"格局：lm-evaluation-harness（EleutherAI，HF Open LLM Leaderboard 后端，model eval 标杆）专注单轮 logprob/生成；Inspect AI（UK AISI，2024-05 开源）凭借 Docker/k8s/Proxmox sandbox + 200+ inspect_evals 成为 Agent eval 王者，METR 在 2026-01 完成从自研 Vivaria 到 Inspect 的迁移标志生态收敛；HELM（Stanford CRFM）坚持 7 维度全景评测；METR Time Horizon 提供"50% 成功率任务时长每 7 个月翻一番"的可外推度量。Agent Eval 与 Model Eval 在评估对象、统计设计、ground truth 假设上根本不同——前者必须多 trial、关注轨迹、容忍多条有效路径。2026 业界共识：先固定 production harness 再换模型测，把 sandbox 类型、资源配额、scaffold 版本写入 eval 报告。
 Cheat Sheet：
 
@@ -150,8 +151,10 @@ MALT 数据集（2025-10） 是 METR 的另一贡献：手动审核的 agent 行
 ### Sandbox 工程权衡矩阵
 
 Sandbox 同时承担两个职责：(1) 安全——隔离 Agent 可能产生的恶意操作；(2) 可复现性——固定环境消除"我机器能跑你机器不行"。
+
 <sheet sheet-id="JncWKE" token="EZqqszmZohodc7tQMfBcB68Mnue"></sheet>
 WebArena 的可复现性设计是教科书级范例：5 个 Docker 服务（电商/CMS/GitLab/论坛/地图）打包 AMI，用户拉取镜像后可完全 reset 到初始状态；2025 ServiceNow 推出 WebArena-Verified：镜像体积压缩 92%、删除 LLM-as-judge 改为确定性评分、提供 258 题 Hard 子集降低评测成本。
+
 反面教材：2025 年 Zhu et al. 审计 37 个公开 agent benchmark suite，普遍存在"成功标准未充分定义"和"低精度评估器"问题——这正是 τ²-bench 强调"对比数据库最终状态"而非"agent 说了什么"的根源。
 
 ### 评测 harness 的安全边界：一个真实事故

@@ -25,6 +25,7 @@
 
 <callout emoji="🔎">
 Agent 的核心在于一个循环：**思考（Think）→ 行动（Act）→ 观察（Observe）**，不断迭代，直到任务完成。
+
 这个循环有个专业名字，叫 **ReAct（Reasoning + Acting）**，是目前最主流的 Agent 范式。
 </callout>
 

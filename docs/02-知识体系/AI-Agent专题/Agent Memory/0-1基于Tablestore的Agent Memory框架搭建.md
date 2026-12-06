@@ -5,6 +5,7 @@ callout img
 ## *一、框架核心架构
 
 <callout emoji="📌">
+
 **该框架中，引入 Agent Memory SDK，专注于提升 AI 场景下的使用体验。**
 
 > 基于表格存储 Tablestore，实现了记忆 Memory 和知识 Knowledge
@@ -15,6 +16,7 @@ callout img
 ### **`Memory记忆设计`**
 
 <callout emoji="📌">
+
 **Memory 记忆最常见的场景是情景记忆，即会话管理和历史消息存储。**
 
 > 以该场景进行 Tablestore 的表设计介绍。场景包括 2 个核心表：Session 表和 Message 表。
@@ -61,12 +63,14 @@ Knowledge 主要依赖向量检索和全文检索，具体如下：
 
 以目前最火的大模型应用为例，用户和大模型应用进行聊天，将这个过程中的 Session 会话和 Message 聊天消息记录起来进行使用。
 <callout emoji="📌">
+
 **在该场景下，理论的写入和查询的 QPS 很容易支持到几百万甚至千万级别。**
 
 > 受限于业务真实情况，目前 Memory 场景最大的线上真实业务查询和写入大概在 十几万 QPS 的量级，单行较大情况下写入延时 1\~8ms，查询延时 1\~4ms，单 Memory 表最大规模到 PB 级别。
 
 </callout>
 <callout emoji="📌">
+
 **成本方面，按实际用量进行计费，对于存储型业务。**
 
 > 除了这些性能和成本指标，默认提供 3AZ（同城 3 可用区部署）的容灾能力，将可用性做到最高。
@@ -120,6 +124,7 @@ memory_store.put_message(message)  # 记录大模型消息
 ## *三、Agent Memory 框架
 
 **设计目标：**
+
 <callout emoji="📌">
 **轻量化：** API 简洁，降低开发门槛，让开发者专注于业务逻辑。
 **场景驱动：** 明确针对 Memory 和 Knowledge 两大核心场景提供解决方案。
@@ -130,22 +135,28 @@ memory_store.put_message(message)  # 记录大模型消息
 ## *四、核心架构
 
 框架的底层依托于 Tablestore，其针对两大场景的表设计是核心：
+
 **`Memory (记忆) 设计 - 以会话场景为例：`**
+
 <callout emoji="📌">
 **模型：** 采用经典的双表模型。
 **Session 表:** 存储会话的元信息。主键是 user_id 和 session_id，用于快速定位一个用户的某次对话。
 **Message 表:** 存储具体的每一条消息。主键是 session_id 和 message_id，保证消息的唯一性和顺序。
 **优势：** 这种设计利用了 Tablestore 的宽表模型，可以轻松地为会话和消息附加各种元数据（如模型名称、消息类型等），扩展性极强。
 </callout>
+
 **`Knowledge (知识) 设计 - RAG 场景：`**
 **模型：** 单表存储，但利用了 Tablestore 强大的多元索引 (Search Index) 能力。
 **核心能力：**
+
 <callout emoji="📌">
 **向量检索：** embedding 字段自动创建向量索引，用于语义搜索。
 **全文检索：** text 字段自动创建全文索引，用于关键词搜索。
 **标量筛选：** 其他元数据字段（如 meta_string, meta_long）可用于精确过滤。
 </callout>
+
 **可扩展性设计：**
+
 <callout emoji="📌">
 **分区键 (Partition Key):** DocumentID作为分区键，将数据打散到不同分区，保证读写压力均衡。
 **多租户 (Multi-tenancy):** 通过 TenantID 字段，可以将不同租户的数据路由到指定分区，查询时无需扫描全局，极大提升了隔离性和查询效率。

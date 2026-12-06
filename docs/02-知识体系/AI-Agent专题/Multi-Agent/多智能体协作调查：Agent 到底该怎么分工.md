@@ -217,7 +217,9 @@ model: sonnet
 写得具体，Claude 就更容易在合适的时机调用它；写得太泛，比如 “review code quality”，它就可能频繁出现，最后变成噪声。
 </callout>
 普通 subagent 的生命周期比较短。主 session 调用它，它拿独立上下文执行任务，然后返回摘要。它不会天然变成长期角色，也不会默认和其他 subagent 协商。它适合探索、审查、日志分析、局部 debug、代码库理解这类上下文噪声大的工作。
+
 Claude Code 内置的 Explore、Plan、General-purpose 可以理解成三个默认 worker profile。Explore 偏只读，适合代码库搜索、路径定位、快速理解。Plan 适合计划模式里的研究，把探索材料放在子上下文里，避免主上下文膨胀。General-purpose 更宽，可以处理多步任务，也可能读写文件。
+
 这一层和 Codex 的差别在触发门槛。Codex 默认等用户显示授权；Claude Code 可以根据 description 自动委派。换句话说，Codex 的问题是“用户有没有授权并行”，Claude Code 的问题是“有没有一个 description 匹配当前任务”。
 普通 Claude subagent 仍然是星型。
 
@@ -247,10 +249,15 @@ direct teammate messages
 ```
 
 team 模式适合多假设问题。比如生产登录失败，可能来自前端状态、后端 token、数据库 session、缓存或部署配置。一个 agent 顺着一条线查，容易早早锚定；多个 teammate 分头验证，再互相挑战，覆盖面会更好。
+
 但 team 模式的成本也更高。teammate 会产生更多上下文、更多消息、更多中间判断。它们可能改同一文件，可能给出互相冲突的建议，也可能在共享任务列表里制造管理负担。lead 必须有明确收口责任。没有 ownership 的 team，很容易变成“多个 Claude session 同时忙，但没人负责最终结果”。
+
 Claude Code 还有 Agent View、worktrees 和 /batch，这几个要和普通 subagent 分开理解。
+
 Agent View 更像人类调度台。你可以启动多个后台 session，观察它们的状态，必要时插手、暂停或接管。这里的人类参与度更高，系统不假装所有协调都由模型自动完成。
+
 worktrees 是写代码时的文件隔离手段。多个 agent 并行写同一个 repo，如果都在同一个工作区，冲突几乎不可避免。worktree 至少让每个 worker 在自己的副本里改，最后再合并。
+
 /batch 更适合 repo-wide migration 或机械重构。比如把旧 API 批量替换成新 API，可以按目录拆成多个 worktree-isolated subagents。每个 agent 负责一片区域，最后统一跑测试和 review。
 所以 Claude Code 可以分成三层：
 
@@ -273,6 +280,7 @@ Layer 3: Agent View / worktrees / batch
 
 Claude Code 的常见失败点来自 description 和权限边界。
 description 太宽，会乱触发；工具权限太大，会越界；team 没有 ownership，会冲突；batch 没有验收标准，会产生一堆看起来完成、风格却不一致的 patch。
+
 写 Claude subagent 时，一个好的 description 应该像触发条件：
 
 ```Plain Text
@@ -307,14 +315,19 @@ incoming message
 ```
 
 它可以按 peer、thread inheritance、Discord guild / role、Slack team、accountId、channel-level fallback 等规则选择 agent。消息从 Slack ops channel 来，可能进入 ops agent；从私人 Telegram 来，可能进入 deep work agent；从家庭入口来，可能进入低权限 assistant。
+
 这里的触发器不是用户说“开 subagent”，也不是模型看 description 自动匹配，而是事件入口绑定。OpenClaw 先回答“这条消息属于哪个 agent”，然后才谈这个 agent 要不要拆任务。
+
 OpenClaw 里的 agent 更像隔离运行单元，一个 agent 有自己的 workspace，比如 AGENTS.md、SOUL.md、USER.md、notes、persona rules；有自己的 agentDir，放认证信息、模型 registry、per-agent config；有自己的 session store，记录会话历史和 routing state。这里要注意一个边界：OpenClaw 文档说明 sub-agent auth 按 agent id 解析，但 main profiles 会作为 fallback 合并进来，所以它不是“每个 agent 的认证材料完全硬隔离”，更准确的说法是 agent 级配置、workspace、session 和工具策略隔离。
 <callout emoji="💎">
 这意味着 OpenClaw 的多 agent 价值，很大一部分来自隔离。入口身份隔离、上下文隔离、权限隔离、工具隔离，这些都是它的主线。一个 ops agent 可以有日志和部署工具，一个家庭助手不该有危险 shell 权限；一个 deep work agent 可以记长期项目上下文，一个临时聊天 agent 不该共享这些状态。
 </callout>
 第二层才是 background subagent。已有 agent 可以通过 /subagents spawn 或 sessions_spawn 拉起后台 agent run。它通常返回 run id，主对话不阻塞。子 agent 在自己的 session 里跑，完成后 announce 结果。
+
 这和 Codex 的 fan-out 有相似处，但生命周期不同。Codex 的子 agent 更像当前任务里的并行 worker，主 agent 等结果再收口；OpenClaw 的 background subagent 更像异步 job，适合常驻聊天场景。你让它查日志、跑研究、等慢工具，主对话可以继续，不必卡在同一个 turn 里。
+
 OpenClaw 也允许嵌套，但默认限制很强。maxSpawnDepth 默认是 1。提高到 2 后，可以出现 orchestrator subagent 再派 worker 的树型结构，但 child 数和并发数会被限制，depth-2 worker 不能继续 spawn。这是很典型的 fan-out 控制。系统允许你做树型，但不会默认鼓励任务无限扩散。
+
 第三层是 ACP Agents。OpenClaw 可以把外部 coding harness 接进来，比如 Codex、Claude Code、Cursor、OpenCode、Gemini CLI。用户说 “run this in Codex”，OpenClaw 可以路由到 Codex runtime。它不需要用 native subagent 覆盖所有执行场景，而是把自己变成统一入口。
 OpenClaw 可以按三层理解：
 
@@ -332,6 +345,7 @@ Execution layer:
 
 OpenClaw 容易出问题的地方，也都在这三层。
 routing 配错，消息会进错 agent。权限策略太宽，低风险入口可能拿到危险工具。session store 设计不清，个人上下文和工作上下文会互相污染。background job 太多，会造成并发和成本压力。ACP harness 调度不清，用户以为自己在 OpenClaw 原生环境里跑，实际进入了另一个工具链。
+
 所以 OpenClaw 的工程重点不是“怎么让几个 agent 一起思考”，而是“怎么让不同入口、不同身份、不同权限的 agent 网络长期稳定运行”。它更像 agent 操作系统或消息网关，而不是单次 coding task 的并行器。
 
 ---
@@ -340,6 +354,7 @@ routing 配错，消息会进错 agent。权限策略太宽，低风险入口可
 
 ![图片展示了Hermes的RPC与Kanban机制。左侧为RPC，Parent Agent发起delegate_task调用，Child A、B、C执行并返回summary，任务几分钟完成，状态为fresh context，但父中断则child中断。右侧为Kanban，任务在待办、进行中、阻塞、已完成间流转，状态持久化，适合跨天协作。该图与上下文紧密相关，直观呈现了Hermes处理短任务RPC和长任务Kanban的机制，帮助理解其设计思路。](images/Vp9UbteS4oKNPTxcfFyc41CDnVh.webp)
 Hermes Agent 的设计很工程化，因为它把短程并行和长期协作拆成两个原语：delegate_task 和 Kanban。
+
 delegate_task 处理短程并行。父 agent 发起调用，child agent 执行，最后返回 summary。这很像 RPC。触发上不一定需要用户显式说“请委派”：Hermes 文档说明 agent 会根据任务复杂度自动选择 delegation；但运行机制仍然是通过 delegate_task 生成 child agent。
 
 ```Plain Text
@@ -355,9 +370,13 @@ parent continues
 ```
 
 child agent 有 fresh conversation、受限工具、独立 terminal session。它不知道父 agent 的全部上下文，只知道 goal 和 context 里写了什么。
+
 Hermes 文档里那句 “subagents know nothing” 很关键。它把多智能体委派里最常见的坑讲透了：子 agent 不会自动知道背景。父 agent 必须把项目路径、错误信息、相关文件、任务目标、验收标准、禁止事项和输出格式写进去。只写 “fix the error”，相当于把不完整需求丢给一个新同事。
+
 Hermes 对 delegate_task 的限制也很明确。默认最多 3 个并发 child，超过就报错，不会静默截断。batch 结果按输入顺序返回。父 turn 被 interrupt 时，活跃 child 会一起中断。默认 leaf subagent 不能再 delegate。要嵌套，必须把 child 设成 orchestrator，并提高 max spawn depth。3 层深度、每层 3 并发，很快就是 27 个 leaf agents。
+
 它还限制 leaf 工具：不能再调用 delegate_task，不能 clarify 问用户，不能写 shared persistent memory，不能跨平台发消息，不能用某些危险执行工具。leaf worker 被固定成受控执行单元。这套设计的味道很清楚：短任务可以并行，但并行宽度、递归深度、工具权限和中断传播都要受控。
+
 Kanban 处理另一类任务。它不是 subagent，而是 durable queue 加 state machine。任务、handoff、comment 写进 SQLite task board。worker 有 profile、有名字、有 memory。dispatcher 按 assignee 拉起 worker。任务可以 block、unblock、retry，也可以等待人类输入。
 delegate_task 和 Kanban 的差别，可以从生命周期看：
 
@@ -380,6 +399,7 @@ Kanban:
 举个例子。你要让三个 researcher 分别查三个资料源，然后汇总成一段结论，用 delegate_task 很合适。你要做一篇两天的调研报告，先抓资料，再分析，再写稿，再审校，中间可能等人类补充方向，那就应该进 Kanban。
 </callout>
 Hermes 容易失败的点，是把两类任务混用。短任务上 Kanban，会显得笨重；长任务用 delegate_task，会丢状态、难重试、难交接。另一个失败点是 context 写得太少。Hermes 已经把风险写在文档里：child 不知道父上下文。你不给它足够信息，它就只能猜。
+
 Hermes 的工程价值在于它把生命周期讲清楚了。一次性并行和持久协作不是同一种东西。前者需要 fork/join，后者需要队列、状态、重试、评论、handoff 和审计轨迹。
 
 ---
@@ -404,21 +424,25 @@ Do not modify files. Main agent synthesizes one review.
 ### 场景二：生产登录故障。
 
 这个问题适合 team 或至少并行探索，因为故障可能在前端状态、token 签发、session 存储、缓存、部署配置。Codex 可以显式 spawn 多个 explorer，让它们分别查 UI、API、DB、cache，然后由主 agent 收口。Claude Code Agent Teams 更适合让 teammate 互相挑战假设，比如 backend teammate 认为 token 过期，frontend teammate 可以拿浏览器状态反证。
+
 这里不建议一开始就让多个 worker 写修复。更稳的做法是先只读并行定位，再由一个 worker 写 patch，再让 reviewer 检查。多 agent 的第一阶段应该扩大观察面，不应该急着扩大写入面。
 
 ### 场景三：多渠道个人助理。
 
 这不是 Codex 或 Claude Code 的主场。WhatsApp、Telegram、Slack、Discord 这些入口需要 routing、入口身份隔离、权限隔离和 session store。OpenClaw 更贴这个问题。你要关心的不是“几个 agent 一起工作”，而是“哪个入口能触发哪个 agent、这个 agent 有哪些工具、状态存在哪里、凭据和工具权限怎么被约束”。
+
 一个合理设计可能是：Slack ops channel 只进 ops agent，拥有日志读取和低风险部署查询工具；私人 Telegram 进 deep work agent，拥有个人项目上下文；家庭入口进 low-privilege assistant，不能访问 shell 和公司账号。这里的多 agent 首先是隔离边界，不是协作表演。
 
 ### 场景四：两天的调研报告。
 
 一次性 subagent 不够。你需要任务拆分、状态记录、资料交接、人工评论、失败重试。Hermes Kanban 这类 durable board 更合适。可以先建 board：资料抓取、资料清洗、观点分析、初稿、审校。每个任务有 assignee、依赖、验收标准和评论区。
+
 在某个具体任务里，比如“分别查三份官方文档”，再用 delegate_task 开短程并行。也就是说，Kanban 管生命周期，delegate_task 管局部并行。把这两层分清，系统才不会又笨重又丢状态。
 
 ### 场景五：repo-wide migration。
 
 这类任务适合 worktree + batch。按目录或模块拆，不要按“让几个 agent 自己商量”拆。每个 worker 拥有一片文件范围，最后统一跑测试和 review。Claude Code 的 worktrees / batch 更贴近这个场景；Codex 也可以用 worker 分文件范围，但 ownership 必须写清楚。
+
 一个常见错误是按角色拆，比如“一个 agent 负责思考，一个 agent 负责实现，一个 agent 负责测试”。对 repo-wide migration 来说，更好的拆法通常是按文件边界：packages/api、packages/web、packages/shared。文件边界比抽象角色更能减少冲突。
 
 ---

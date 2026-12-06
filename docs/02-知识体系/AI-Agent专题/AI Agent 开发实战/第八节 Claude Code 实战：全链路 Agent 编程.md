@@ -309,7 +309,7 @@ bash
 
 $ claude
 
-> 将 src/services/paymentService.js 从 callback 风格重构为 async/await，  
+> 将 src/services/paymentService.js 从 callback 风格重构为 async/await，
 > 保持所有现有测试通过，确保错误处理语义不变
 
 # Claude Code 的执行过程：# 1. 读取 paymentService.js（312行）# 2. 读取对应的测试文件 paymentService.test.js（198行）# 3. 分析所有回调链和错误处理模式# 4. 逐函数重构为 async/await# 5. 更新测试文件中的断言方式# 6. 运行 npm test -- paymentService# 7. 修复 2 个因 Promise 时序差异导致的测试失败# 8. 再次运行测试，全部通过# 最终变更：# - paymentService.js: 312行 → 247行（减少21%）# - paymentService.test.js: 更新 8 个测试用例# - 0 个测试失败
@@ -334,10 +334,10 @@ bash
 
 ```Bash
 
-> review src/api/ 目录下所有端点的安全性，关注：  
-> 1. SQL注入风险  
-> 2. 未校验的用户输入  
-> 3. 敏感信息泄露  
+> review src/api/ 目录下所有端点的安全性，关注：
+> 1. SQL注入风险
+> 2. 未校验的用户输入
+> 3. 敏感信息泄露
 > 4. 缺失的认证检查
 
 # Claude Code 输出结构化审查报告：# 🔴 HIGH: src/api/users.js:45 - 直接拼接 SQL 字符串#    建议：使用参数化查询 db.query('SELECT * FROM users WHERE id = $1', [id])# 🟡 MEDIUM: src/api/orders.js:89 - 错误响应中包含堆栈信息#    建议：生产环境仅返回错误码，不暴露内部堆栈# 🟡 MEDIUM: src/api/upload.js:23 - 文件上传缺少类型和大小校验#    建议：添加 MIME 类型白名单和文件大小上限
@@ -349,6 +349,7 @@ bash
 ## 八、Claude Code vs Cursor vs Copilot：三大 Agent 对比
 
 2026 年的 AI 编程工具格局已经形成"三足鼎立"，每种工具代表了不同的设计哲学。
+
 <sheet sheet-id="euOjpO" token="ThbgsiWZRhaIsOtD3MecS8Erndg"></sheet>
 
 ### 如何选择？
@@ -366,6 +367,7 @@ Claude Opus 4 的发布标志着 AI 编程从"分钟级辅助"迈入"小时级�
 ### Rakuten 7 小时案例
 
 Rakuten（乐天）在评估 Opus 4 时，给它分配了一个高强度的开源代码重构任务。结果令人震撼：**Opus 4 独立运行了 7 小时，持续编写和重构代码，性能始终保持稳定**。
+
 这意味着什么？传统的 AI 编码工具通常在几分钟后就会出现上下文漂移、逻辑退化或直接中断。Opus 4 的 7 小时马拉松证明了它具备：
 
 - **稳定的长期记忆管理**：不会在长会话中"遗忘"早期上下文
@@ -448,7 +450,7 @@ bash
 
 # 会话中的纠正会被自动记录
 
-> 不要使用 console.log 调试，用 debug 库  
+> 不要使用 console.log 调试，用 debug 库
 > 数据库查询一律使用 prepared statements
 
 # Claude 自动更新 MEMORY.md：# - Prefer debug library over console.log# - Always use prepared statements for database queries
@@ -476,8 +478,8 @@ bash
 
 # ✅ 明确的三段式指令
 
-> 修复登录接口的 Bug：用户使用 Google OAuth 登录时偶尔返回 500。  
-> 约束：不要修改数据库 schema，保持向后兼容。  
+> 修复登录接口的 Bug：用户使用 Google OAuth 登录时偶尔返回 500。
+> 约束：不要修改数据库 schema，保持向后兼容。
 > 验证：修复后运行 npm test -- auth，所有测试必须通过。
 
 ```
@@ -485,6 +487,7 @@ bash
 ### MCP 协议集成
 
 Claude Code 支持 [MCP（Model Context Protocol）](https://qubittool.com/zh/glossary/mcp) 协议，可以连接外部工具服务器扩展能力。这让 Claude Code 不仅能操作本地文件系统，还能与数据库、API 平台、监控系统等外部服务交互。
+
 浏览我们的 [MCP 工具导航](https://qubittool.com/zh/tools/mcp-directory) 发现更多可用的 MCP Server。你也可以使用 [JSON Formatter](https://qubittool.com/zh/tools/json-formatter) 来格式化 MCP 配置文件中的 JSON 内容。
 
 ## 十二、总结

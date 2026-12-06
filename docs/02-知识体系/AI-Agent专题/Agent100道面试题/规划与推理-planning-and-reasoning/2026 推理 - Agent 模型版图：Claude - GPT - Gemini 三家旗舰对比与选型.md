@@ -5,6 +5,7 @@
 ## 简短回答
 
 2026 年模型版图最大的变化是：「推理模型」与「通用模型」的边界正在消失。2024-2025 年那种「o1 是专用推理模型、GPT-4o 是通用模型」的泾渭分明已经过时——如今三家旗舰通用模型都把推理能力做成内置可调的 thinking 模式：OpenAI 用显式 `thinking` 开关、Anthropic 用 `extended thinking` + `budget_tokens`、Google 用 Deep Think 与 Thought Signatures。选型问题从「该不该上推理模型」变成了「同一模型开不开 thinking、开多大预算」。
+
 当前（2026.7）三大旗舰定位：Claude Sonnet 5（2026-06-30 发布，Anthropic 定位「最 agentic 的 Sonnet」，Sonnet 4.6 的 drop-in 升级，定价 \$2/\$10 per MTok，约为同档旗舰一半，主打 agentic coding 与自主任务执行）、GPT-5.6（代号旗舰 "Sol" + 均衡日常 "Terra"，已 GA，强调自然语言→前端 UI 生成与端到端自主工作流）、Gemini 3 / 3.1（3.1 解锁 Agent Mode，可自主编写/测试/部署桥接脚本，配合 Thought Signatures 让 agent 追踪自身推理，Google I/O 2026 把 Gemini 重新定位为「操作系统级 agent 平台」）。
 Cheat sheet：
 
@@ -57,6 +58,7 @@ Cheat sheet：
 #### Claude Sonnet 5：最 agentic 的 Sonnet
 
 Anthropic 在 2026-06-30 发布 Sonnet 5，明确文案是"the most agentic Sonnet model yet"，是 Sonnet 4.6 的 drop-in 升级——API 行为兼容，换一行 model id 就能上手。入门定价 \$2/MTok 输入、$10/MTok 输出，约为同档旗舰的一半，全面登陆 Anthropic API、GitHub Copilot 等平台。核心提升集中在 agentic coding 和自主任务执行。
+
 为什么这对 Agent 选型重要：此前 agent 场景要么用顶级旗舰（贵），要么降级用小模型（容易在长任务里崩）。Sonnet 5 把"agentic 能力"做到中端价位，直接重塑了成本/性能曲线——很多原本要跑 Opus 的 agent 工作流，可以下放到 Sonnet 5。
 
 #### GPT-5.6 "Sol" / "Terra"：从长链操作到端到端工作流
@@ -168,6 +170,7 @@ RL 训练信号方面，可验证奖励（数学/代码可自动判对错）已�
 ### 七、高分≠可信：SWE-bench 信任危机
 
 2026 选型还有一个必须知道的坑：SWE-bench Verified 顶部分数已达 87-94%（Claude 系列领先），但同时出现「benchmark 可被 gaming」的信任危机。研究揭示 harness 配置、retry 策略、reasoning effort 都会显著影响分数；同一模型换个 harness 排名能差出几十位。新基准 SWE-EVO 转向长周期软件演化任务，弥补 SWE-bench 只测单点 bug 修复的局限。
+
 对选型的含义：选 Agent 模型不能只看 SWE-bench / 推理分，要看你自己的 harness + 你的真实任务分布。详见 [#076 — 静态 Benchmark 陷阱](https://github.com/BigKunLun/Agent-Interview-100/blob/main/08-evaluation/076-static-benchmark-trap.md) 与 [#069 — 评估方法论](https://github.com/BigKunLun/Agent-Interview-100/blob/main/08-evaluation/069-evaluation-methodology.md)。
 
 ### 八、历史脉络：从 o1 / o3 / DeepSeek-R1 说起（仍有效的概念）

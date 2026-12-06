@@ -150,6 +150,7 @@ MinerU 的「旗舰」以 arXiv 技术报告为里程碑（README badge + citati
 ### 4.1 统一门面 `doc_analyze()`
 
 所有格式（PDF/EPUB/HTML/MHTML/OFD/CSV/TSV/Office）都先进 [`doc_analyze()`](../MinerU/mineru/backend/analyze.py#L32)，按 `file_suffix` 分派到各自的 `analyze_*`，最后统一构造 ModelJson→MiddleJson。
+
 伪代码（对应 [`analyze.py:32-92`](../MinerU/mineru/backend/analyze.py#L32)）：
 
 - `doc_analyze(file_bytes, effort="high", parse_mode="auto")`
@@ -311,6 +312,7 @@ _EFFORT_BY_TIER = {"flash": "flash", "basic": "medium", "standard": "high", "adv
 ### 6.3 VLM 多引擎（【源码事实】）
 
 VLM 服务引擎在 [`model/vlm/runtime.py:229`](../MinerU/mineru/model/vlm/runtime.py#L229) `_create_model` 构造：`http-client`（远程）、`llama-cpp-engine`（GGUF + mmproj）、`transformers`、`mlx-engine`（macOS）、`lmdeploy-engine`（TurboMind；CUDA/Ascend/MACA/寒武纪）、`vllm-async-engine`（vLLM v1 AsyncLLM）。自动选择见 [`selector.py:28`](../MinerU/mineru/model/vlm/selector.py#L28) `resolve_vlm_engine`。
+
 VLM 三接口（[`vlm/contracts.py:14`](../MinerU/mineru/model/vlm/contracts.py#L14) `VlmPredictor`）：
 
 - `batch_extract_with_layout`（high：版式引导提取）
@@ -537,6 +539,7 @@ unimernet 0.2.1（0.9.0）→ 2503（1.3.0）→ PP-FormulaNet-Plus-M（3.x，�
 ```
 
 经验起点（**必须在自己数据上重新校准**）：`≥0.95` 大概率自动通过、`0.5~0.95` 抽检、`<0.5` 全量人工。厂商默认 0.5 只是「丢弃垃圾」的过滤线，不是「可靠线」。
+
 **(4) MinerU 用户的落地路径**
 
 | 路径 | 做法 | 适用 |
@@ -552,6 +555,7 @@ unimernet 0.2.1（0.9.0）→ 2503（1.3.0）→ PP-FormulaNet-Plus-M（3.x，�
 ### 10.1 唯一可运行 demo
 
 [`demo/demo.py`](../MinerU/demo/demo.py)（36 行，【源码事实】）：在项目根运行 `python -m demo.demo`，遍历 `demo/pdfs/*.pdf`，用 SDK 解析并保存。
+
 核心逻辑（[`demo.py:21-30`](../MinerU/demo/demo.py#L21)）：
 
 ```python

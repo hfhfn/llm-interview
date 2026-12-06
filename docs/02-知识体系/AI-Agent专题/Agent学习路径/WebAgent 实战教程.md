@@ -99,6 +99,7 @@ curl -N -X POST https://agent.tinyfish.ai/v1/automation/run-sse
 #### 请求的解剖
 
 TinyFish 的 `/run-sse` 端点接收的 JSON 字段（重点字段已加粗）：
+
 <sheet sheet-id="IXK5bk" token="Bnl3sp6nnht4IEtgBQ4cF8n4nBd"></sheet>
 三个端点，三种模式：
 
@@ -138,6 +139,7 @@ with client.agent.stream(
 ### 2.3 怎么写好 goal
 
 `goal` 这一个字段几乎就是 TinyFish 的全部 API 表面——写好它，是 90% 成功率和 30% 成功率的分水岭。
+
 TinyFish 官方推荐的心智模型：把智能体当成一个 "字面执行" 的助理，坐在浏览器前。它能看到屏幕上的一切、能动手——但它没法猜你的意思。
 一个出色的 goal 最多包含七个组件：
 <sheet sheet-id="Cxo7Vt" token="Bnl3sp6nnht4IEtgBQ4cF8n4nBd"></sheet>
@@ -170,6 +172,7 @@ TinyFish 自己的测试里，相同任务下具体的 goal 完成速度快 4.9 
 ### 2.4 主菜：把 TinyFish 集成进 HelloAgents
 
 这一节是本章的核心。直接调 API 当然可以——但本书，尤其是第四章和第七章，一直在传达的核心信息是：当外部服务变成你自己框架里的工具，真正的力量才出现。这就是 "使用 AI" 和 "用 AI 构建" 之间的分水岭。
+
 我们要把 TinyFish 包装成一个 HelloAgents 的 `Tool`，接入 `ReActAgent`。
 
 > 提示：HelloAgents 是你在第七章构建的配套框架。如果还没装：`pip install hello-agents`。想要和正文完全对应的版本，可以切到 GitHub 上的 `learn_version` 分支。
@@ -338,6 +341,7 @@ TinyFish 内部每次运行有 10 分钟超时，但你的工具应该更早失�
 
 你的智能体迟早会撞上一个返回空结果或 403 的站点。这是诊断流程：
 第 1 步——确认问题就是反爬。打开失败那次运行的 `streaming_url`，找以下几种特征：
+
 <sheet sheet-id="nRnT8k" token="Bnl3sp6nnht4IEtgBQ4cF8n4nBd"></sheet>
 第 2 步——隐身和代理一起开。隐身改变浏览器指纹，代理改变 IP。反爬厂商会关联两个信号——只改一个往往不够：
 
@@ -437,6 +441,7 @@ npx -y install-mcp@latest https://agent.tinyfish.ai/mcp --client cursor
 > "并行抓取以下 5 个竞品的定价页，把结果整理成表格。"
 
 Claude 就会用 TinyFish 在背后完成这件事，批量执行，实时反馈进度。
+
 这正是第十章预告的 一次构建、处处可用 的回报。MCP 作为分发协议，把每一个工具都变成了 每个 AI 助手都能直接使用 的能力。
 
 ---

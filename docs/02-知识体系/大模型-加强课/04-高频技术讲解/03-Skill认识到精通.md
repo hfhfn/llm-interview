@@ -16,12 +16,15 @@
 2. **没法带"程序"**。很多项目规范不只是"怎么说"，还包含"怎么跑"——一个校验脚本、一个切块工具、一张 schema 表。纯 prompt 只能描述，不能携带可执行代码。
 
 **Skill 就是来解决这两个问题的。**
+
 2025 年 10 月 16 日，Anthropic 正式发布了 **Agent Skills**：一种用"文件夹"给 AI Agent 增加能力的新方式（[Anthropic 工程博客](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills)）。2025 年 12 月 18 日，它被进一步发布为**开放标准**，实现跨平台可移植（[agentskills.io](https://agentskills.io/)）。
 
 ### 第一个类比：给新员工的入职手册
 
 Anthropic 官方博客里有一句非常精准的类比：
+
 **"Building a skill for an agent is like putting together an onboarding guide for a new hire."**
+
 —— 给 Agent 建一个 Skill，就像给新员工准备一份入职手册。
 一个聪明但刚入职的新人，能力再强，也不知道：
 
@@ -31,6 +34,7 @@ Anthropic 官方博客里有一句非常精准的类比：
 - 出事了该先查哪个 runbook。
 
 所以公司会给他一本**入职手册**：该做什么、不该做什么、遇到什么情况查哪一页。手册平时放在工位抽屉里，**用到哪页翻哪页**，不会一入职就让他把整本手册背下来。
+
 Skill 就是这本手册。它躺在 Agent 的文件系统里，**用到的时候才被翻开**。
 
 ### 第二个类比：可插拔的"技能卡"
@@ -48,6 +52,7 @@ Skill 就是这本手册。它躺在 Agent 的文件系统里，**用到的时�
 
 把上面两个类比收拢成一句人话：
 Skill 是一个文件夹，里面放着一个 `SKILL.md`（写"做什么、怎么做、何时用"的指令），以及可选的脚本、参考文档、模板等资源。Agent 在启动时只记住每个 Skill 的"名字 + 一句话简介"，等到真正需要时，才去文件夹里把详细内容读出来、把脚本跑起来。
+
 最小形态，一个 Skill 可以简单到只有一个 `SKILL.md` 文件。官方原文：
 
 > "At its simplest, a skill is a directory that contains a `SKILL.md` file."（[Anthropic 工程博客](https://www.anthropic.com/engineering/equipping-agents-for-the-real-world-with-agent-skills)）
@@ -55,6 +60,7 @@ Skill 是一个文件夹，里面放着一个 `SKILL.md`（写"做什么、怎�
 ### 核心机制：渐进式披露（Progressive Disclosure）
 
 Skill 能"规模化"（装几十上百个 Skill 都不卡）的秘密，全在一个设计原则上：**渐进式披露**。
+
 它把内容分三层，**加载时机各不相同**（[官方文档](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview)、[开放规范](https://agentskills.io/specification)）：
 
 | **层级** | **内容** | **何时加载** | **Token 成本** |
@@ -175,7 +181,9 @@ description 写模糊了，Skill 做得再好，也可能永远不被触发。
 ### 最佳实践：怎么写一个"真的好用"的 Skill
 
 开放标准给出了一套写 Skill 的方法论（[agentskills.io 最佳实践](https://agentskills.io/skill-creation/best-practices)），我把它压缩成五条，每一条都对应一个常见翻车点：
+
 **① 从真实经验出发，而不是让 LLM 凭空生成。**
+
 最常见的错误：直接让 LLM "帮我生成一个 RAG skill"，不喂任何项目上下文。结果就是一堆"正确处理错误""遵循最佳实践"之类的**正确的废话**——通用、空泛、没用。
 正确做法有两个来源：
 
@@ -183,10 +191,15 @@ description 写模糊了，Skill 做得再好，也可能永远不被触发。
 - **从现有项目产物里合成**：把你的内部文档、runbook、API spec、代码评审记录、版本历史（尤其是 bug 修复记录）喂进去合成。**一个用你团队真实事故报告合成的数据管道 Skill，一定比用一篇"数据工程最佳实践"文章合成的强**——因为它捕捉的是_你的\_ schema、*你的* 故障模式。
 
 **② 用真实执行去迭代。**
+
 第一版 Skill 通常需要改。把它跑在真实任务上，把结果（**包括成功的，不只是失败的**）喂回去迭代。读执行轨迹，看 Agent 是不是在没用的步骤上浪费时间——那通常意味着指令太模糊、指令不适用于当前任务、或者选项太多没有默认值。
+
 **③ 省着用上下文：加 Agent 缺的，删 Agent 已知的。**
+
 Skill 一旦激活，它的 `SKILL.md` 正文会**全额**进上下文。所以每个 token 都在跟对话历史抢注意力。对每一段内容问一句：**"没有这条指令，Agent 会做错吗？"** 答"不会"就删掉。你不需要解释"什么是 PDF"——Agent 知道；你要写的是"扫描件要用 `pdf2image` + `pytesseract` 做 OCR"这种它自己不知道的。
+
 **④ 校准控制强度：specificity 要匹配 fragility。**
+
 不是每个步骤都要写死。**任务容错高、多种做法都行时**，给 Agent 自由度，多解释"为什么"；**操作脆弱、必须严格按顺序时**，才写得命令式。对比一下：
 
 ```markdown
@@ -212,6 +225,7 @@ python scripts/migrate.py --verify --backup
 ```
 
 **⑤ 提供默认值，而不是菜单；教"方法"，而不是给"答案"。**
+
 多个工具都能用时，**选一个默认的**，备选一笔带过，别并列摆一排让 Agent 纠结。同时，Skill 应该教 Agent "怎么处理一类问题"（可复用的方法），而不是"这次这个具体问题的答案"（一次性）。
 
 ### 有效指令的几个"模式"
@@ -467,7 +481,7 @@ head -3 chunks.jsonl
 
 >
 
-> 1. `chunk-0001` 的 `header_path` 是空的、`content` 是 `# 产品介绍`——因为脚本只按 `##`/`###` 切分，一级标题 `#` 被当"引言"保留。这是脚本的真实行为，后面写 Gotchas 时会用上。  
+> 1. `chunk-0001` 的 `header_path` 是空的、`content` 是 `# 产品介绍`——因为脚本只按 `##`/`###` 切分，一级标题 `#` 被当"引言"保留。这是脚本的真实行为，后面写 Gotchas 时会用上。
 > 2. 你看到的 `source` 路径如果和这里不完全一样（取决于你 `cd` 到哪、传的相对路径），没关系——只要 `header_path` 和 `content` 对得上，就说明脚本工作正常。
 
 **✅**\*\* 确认\*\*：终端打印"切出 5 个 chunk"，`head -3` 是合法 JSON，第二条的 `header_path` 是"功能总览"。
@@ -769,7 +783,9 @@ python skill_loader.py demo-skill 切块
 ### 步骤 7：包一层"外层自动化"，一键跑出结果
 
 步骤 5 的 `skill_loader.py` 只演示"加载"，它不会真的帮你切文档——所以你会觉得"没跑出结果"。这很正常：**切块这个活儿是脚本干的，不是加载器干的**。
+
 那没有 AI 宿主，怎么让这个 skill "真的跑起来"？再写一个 `run_chunking.py`，把 SKILL.md 里的「工作流 + 校验循环」用代码自动执行——它扮演的就是 Agent 的"执行"这一半。
+
 右键项目根 → **New → Python File**，输入 `run_chunking`，粘入：
 
 ```python
@@ -890,9 +906,9 @@ Agent：已切完 docs/ 下 1 个文件，共 5 个 chunk，输出到 chunks.jso
 
 >
 
-> 1. 关键词"切 chunk"命中 `rag-chunking` 的 description → 读入 SKILL.md 正文（这是 `skill_loader.py` 演示的「加载」）；  
-> 2. 按 SKILL.md 的「工作流」执行 `scripts/chunk_markdown.py`（这是 `run_chunking.py` 演示的「执行」）；  
-> 3. 按「校验循环」检查 chunks.jsonl；  
+> 1. 关键词"切 chunk"命中 `rag-chunking` 的 description → 读入 SKILL.md 正文（这是 `skill_loader.py` 演示的「加载」）；
+> 2. 按 SKILL.md 的「工作流」执行 `scripts/chunk_markdown.py`（这是 `run_chunking.py` 演示的「执行」）；
+> 3. 按「校验循环」检查 chunks.jsonl；
 > 4. 回报结果。
 
 >
@@ -908,6 +924,7 @@ Agent：已切完 docs/ 下 1 个文件，共 5 个 chunk，输出到 chunks.jso
 5. **可迁移**：它是标准文件夹，换 Claude Code、Cursor、TRAE 都能用——**写一次，处处复用**。
 
 **补充：怎么把这个 skill 装到别的项目 / 别的机器**
+
 Skill 就是一个文件夹，不绑定项目，所以"迁移"就是把它**放到宿主会扫描的 skills 目录**。以 Claude Code 为例，有两个位置：
 
 | 位置 | 路径 | 作用范围 |
@@ -937,6 +954,7 @@ git clone <仓库地址> ~/.claude/skills/rag-chunking
 - **得有一个支持 Skill 的 Agent**——拷贝只是"放对位置"，真正的"加载"是 Agent 启动时扫描这个目录、读它的 SKILL.md；没有 Agent，拷过去仍是死文件。
 
 放到全局目录的好处是"拷一次、处处可用"；项目级适合"这个 skill 只和某个项目强相关"的场景。
+
 一句话总结：**脚本让你"现在"就能自动化切块；SKILL.md 让你"以后"能一句话让 AI 切块、且团队切法统一。** 两者合起来，才是一个完整的、有实际价值的 Skill。
 
 ---
@@ -1003,6 +1021,7 @@ Skill 通过"指令 + 代码"给 Agent 新增能力，**这也意味着一个恶
 3. **能否带程序**：Prompt 只能描述；Skill 能捆绑 `scripts/` 脚本确定性执行。
 
 一句话：Prompt 是"这次求它这么做"，Skill 是"沉淀下来以后自动这么做"。
+
 **Q2. 什么是"渐进式披露"（Progressive Disclosure）？为什么它是 Skill 能规模化的关键？**
 **参考答法：** 渐进式披露是把 Skill 内容分三层、在不同时机加载：
 
@@ -1021,6 +1040,7 @@ Skill 通过"指令 + 代码"给 Agent 新增能力，**这也意味着一个恶
 - `description`：必填；最多 1024 字符；非空；**必须同时说清楚"这个 Skill 做什么"和"何时使用它"**，并带上能帮 Agent 识别任务的关键词。
 
 举例：`Helps with PDFs.` 是坏的（没写做什么、何时用）；`Extracts text and tables from PDF files... Use when working with PDF documents or when the user mentions PDFs, forms, or document extraction.` 是好的。
+
 **Q4. 一个 Skill 目录里可以放哪些东西？scripts/、references/、assets/ 分别放什么？**
 **参考答法：** 目录里唯一必需的是 `SKILL.md`，其余可选：
 
@@ -1039,9 +1059,11 @@ Skill 通过"指令 + 代码"给 Agent 新增能力，**这也意味着一个恶
 2. **从现有产物合成**：喂入内部文档、runbook、API spec、代码评审记录、版本历史（尤其 bug 修复），合成出带有_你们\_ schema 和故障模式的 Skill。
 
 同时遵守"加 Agent 缺的，删 Agent 已知的"——对每段内容问"没有这条，Agent 会做错吗？"不会就删。这样出来的才是"项目专属的程序性知识"，而不是"通用最佳实践的正确废话"。
+
 **Q6. 一个 Skill 的 description 写得太模糊（比如 "Helps with PDFs"）会有什么后果？怎么写才对？**
 **参考答法：** 后果是**这个 Skill 很可能永远不被触发**——因为 description 是 Agent 决定"要不要触发"的唯一依据。写模糊了，Agent 无法把用户请求和这个 Skill 对上。
 正确写法要满足两点：**做什么 + 何时用**，并带触发关键词。例：`Extracts text and tables from PDF files, fills PDF forms, and merges multiple PDFs. Use when working with PDF documents or when the user mentions PDFs, forms, or document extraction.`
+
 **Q7. 一个 Skill 越写越大，SKILL.md 已经 800 行了，怎么优化？**
 **参考答法：** 用渐进式披露重构，三步：
 
@@ -1072,6 +1094,7 @@ Skill 通过"指令 + 代码"给 Agent 新增能力，**这也意味着一个恶
 3. 在生产系统里被赋予敏感数据/关键操作权限后被利用。
 
 审查要点：只从可信来源安装；安装前**通读所有捆绑文件**（SKILL.md、脚本、图片、资源）；重点看代码依赖和网络访问；警惕"会从外部拉取内容"的 Skill；像对待软件安装一样对待 Skill，别把来源不明的 Skill 接进生产。
+
 **Q10. 什么时候不该花时间做一个 Skill？**
 **参考答法：** 做 Skill 有写 + 迭代 + 维护的成本，不是越多越好。不该做的情况：
 

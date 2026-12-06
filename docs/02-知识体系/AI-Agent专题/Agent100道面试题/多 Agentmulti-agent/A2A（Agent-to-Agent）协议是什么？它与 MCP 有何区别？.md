@@ -58,6 +58,7 @@ Message 是 Agent 间的对话载体（含 text、file 等多模态 parts）；A
 ### A2A 工具链与生态进展（2026）
 
 A2A 自 2025 年捐赠给 Linux Foundation 后，2026 年的核心进展集中在工具链成熟化和与 MCP 的双层标准格局落地：
+
 <sheet sheet-id="z8CFLz" token="Fnv9s1MrehOezntDnaUcGCDdnAh"></sheet>
 
 > 架构全景见上文「A2A 与 MCP 的定位差异」配图。

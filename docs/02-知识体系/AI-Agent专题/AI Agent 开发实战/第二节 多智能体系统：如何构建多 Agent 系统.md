@@ -21,6 +21,7 @@ img sheet
 层级式架构采用管理者-执行者模式，由一个或多个管理Agent负责任务分解和协调，执行Agent负责具体任务。
 ![这张图展示了多智能体系统的一种架构模型，核心为上方的“管理者Agent任务规划与分配”模块，该模块负责规划并向三个执行Agent分配任务，三个执行Agent分别为负责数据收集的“执行Agent 1”、负责数据分析的“执行Agent 2”以及负责报告生成的“执行Agent 3”。图中用箭头清晰呈现了各模块间的信息交互关系，管理者Agent向各执行Agent传递任务指令，各执行Agent也可向管理者Agent反馈相关信息，该架构与文档中介绍的多智能体系统适用场景、优缺点内容相匹配，体现了管理者集中控制的特点。](images/TwyIbchdOo7Hc1xiMnnckFunnVe.webp)
 <callout emoji="🤜"></callout>
+
 **适用场景**：
 
 - 任务有明确的分解结构
@@ -35,6 +36,7 @@ img sheet
 对等式架构中所有Agent地位平等，通过协商和投票机制达成共识，共同完成任务。
 ![这张图片展示的是多智能体系统对等式架构的交互示意图，呈现了三个地位平等的智能体角色：Agent 1研究员、Agent 2分析师、Agent 3撰稿人。图中通过箭头直观呈现Agent间的双向交互关系，Agent 1与Agent 2、Agent 2与Agent 3之间均存在双向连接，同时Agent 1与Agent 3之间也存在双向连接，体现了对等式架构中所有Agent以平等身份，通过相互协商交互完成任务的特点，与文档中对等式架构的相关说明内容相匹配。](images/CGi0bJODgoKcynx7n1OcwD4Sn9e.webp)
 <callout emoji="🤜">
+
 **适用场景**：
 
 - 需要多方协商决策
@@ -50,6 +52,7 @@ img sheet
 混合式架构结合层级式和对等式的优点，在不同层级或子系统中采用不同的组织方式。
 ![图片展示了混合式架构下的多Agent系统结构。决策层有协调者Agent，执行层分为团队A和团队B，团队A有Leader A和Worker A1、A2，团队B有Leader B和Worker B1、B2。Leader A和Leader B分别与Worker A1、A2、B1、B2有连接，Leader A还与协调者Agent有连接。该图直观呈现了混合式架构中不同层级和子系统间的组织方式，与上下文介绍的混合式架构结合层级式和对等式优点相契合。](images/TUO0b77DHobnfPxKiOjcSLWGnla.webp)
 <callout emoji="🤜">
+
 **适用场景**：
 
 - 大型复杂系统

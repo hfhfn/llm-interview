@@ -34,6 +34,7 @@ Recall@K（召回率@K）
 ![这张图片展示了RAG评估指标中Recall@K的计算公式，该公式出现在检索质量指标Precision@K与Recall@K的相关内容里，用于评估检索的查全率。公式的分子部分为前K个返回结果中文档与相关文档的交集，分母为数据集中全部的相关文档总数，结合上下文的手算示例，可依托该公式完成Recall@K的数值计算。](images/LO7gbzCvToE216xhiXocU2HnnGe.webp)
 手算示例：
 假设对于一个 query，共有 4 篇相关文档（ground truth），检索器返回了 Top-5 结果：
+
 <sheet sheet-id="GuzvOM" token="XWKhsqKAKhUubUtWPDfcXWJFngg"></sheet>
 
 ```Plain Text
@@ -133,7 +134,9 @@ print(f"Context Recall    = {context_recall(4, 5)}")  # 0.8
 
 ![图片展示了MRR（Mean Reciprocal Rank）的计算公式。公式为MRR等于Q的绝对值分之一，再乘以从1到Q的求和，求和项为1除以ranki。其中，ranki是第i个query的第一个相关文档的排名位置，Q是query的数量。该公式与文档中对MRR的计算原理介绍相呼应，直观呈现了MRR的计算方法。](images/K4kIbzP4voUdytxVwMpczlfxnWG.webp)
 其中 ranki 是第 i 个 query 的第一个相关文档的排名位置。
+
 **手算示例：**
+
 3 个 query 的检索结果（✅ 表示第一个相关文档）：
 <sheet sheet-id="35Ri33" token="XWKhsqKAKhUubUtWPDfcXWJFngg"></sheet>
 
@@ -174,6 +177,7 @@ print(f"MRR = {mrr(queries):.3f}")  # 0.583
 
 ![这张图展示了RAG评估指标中MAP（Mean Average Precision）的相关核心公式。上方的公式是平均精度AP的计算公式，它表示将所有检索结果中，每个排名k处的精确率Precision@k乘以该排名结果的相关性指示项（当结果相关时取值为1，不相关时为0），再对所有检索结果求和后，除以相关文档的总数。下方的是MAP的计算公式，它表示将每个查询的AP值求和后，除以查询的总数量，该公式用于综合衡量多个查询下检索任务的整体性能。](images/CA0AbTfCUoPNzexFEoDcqD3pn36.webp)
 **手算示例：**
+
 Query 的检索结果（Top-6），共 3 个相关文档：
 <sheet sheet-id="1bdvC1" token="XWKhsqKAKhUubUtWPDfcXWJFngg"></sheet>
 

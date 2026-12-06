@@ -5,7 +5,9 @@
 ## 一、"聊天墙"困境
 
 过去两年，[AI Agent](https://qubittool.com/zh/glossary/ai-agent) 的主流交互界面一直是聊天对话流：一个纵向滚动的文本气泡列表。这种形式适合对话式问答，但当 Agent 需要展示结构化信息时，体验就会急剧恶化。
+
 假设一个机票预订 Agent，用户问：*"帮我查下周四从旧金山飞东京成田的航班。"
+
 **没有 A2UI（纯文本聊天）：**
 
 ```Plain Text
@@ -21,7 +23,9 @@ Agent: 以下是可用航班：
 ```
 
 用户需要逐行解析这堵文字墙，在脑中对比三个选项，然后输入一个数字。没有筛选，没有排序，也无法并排比较。
+
 **有了 A2UI（原生 UI）：**
+
 Agent 发送一段 JSON 描述，为每个航班指定 `FlightCard` 组件，附加 `SortDropdown` 排序控件和绑定了操作的 `BookButton`。客户端渲染出带有航空公司 Logo、价格高亮和一键预订流程的原生卡片——而 Agent 没有输出任何一行 HTML 或 JavaScript。
 ![图片展示了AI Agent生成跨平台原生界面的工作流程。用户向AI Agent发送“Flights SFO→NRT Thu”请求，AI Agent返回JSON描述，包含`createSurface`和`update addCriterion答案](images/RX3Bbm1DbopfJjxhnqGc7hkKnLg.webp)
 这就是 A2UI 的核心价值：Agent 不再与聊天墙搏斗，转而直接生成真正的用户界面。
@@ -32,6 +36,7 @@ A2UI（Agent-to-UI）是 Google 以 Apache 2.0 许可证发布的开源协议。
 该协议有两个规范版本：
 <sheet sheet-id="DptqP5" token="Kd6YsWgMXhhmZmtd4CAcIQaknSg"></sheet>
 A2UI 位于 Agent 技术栈的特定层级。它不替代 [MCP](https://qubittool.com/zh/glossary/mcp)（负责连接 Agent 与工具和数据源），也不替代 A2A（负责[多 Agent](https://qubittool.com/zh/glossary/multi-agent) 协调）。它专门处理 Agent 到用户的界面层——Agent 输出转化为可视化、可交互体验的"最后一公里"。
+
 可以这样理解：[MCP](https://qubittool.com/zh/blog/mcp-protocol-complete-guide) 是 Agent 读取数据库的方式，A2A 是两个 Agent 协调任务交接的方式，A2UI 则是 Agent 向人类展示结果的方式。
 
 ## 三、A2UI 架构：工作原理
@@ -39,6 +44,7 @@ A2UI 位于 Agent 技术栈的特定层级。它不替代 [MCP](https://qubittoo
 ### 消息流
 
 A2UI 会话是 Agent 与客户端之间的一串 JSONL 消息流。协议定义了四种核心消息类型：
+
 <sheet sheet-id="IEIuxd" token="Kd6YsWgMXhhmZmtd4CAcIQaknSg"></sheet>
 ![图片展示了A2UI架构中消息流的工作流程。从Start节点开始，通过createSurface消息进入Surface Created状态，再经updateComponents进入Components Rendered状态。此状态可因updateDataModel进入Data Updated状态，或直接经deleteSurface返回End。Data Updated状态可再次经updateComponents回到Components Rendered状态，或直接经deleteSurface返回End。该图直观呈现了消息在不同状态间流转的逻辑关系，与上下文介绍的协议定义四种核心消息类型相呼应。](images/SJMGblqzxotNOjx0juncE2Ebnfc.webp)
 
@@ -75,6 +81,7 @@ A2UI 的核心安全哲学可以用一句话概括：**Agent 发送数据，客�
 ### A2UI 如何防止代码注入
 
 在传统方案中，AI Agent 可能生成 React 组件、HTML 片段或 JavaScript 回调。这些输出中任何一个都可能包含恶意代码——无论是来自提示注入攻击（Prompt Injection）还是模型幻觉。A2UI 从根本上消除了这一攻击面：
+
 <sheet sheet-id="cfJUv6" token="Kd6YsWgMXhhmZmtd4CAcIQaknSg"></sheet>
 
 ### 可信组件目录
@@ -120,7 +127,9 @@ json
 ## 五、A2UI v0.9：有什么变化
 
 v0.8 是为支持**结构化输出**（约束解码，Constrained Decoding）的模型设计的。JSON Schema 在解码层强制执行，保证了输出有效性，但限制了表达力——Schema 必须足够简单，模型才能追踪。
+
 v0.9 转向**Prompt 优先架构（Prompt-First Architecture）**。完整的 JSON Schema 嵌入模型的系统提示中，模型自由生成 JSON，客户端在事后进行校验。这带来了多项改进：
+
 <sheet sheet-id="EboYsn" token="Kd6YsWgMXhhmZmtd4CAcIQaknSg"></sheet>
 
 ### v0.8 与 v0.9 的 JSON 对比
@@ -280,31 +289,39 @@ function App()
 ### 什么是 A2UI 协议？
 
 A2UI（Agent to UI）是 Google 以 Apache 2.0 许可证发布的开源声明式 UI 协议。它让 [AI Agent](https://qubittool.com/zh/glossary/ai-agent) 通过发送 JSON 描述（而非可执行代码）来生成富交互界面。客户端应用——无论是 React、Flutter、Angular 还是 Lit 构建的——解析这些描述并使用自有的原生组件库进行渲染。
+
 其核心创新在于数据（Agent 发送的内容）与代码（客户端执行的逻辑）的严格分离。Agent 可以描述一个带点击处理器的按钮，但无法定义这个处理器的具体行为。这一架构约束从根本上消除了一整类安全漏洞，包括试图通过 UI 层执行恶意代码的提示注入攻击。
 
 ### A2UI 如何保证安全性？
 
 A2UI 的安全模型是结构性的，而非流程性的。三重机制协同发挥作用。首先，Agent 输出始终是声明式 JSON——协议中没有嵌入可执行代码的语法。其次，客户端维护一份**可信组件目录**：Agent 被允许请求的组件类型白名单，任何未知的组件类型会被拒绝或渲染为安全的降级组件。第三，客户端交互（按钮点击、表单提交、页面导航）使用**函数注册表**中预审计的命名函数。Agent 通过函数名引用函数并传递数据，但无法定义或修改函数行为。
+
 这意味着即使是精心设计的提示注入攻击——成功说服 Agent 发出恶意指令——也只能请求客户端开发者已经审批过的组件和函数。
 
 ### A2UI v0.8 和 v0.9 有什么区别？
 
 v0.8 为具备约束解码能力（结构化输出）的 LLM 设计。JSON Schema 在解码器层面强制执行，保证模型生成的每个 token 都符合 Schema。缺点是 Schema 必须保持精简——复杂布局可能超出解码器的追踪能力。
+
 v0.9 采用**Prompt 优先**方案。完整的 JSON Schema 嵌入模型的系统提示中，模型自由生成 JSON，校验在客户端事后进行。这使得组件 Schema 可以包含嵌套属性、条件校验和复杂数据绑定，表达力大幅提升。v0.9 还附带了共享的 `web-core` TypeScript 库、官方 React 渲染器以及 Python Agent SDK（`a2ui-agent`），简化了服务端 Surface 的构建流程。
 
 ### A2UI 支持哪些平台？
 
 A2UI 在设计上是平台无关的——任何渲染技术都可以实现渲染器。截至 2026 年 4 月，官方渲染器覆盖 **React**（Web）、**Lit**（Web）和 **Flutter**（移动端 + 桌面端）。社区维护的 Angular 渲染器也已可用。Google 已宣布 **SwiftUI**（iOS/macOS）和 **Jetpack Compose**（Android）渲染器将在 2026 Q2 发布。
+
 共享的 `web-core` 库负责处理协议层逻辑（消息解析、数据模型管理、组件树协调），因此构建新渲染器的主要工作是将 A2UI 组件类型映射到目标平台的原生组件。
 
 ### A2UI 与 A2A 和 MCP 协议的关系是什么？
 
 三套协议共同构成现代 Agent 系统的完整交互栈。[MCP](https://qubittool.com/zh/glossary/mcp)（Model Context Protocol，模型上下文协议）处理 **Agent 到工具**层——定义 Agent 如何调用数据库、API、文件系统等外部资源。A2A（Agent-to-Agent）处理 **Agent 到 Agent** 层——支持[多 Agent](https://qubittool.com/zh/glossary/multi-agent) 协调、任务委派和结果聚合。A2UI 处理 **Agent 到用户**层——定义 Agent 如何通过可视化界面展示信息和收集输入。
+
 在生产级 [Agentic 工作流](https://qubittool.com/zh/glossary/agentic-workflow)中，三套协议通常同时运行。用户通过 A2UI Surface 发起交互，触发主 Agent。主 Agent 可能通过 A2A 委派给其他 Agent，并通过 MCP 调用工具。结果沿协议栈回流，最终以更新后的 A2UI Surface 呈现。关于框架对比，请参阅我们的 [2026 年 AI Agent 框架全面对比](https://qubittool.com/zh/blog/ai-agent-framework-comparison-2026)。
 
 ## 十一、总结
 
 A2UI 解决了 Agent 生态中一个根本性缺口：AI Agent 无法生成安全、丰富、跨平台的用户界面。通过将声明式 JSON 作为唯一通信格式，并维持严格的数据与代码边界，该协议让 Agent 无需承担代码生成的安全风险即可创建交互式体验。
+
 v0.9 标志着一个成熟度拐点。Prompt 优先架构、共享 `web-core` 库和官方 React 渲染器使 A2UI 在 Web 端已经具备生产就绪能力。Flutter 覆盖了移动端和桌面端，SwiftUI/Compose 渲染器即将到来，该协议有望成为与 MCP 和 A2A 并列的 Agent 到用户界面标准层。
+
 如果你正在构建 Agent 驱动的产品，现在就是评估 A2UI 的最佳时机。从官方 React 渲染器起步，定义你的可信组件目录，亲身体验"能聊天的 Agent"和"能交付界面的 Agent"之间的差距。
+
 更多 Agent 生态的深度解析，请阅读我们的 [AI Agent 开发实战指南](https://qubittool.com/zh/blog/ai-agent-development-complete-guide)和 [MCP 协议深度解析](https://qubittool.com/zh/blog/mcp-protocol-complete-guide)。

@@ -3,6 +3,7 @@
 ## 从 CI/CD 到 Agentic CI：范式跃迁
 
 传统 CI/CD 管道本质上是一个确定性状态机。开发者预先定义每个步骤的输入输出和执行条件，管道按照 YAML 文件的描述线性执行。这种模式在处理标准化流程（构建、测试、部署）时非常高效，但面对需要"理解"和"判断"的任务时则力不从心。
+
 [Agentic Workflow](https://qubittool.com/zh/glossary/agentic-workflow) 的核心突破在于引入 LLM 作为管道中的决策节点。Agent 不再盲目执行预设脚本，而是根据运行时上下文动态规划执行路径。
 
 ### 传统 CI/CD 与 Agentic CI 的关键差异
@@ -64,6 +65,7 @@ PR 事件 → 收集上下文 → 组装 Prompt → Agent 推理 → 执行工�
 ```
 
 [Prompt Engineering](https://qubittool.com/zh/glossary/prompt-engineering) 在这里扮演关键角色：不是简单地把所有信息塞进 prompt，而是根据任务类型筛选最相关的上下文，在有限的上下文窗口内最大化信息密度。例如，审查安全相关 PR 时，优先注入安全规范和历史漏洞修复案例；审查性能优化 PR 时，则注入基准测试数据和性能预算配置。
+
 关于 Context Engineering 如何深刻影响 Agent 的能力上限，推荐阅读我们对 [Cloud Agent 范式转移](https://qubittool.com/zh/blog/cloud-agent-paradigm-shift)的深度分析。
 
 ## 五大实战场景：从 Issue 到部署
@@ -212,6 +214,7 @@ json
 ### 分层安全模型
 
 **第一层：权限隔离**
+
 yaml
 
 ```YAML
@@ -221,7 +224,9 @@ permissions:contents: read        # 只读代码pull-requests: write  # 可写 P
 ```
 
 Agent 的 GitHub Token 必须遵循最小权限原则。代码审查 Agent 只需要读代码和写评论的权限，不应获得合并 PR 或删除分支的能力。
+
 **第二层：操作白名单**
+
 yaml
 
 ```YAML
@@ -231,7 +236,9 @@ agent_config:allowed_commands:- "npm test"- "npm run lint"- "npm run typecheck"b
 ```
 
 操作白名单限制了 Agent 可执行的命令和可修改的范围。`blocked_patterns` 阻止 Agent 执行危险命令；`max_file_changes` 和 `max_lines_per_file` 防止 Agent 进行大规模的不可控变更。
+
 **第三层：人工审批门禁**
+
 yaml
 
 ```YAML
@@ -241,7 +248,9 @@ yaml
 ```
 
 Agent 自我评估变更的风险等级。对于涉及认证逻辑、支付流程、数据库 schema 变更等高风险操作，自动触发人工审批流程。
+
 **第四层：输出验证**
+
 Agent 生成的所有代码变更必须通过完整的 CI 流水线。这包括：
 
 - 静态类型检查（TypeScript strict mode）
@@ -275,10 +284,13 @@ Agent 生成的所有代码变更必须通过完整的 CI 流水线。这包括�
 ## 未来展望：自驱动代码库
 
 Agentic Workflows 正在推动软件工程走向"自驱动代码库"的愿景。在这个愿景中，多个 Agent 在后台持续运行：Issue Agent 自动分类和排优先级，Coder Agent 认领任务并提交 PR，Reviewer Agent 执行代码审查，Tester Agent 补全测试覆盖，Deploy Agent 在所有检查通过后自动发布。
+
 开发者的角色从 in-the-loop（深度参与每个编码步骤）转变为 on-the-loop（监督 Agent 集群的整体运转），最终走向 above-the-loop（设定目标和约束，由 Agent 自主寻找最优路径）。正如我们在[Cloud Agent 范式转移](https://qubittool.com/zh/blog/cloud-agent-paradigm-shift)中所分析的，这一转变已经在 Cursor、TRAE、GitHub 等平台的最新产品中初现端倪。
+
 但这条路径的关键瓶颈不在模型能力，而在工程基础设施：如何设计足够健壮的护栏系统？如何实现高效的多 Agent 状态共享？如何在保持自主性的同时确保可审计性？这些正是 Agentic Workflows 工程化面临的核心挑战，也是当下工程团队最值得投入的技术方向。
 
 ## 总结
 
 Agentic Workflows 将 [AI Agent](https://qubittool.com/zh/glossary/ai-agent) 的能力从 IDE 扩展到了整个软件工程生命周期。通过 GitHub Actions 的事件驱动模型，Agent 可以在 PR、Issue、定时任务等场景中自主触发、推理和行动。[多 Agent](https://qubittool.com/zh/glossary/multi-agent) 编排实现了专业分工——Coder、Reviewer、Tester、Security 各司其职；[MCP](https://qubittool.com/zh/glossary/mcp) 协议提供了标准化的工具扩展层；分层安全护栏确保 Agent 的自主行为在可控范围内。
+
 成功落地的关键在于渐进式采用：从只读型 Agent 建立信任，到辅助型 Agent 校准质量，再到自主型 Agent 释放生产力。每一步都以完善的 CI 验证和人工审批作为安全底线。这不仅是技术架构的升级，更是工程团队协作模式的根本变革——从"人写代码"到"人管 Agent，Agent 写代码"。

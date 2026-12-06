@@ -24,6 +24,7 @@ Embedding 模型将文本转化为高维向量，使得语义相似的文本在�
 #### Voyage AI — 性价比之王
 
 Voyage AI 的 voyage-3-large 在多项 MTEB 子任务上超越 OpenAI text-embedding-3-large 与 Cohere embed-v3（具体提升幅度因数据集而异）。1024 维 Embedding 比 OpenAI 的 3072 维节省约 3 倍存储空间，价格仅为 OpenAI 的一半。
+
 特别值得注意：Voyage 提供领域特化模型（截至 2026-05 的最新版）：
 
 - `voyage-law-3`：法律领域（案例检索精度大幅领先通用模型）

@@ -38,6 +38,7 @@
 ### L2（基础）—— Agent 的核心循环是怎样的？
 
 面试官问： "你提到 Agent 会循环执行，这个循环具体是怎么工作的？"
+
 **期望答案要点：**
 
 - Agent Loop 四阶段：Observe → Think → Act → Observe

@@ -213,6 +213,7 @@ def sensitive_action(state: AgentState) -> dict:
 ### 1.0 GA 与 2026 生产化新特性
 
 LangGraph 1.0 GA（2025-10-22）的标志性意义在于把"durable agent"从实验概念确立为生产标准——凭借 Checkpointer 持久化 + 超步骤执行模型，Agent 进程可在任意超步骤崩溃后从最近检查点恢复，长时任务不再依赖进程常驻。2026 Q2 更新围绕"生产可控性"补齐了三块关键能力：
+
 <sheet sheet-id="eB4trx" token="YroNsBgfvhPSVYtvH2uc3cO6nXf"></sheet>
 
 > 选型提示：1.0 GA 之前，"超时""流式增量""横切拦截"这些生产刚需大多要手写 wrapper 绕行；1.0 GA + 2026 Q2 后已转为框架一等能力，自研编排层前应先核对 LangGraph 是否已覆盖，避免重复造轮子。

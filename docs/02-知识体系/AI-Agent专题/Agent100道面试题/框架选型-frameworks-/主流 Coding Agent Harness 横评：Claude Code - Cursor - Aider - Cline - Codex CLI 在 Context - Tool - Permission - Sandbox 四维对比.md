@@ -5,6 +5,7 @@
 ## 简短回答
 
 2026 年 Coding Agent Harness 已从"单一 CLI 工具"演化为多层架构产业。Claude Code（Anthropic）、Cursor（Cursor Inc.）、Aider（Paul Gauthier）、Cline（Cline.bot）、Codex CLI（OpenAI）这五大 harness 在四个维度上 故意选择了完全不同的策略：Context（Claude Code 自动 compact + Memory tool vs Aider tree-sitter + PageRank vs Cursor 云端 Composer vs Cline IDE context vs Codex AGENTS.md）、Tool（MCP / 自家 SDK / Function calling / Apply_patch）、Permission（Claude Code allow-list + Hook 硬拦 vs Cline 显式 Plan/Act vs Codex 三档 approval mode）、Sandbox（无沙箱 vs OS 原生 Seatbelt/bubblewrap vs 云端 VM）。任何"哪个最好"的回答都必须先问"在哪个维度"。Claude Code 的扩展生态（Skill / MCP / Slash / Hook / Subagent 五机制协同）是当前最完整、最值得深入研究的范本。
+
 2026 年中值得关注的两个新动向：一是工具融合趋势——The New Stack 报道 Claude Code / Cursor / Codex 三大工具正通过 MCP、Skill 等共享开放标准"merge into one stack"，能力趋同而非分化；二是自主性光谱的另一极——Devin 2.0（2026.2）走"多模型全自主异步工程师"路线，自主任务完成率约 40%，与五大本地 harness 的"人机协作"路线形成对照。
 Cheat sheet：
 
@@ -36,12 +37,14 @@ Cheat sheet：
 
 <sheet sheet-id="SJipdn" token="JwqBsWx9QhXHvMtYSklcFdesndf"></sheet>
 关键对比 — Claude Code 的 "全塞 + compact" vs Aider 的 "检索式 repo map"：
+
 <sheet sheet-id="hWqkCK" token="JwqBsWx9QhXHvMtYSklcFdesndf"></sheet>
 
 #### 维度 2：Tool Registry & Discovery
 
 <sheet sheet-id="GoZp16" token="JwqBsWx9QhXHvMtYSklcFdesndf"></sheet>
 关键观察 — `apply_patch` 的 post-training coupling：
+
 Codex 模型在 post-training 阶段被 *绑定* 到 `apply_patch` 工具的语法（OpenCode 团队 + HumanLayer 双重证实）。要让 Codex 在自家 harness 里发挥水平，必须模仿 Codex 的 `apply_patch` 签名。Claude Code 模型类似——Claude Opus 4.x / Sonnet 4.x 对 `str_replace_based_edit_tool` 与 `bash` 工具的偏好已写进权重。这就是 SDK / harness / 模型三者深度耦合的本质。
 
 #### 维度 3：Permission & Approval
@@ -223,6 +226,7 @@ Subagent 的两种语义：
 ```
 
 SWE-bench Verified ≠ 唯一指标：harness 的产品体验差异远大于跑分差异。Cursor 在交互流畅度上领先，Aider 在 git 集成与可解释性上领先，Claude Code 在生态深度上领先，Codex CLI 在沙箱安全上领先，Cline 在显式可控性上领先。先问"我的场景看重哪个维度"，再选 harness。
+
 2026 工具融合趋势（选型新变量）：The New Stack 报道 Claude Code / Cursor / Codex 三大工具正通过插件和共享开放标准"merge into one stack"——MCP 让三者接同一批 server，Skill 这种 progressive disclosure 知识包在两个月内被 OpenAI / Google / GitHub / Cursor 集成，AGENTS.md / CLAUDE.md / `.cursor/rules` 也在收敛为相似的"项目指令文件"约定。这意味着选型的护城河正从「功能差异」转移到「Context / Permission / Sandbox 的工程取舍与生态成熟度」——能力趋同后，谁的可控性、可审计性、隔离强度更好，谁就更适合生产。另一条并行路线是人机协作 vs 全自主的分工：本地 harness（五大）做精细协作，Devin 2.0 这种全自主异步 agent 跑长周期大任务，社区主流做法是组合使用而非二选一。
 
 ## 常见误区 / 面试追问

@@ -22,6 +22,7 @@ AI Agent 的核心价值在于其**自主性 (Autonomy)**。
 ### 长期记忆与经验沉淀
 
 通过向量数据库（Vector DB）和图数据库（Graph DB）的结合，Agent 具备了“周级”甚至“月级”的长期记忆，能够从过去的错误中学习。
+
 <sheet sheet-id="5C6n15" token="W2blsRAEPhXVoTtDU0BcnuNKn9c"></sheet>
 
 ## 五大核心落地场景：Agent 在哪里赚真钱？

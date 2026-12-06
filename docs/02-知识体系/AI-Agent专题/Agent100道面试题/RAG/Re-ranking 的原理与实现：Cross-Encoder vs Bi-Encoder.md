@@ -32,6 +32,7 @@ Bi-Encoder 将查询和文档独立编码为向量，速度快但精度有限，
 - Cross-Encoder：编码 100,000 对 (query, doc) = 100,000 次（每次查询都要）
 
 即便用小型 Cross-Encoder（如 ms-marco-MiniLM）在 V100 GPU 上对 100,000 个文档逐对打分，单次查询也需数分钟到数十分钟（取决于 batch size 与硬件），完全无法在交互式 RAG 中接受。
+
 这就是为什么 Cross-Encoder 只能用于重排少量候选（通常 20-100 个）。
 
 ### 两阶段检索流水线（标准架构）

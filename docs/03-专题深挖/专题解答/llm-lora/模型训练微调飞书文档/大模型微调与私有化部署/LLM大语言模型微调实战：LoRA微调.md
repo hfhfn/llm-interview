@@ -115,6 +115,7 @@ lora_config = LoraConfig(
 ### target_modules（目标模块）
 
 target_modules指定对哪些层应用LoRA。不同模型架构的命名不同：
+
 **LLaMA/Qwen系列**：
 
 ```Python
@@ -132,6 +133,7 @@ target_modules = ["c_attn", "c_proj", "c_fc"]
 ```
 
 **选择策略**：
+
 <sheet sheet-id="IppDS6" token="OE6AsptxZh0kQ3tqilOckmJxnUc"></sheet>
 
 ### dropout

@@ -2,8 +2,11 @@
 
 ![图片展示了Agent Memory的四个关键内容板块，分别为蓝色的“四组件框架”、绿色的“混合检索”、紫色的“选型指南”、黄色的“工业实践”。这些板块对应文档中对Agent Memory方案到落地的拆解，是其核心组成部分，直观呈现了文档所讨论的Agent Memory相关内容的结构与重点。](images/HhvlbJ8aTomw9KxgoKscnlfInqh.webp)
 **Agent Memory 不是"把历史对话塞进向量库"，它是一套上下文管理机制：什么信息值得留下、怎么组织、什么时候取出来、取出来后怎么影响 Agent 的推理和行动。**
+
 <callout emoji="💡">
+
 **简单记忆：文件记忆 + 显式规则 + 结构化 item + 混合检索 + 定期压缩**
+
 </callout>
 
 ## Memory 不是 RAG
@@ -51,7 +54,9 @@ Agent Memory 其实就是对 context 的精细管理。记忆不是孤立的东�
 6. **规则记忆**比偏好更硬。"不要自动提交代码。""不要删除迁移文件。"AGENTS.md、CLAUDE.md、.cursor/rules 都属于这类。
 
 <callout emoji="😀">
+
 **Rules 是确定性的、必须遵守。Memories 是概率性的、需要判断是否适用。**
+
 </callout>
 ![图片展示了Agent Memory的六种类别，分别为短期记忆、情节记忆、语义记忆、用户画像、技能记忆、规则记忆。短期记忆记录服务端任务，session内有效；情节记忆记录“发生过什么，何时发生”；语义记忆稳定，长期有效；用户画像偏好和长期背景等；技能记忆记录“怎么做事”；规则记忆硬性，必须遵守。图片下方还说明了Rules和Memories的关键区分。](images/N3ZJbRnoho2CrjxmHIHchEKFn88.webp)
 
@@ -102,9 +107,12 @@ Agent Memory 其实就是对 context 的精细管理。记忆不是孤立的东�
 ## 信息检索：混合检索 + 排序公式
 
 **检索阶段四种范式：**
+
 <sheet sheet-id="DwyNFa" token="IXrSsXjJ8h0sgKt1iMOciQLLnl2"></sheet>
 <callout emoji="😀">
+
 **生产系统里通常是混合流程：**
+
 当前任务 → 意图识别/Query Rewrite → BM25 召回 + 向量召回 + 图谱扩展 → 候选合并 → Rerank → 过滤过期/冲突/低置信 → 注入 Prompt
 </callout>
 模拟排序公式：
@@ -142,6 +150,7 @@ final_score =
 #### ChatGPT：产品化个人记忆
 
 **ChatGPT Memory 重点不是做开发者可编程的记忆数据库，而是产品级个性化。**
+
 官方文档里，Memory 有两个设置：Reference saved memories（用户明确让 ChatGPT 记住的信息）和 Reference chat history（参考过去聊天改善未来回答）。它走的路线偏"把相关 memory 拼进 context，让模型自己消化"，不是复杂 RAG 检索。
 <callout emoji="😀">
 重点是：用户可控、个性化、跨会话体验、偏好和稳定事实、可以关闭/管理/删除。
@@ -150,6 +159,7 @@ final_score =
 #### Claude Memory Tool：把存储交给开发者
 
 Claude API 的 Memory Tool 官方文档说，Claude 可以通过 `/memories` 目录在会话之间存储和取回信息。启用后，Claude 会在开始任务前检查记忆目录，可以创建、读取、更新、删除该目录下的文件。
+
 这个工具是 client-side 的：Claude 发起工具调用，应用程序在本地执行，**开发者控制记忆存在哪里、怎么存**。
 <callout emoji="😀">
 核心价值是 just-in-time context retrieval：不预先加载所有信息，而是把学到的东西存在 memory 里，需要时再取回来。对长期运行 Agent 很重要：跨 session 项目上下文、从历史决策中学习、构建长期知识库、重复工作流的持续改进。
@@ -158,6 +168,7 @@ Claude API 的 Memory Tool 官方文档说，Claude 可以通过 `/memories` 目
 #### Letta（MemGPT 延续）：分层记忆 + Sleep-time Compute
 
 MemGPT 的核心来自操作系统：有限上下文窗口相当于 RAM，外部存储相当于 disk，Agent 需要学会把信息换入换出。Letta 进一步提出 memory blocks，把上下文窗口拆成有标签的区块（persona、human、task state），可被 API 读取、更新、删除，可在多个 Agent 之间共享。
+
 另一个重要概念是 **Sleep-time Compute**。官方博客解释：sleep-time compute 是让 Agent 在空闲时间处理信息、形成新连接、重写 memory state，而不是只在对话时处理。
 <callout emoji="😀">
 在线对话时 Agent 要快；记忆整理时 Agent 要认真。这两个目标冲突，Sleep-time 把它们解耦了。适合个人助理、长期项目 Agent、代码库反思、多 Agent 共享知识、需要持续改进的工作流。
@@ -171,11 +182,12 @@ Hermes 的设计很克制。**内置 persistent memory 核心是 MEMORY.md 和 U
 第一层内置文件记忆（简单、稳定、可读）；
 第二层外部 provider（语义搜索、知识图谱、自动事实提取）。
 </callout>
+
 **几个现实的设计决策：**
 
-> - MEMORY.md 和 USER.md 有容量边界，满了后 Agent 会整合条目  
-> - session 中写入磁盘的 memory 不会立刻出现在系统提示词里，要等下次 session 启动才快照进去  
-> - prompt cache 很重要，不能每轮都打破缓存  
+> - MEMORY.md 和 USER.md 有容量边界，满了后 Agent 会整合条目
+> - session 中写入磁盘的 memory 不会立刻出现在系统提示词里，要等下次 session 启动才快照进去
+> - prompt cache 很重要，不能每轮都打破缓存
 > - 外部 provider 是增强，不是基础依赖
 
 ### Cursor/Windsurf：Rules + Memories 分层
@@ -278,12 +290,14 @@ Coding Agent 的 Memory 和通用聊天 Agent 不一样。它面对的是代码�
 ## 我的实战选型：三层架构
 
 研究完这些方案，我给自己的 Agent 选了三层：
+
 **Layer 1：显式规则（优先级最高）**
 **稳定、短小、明确。**
 
 > 比如：默认用中文回答、不要营销腔、先给判断再展开原因、代码修改前先说明风险。这些是硬约束，不需要 Agent 去"回忆"，直接写在 rules 里。
 
 **Layer 2：稳定文件记忆**
+
 类似 Claude Memory Tool 和 Hermes 的做法，用 markdown 文件保存稳定事实：
 
 ```Plain Text
@@ -299,6 +313,7 @@ Coding Agent 的 Memory 和通用聊天 Agent 不一样。它面对的是代码�
 
 **好处：可读、可改、可审计、可版本控制。出了问题打开文件就能看到 Agent 到底"记住"了什么。**
 **Layer 3：可检索历史记忆**
+
 把对话和决策变成结构化
 
 ```Plain Text
@@ -344,7 +359,9 @@ Coding Agent 的 Memory 和通用聊天 Agent 不一样。它面对的是代码�
 **分层/树状结构通常更强。** 扁平向量库只能找相似条目，树和分层结构可以同时保留"概念"和"细节"。对多跳推理尤其重要。
 信息完整性比结构化抽象更重要。图谱看起来更高级，但结构化提取容易丢信息。原始对话里的语气、上下文、否定、条件、时间范围，经常无法完整进入三元组。**摘要式 + 原文可追溯，比纯图谱更稳。**
 关联机制是多跳推理的命门。如果每条记忆都是孤立的，系统很难回答"这件事和上次那个决策有什么关系"。A-MEM 的动态链接、Zep 的图谱、Mem0 的相似记忆更新，都在增强关联能力。
+
 时间推理不能只靠存储结构。需要时间戳、有效期、版本、事件链、最近性权重、冲突处理。用户以前喜欢 A 现在不喜欢了，客户上个月是 active 现在 churn risk，这类问题不能只靠向量检索。
+
 还有一个容易忽略的：**索引维护成本很容易被低估。** 图越大去重越难，树越深插入越贵，记忆越多冲突越多，自动更新越多调试越难。论文里看不到这些成本，但生产里直接体现在延迟、账单和线上 bug 上。
 
 ---
@@ -352,6 +369,7 @@ Coding Agent 的 Memory 和通用聊天 Agent 不一样。它面对的是代码�
 ## 最后说一句
 
 Agent Memory 这东西，很容易被讲得很玄。什么"让 AI 像人一样积累经验"，什么"记忆操作系统"。
+
 但做工程的人知道，先做最简单的版本，遇到真实问题再加复杂度。这个原则在 Memory 这件事上尤其适用。
 **Memory 的价值是让 Agent 少忘关键事、少重复犯错、少被错误历史误导。** 一个好的记忆系统，应该让 Agent 更稳定，而不是更神秘。
 如果你也在做 Agent Memory 相关的事情，欢迎来聊。我会持续分享实战过程中的真实经验，包括踩的坑。毕竟这东西目前还没有标准答案，大家都在摸索。

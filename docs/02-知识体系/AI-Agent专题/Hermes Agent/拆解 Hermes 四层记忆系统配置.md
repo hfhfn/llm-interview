@@ -118,5 +118,7 @@ LLM
 - User Modeling、Planning Engine、Workflow Runtime
 
 **这些模块组合起来，才是真正意义上的长期记忆 Agent**
+
 </callout>
+
 **⭕️后面我会继续拆解 Hermes 的 Runtime 设计，以及 Claude 和 Codex 最新的 Context Engineering 实现。如果你正在做 Agent 项目，这套架构图建议保存下来。未来两年，它大概率会成为 Agent 的标准形态。**

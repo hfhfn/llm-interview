@@ -59,6 +59,7 @@ def agent_loop(task, max_iterations=50):
 ### **1.3 与普通 LLM 调用的本质差异**
 
 这里的"普通 LLM"，指的是**没有工具、没有循环控制、没有状态管理的一轮模型调用**。现代 ChatGPT、Claude、Gemini 等产品本身也可能内置工具能力，所以更准确的对比是：
+
 <sheet sheet-id="TAAzNT" token="LoffspFSjh5T2QtQe6ccdDnfntd"></sheet>
 
 > **比喻**：一轮 LLM 调用像"租来的顾问"，给你方案但不动手；Agent 像"带工具的执行者"，会边做边看结果，再调整下一步。
@@ -234,6 +235,7 @@ LLM 根据任务语义 + 工具描述，选择最合适的工具。
 ### **4.2 Frozen Snapshot vs 动态注入**
 
 <sheet sheet-id="0Geiuk" token="LoffspFSjh5T2QtQe6ccdDnfntd"></sheet>
+
 **为什么分两种？**
 
 - Frozen 部分可以利用 Anthropic Prompt Caching（节省成本）

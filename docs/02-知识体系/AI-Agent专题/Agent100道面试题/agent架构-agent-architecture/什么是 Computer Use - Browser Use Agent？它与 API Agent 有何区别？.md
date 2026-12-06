@@ -5,7 +5,9 @@
 ## 简短回答
 
 Computer Use Agent（计算机使用智能体） 是一类能够像人类一样"看屏幕、动鼠标、敲键盘"来完成任务的 AI Agent。它通过截取屏幕画面（或读取网页 DOM / 辅助功能树）感知图形界面（GUI），由多模态大模型规划下一步操作，再通过点击、输入、滚动等原子动作驱动真实的操作系统或浏览器，完成"订机票""填表单""操作内部 ERP"等任务。Browser Use Agent 是其子集，动作空间限定在浏览器内部。
+
 它与 API Agent（Function Calling Agent） 的本质区别在于操作对象：API Agent 调用的是结构化、稳定、有 schema 的接口（如 `create_ticket(title, assignee)`），输入输出确定性强；Computer Use Agent 操作的是为人类设计的图形界面——没有稳定契约、布局随时变化、元素靠视觉位置定位。这一跃迁带来了巨大的能力扩展（任何带界面的软件都能被自动化），也带来了显著的成本与可靠性代价。
+
 2026 年这一方向快速成熟：Anthropic 的 Claude Computer Use 已支持"手机发任务、电脑执行"的跨设备模式，OpenAI 推出竞品 CUA（Computer-Using Agent），开源框架 Browser Use（21K+ stars）在 WebVoyager 基准上达约 89% 成功率。Computer Use 正从"技术 demo"走向生产级 Agent，是 Agent 自主性的标志性进展。
 
 ## 详细解析
@@ -34,6 +36,7 @@ Computer Use Agent（计算机使用智能体） 是一类能够像人类一样"
 ### 二、感知层：Agent 如何"看见"界面
 
 感知层是 Computer Use Agent 与 API Agent 最大的分水岭，主流分三条技术路线：
+
 <sheet sheet-id="7kFdDw" token="BGHDspk8Bho1lrtQ2NrcmUPSnwr"></sheet>
 Set-of-Mark（SoM） 是关键的折中思路：先用检测模型给截图中每个可交互元素打上数字编号（[1] [2] [3]…），模型只需回答"点 3 号"，把"坐标回归"问题降维成"编号选择"问题，大幅降低定位误差。这也是纯视觉方案后来借鉴结构化思路、提升精度的常用手段。
 

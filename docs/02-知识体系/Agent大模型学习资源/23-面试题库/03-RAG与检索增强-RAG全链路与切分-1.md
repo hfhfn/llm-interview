@@ -2,14 +2,14 @@
 
 # RAG与检索增强 · 题库（RAG 全链路与切分）
 
-> 本文件 **15 题**｜多来源命中 15 题｜有成型答案 15 题。  
-> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。  
+> 本文件 **15 题**｜多来源命中 15 题｜有成型答案 15 题。
+> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。
 > 全库题目导航见 题库总览，按主题整理的知识点见各主题目录下的 `知识点/`。
 
 ## 1. 为什么在检索阶段引入BM25？它和向量检索怎样组合
 
-> 被问 **4** 次｜来源：zero2Agent｜答案 5367 字  
-> 其他问法：为什么在检索阶段引入 BM25？  
+> 被问 **4** 次｜来源：zero2Agent｜答案 5367 字
+> 其他问法：为什么在检索阶段引入 BM25？
 > 来源：快手 AI Agent 开发一面 【字节二面同题：多路检索 + 向量/关键词各解决什么】【淘天Agent开发同题：为什么加 BM25 + 具体解决了什么 bad case】【钉学科技 FDE 实习一面追问：双路短板、融合与分类 bad case 验证】【[9.4 某小厂 AI Agent hr+技术面](https://www.nowcoder.com/feed/main/detail/10b2fcaf73d2401f8636bd0459e1cd08)追问：在混合检索中，除了向量语义检索，常结合的基于关键词词频与文档相关性的检索算法是什么？】【[虾皮Agent一面](https://www.nowcoder.com/feed/main/detail/409dc8793a7b450eb51ee32c2b923d49)追问：BM25 检索结果和向量检索结果，两套数据如何做结果融合？】；[字节 aime 一面 9.10](https://www.nowcoder.com/feed/main/detail/ed5e9d17f26e489da94afbf1241b885e)；[字节Agent开发后端 日常实习一面凉面](https://www.nowcoder.com/discuss/932295617999622144)；本轮追问：为什么这个场景更适合关键词检索？（[小红书 Product Engineer（AI与全栈方向）-社区工程 一面面经](https://www.nowcoder.com/feed/main/detail/70ad5ead2f784676b0b399eab877d3d4)）；本轮追问：用户提供了一个非常明确的错误，用向量检索反而可能查不到，你觉得是为什么？然后怎么改进？（[淘天供应链ai应用研发一面](https://www.nowcoder.com/feed/main/detail/8656f1483ebd441bac7c17c313e5394a)）；[经纬恒润ai应用开发一面面经](https://www.nowcoder.com/feed/main/detail/32d60ac358504e86aab2d634a15b996b)；[多益网络面试](https://www.nowcoder.com/discuss/935573069089820672)；[合肥某头部企业软件开发实习生面试问题汇总（时长1个小时）](https://www.nowcoder.com/feed/main/detail/d2c3a96201704d98b060db827c0ca808)；[shopee ai基础设施一面](https://www.nowcoder.com/discuss/939225085016031232)；[高斯信息技术，ai开发工程师，一面](https://www.nowcoder.com/feed/main/detail/80a2ffb74adf42d9adec69ee3b7c73eb)；[10.8 pdd秋招 agent 一面](https://www.nowcoder.com/feed/main/detail/b7c5a262265f41e6ab95c008f7dd31de)
 
 **新手答**：“BM25 是传统检索方法，加上它可以互补。”
@@ -35,12 +35,12 @@ BM25 基于词频和逆文档频率做精确匹配，恰好弥补这三个短板
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`  
+> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`
 > …（答案因过长被截断）
 
 ## 2. 基于关键词的命令行代码搜索与基于 Embedding/RAG 的代码搜索，各有什么优缺点
 
-> 被问 **4** 次｜来源：zero2Agent｜答案 1563 字  
+> 被问 **4** 次｜来源：zero2Agent｜答案 1563 字
 > 来源：某小厂FOSHO/AI应用开发二面；本轮追问：你的搜索引擎和直接使用云博客搜索有什么区别？（[本轮追问](https://www.nowcoder.com/discuss/927223254320676864)）；本轮追问：code agent 怎么根据 PRD 的描述定位到要修改的代码？（[本轮追问](https://www.nowcoder.com/feed/main/detail/77660a0c109d42f89001980a8f94c1a6)）；本轮追问：如何基于 AST 识别代码中的硬编码路径？（[本轮追问](https://www.nowcoder.com/feed/main/detail/c639e7ea920b49b1834839f2a090809e)）；本轮追问：有什么办法能让 AI 看代码时看得更准？代码库规模较大时，怎么确认 AI 为什么找不准？（[淘天供应链ai应用研发一面](https://www.nowcoder.com/feed/main/detail/8656f1483ebd441bac7c17c313e5394a)）；[虾皮agent开发一面](https://www.nowcoder.com/feed/main/detail/4d4b1c6d952942cea43417678fe5ea53)
 
 **新手答**：“关键词搜索快但不智能，RAG搜索智能但慢。”
@@ -87,9 +87,9 @@ flowchart TB
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`  
-> 来源：某小厂FOSHO/AI应用开发二面；本轮追问：你的搜索引擎和直接使用云博客搜索有什么区别？（[本轮追问](https://www.nowcoder.com/discuss/927223254320676864)）；本轮追问：code agent 怎么根据 PRD 的描述定位到要修改的代码？（[本轮追问](https://www.nowcoder.com/feed/main/detail/77660a0c109d42f89001980a8f94c1a6)）；本轮追问：如何基于 AST 识别代码中的硬编码路径？（[本轮追问](https://www.nowcoder.com/feed/main/detail/c639e7ea920b49b1834839f2a090809e)）；本轮追问：有什么办法能让 AI 看代码时看得更准？代码库规模较大时，怎么确认 AI 为什么找不准？（[淘天供应链ai应用研发一面](https://www.nowcoder.com/feed/main/detail/8656f1483ebd441bac7c17c313e5394a)）；[虾皮agent开发一面](https://www.nowcoder.com/feed/main/detail/4d4b1c6d952942cea43417678fe5ea53)  
-> **新手答**：“关键词搜索快但不智能，RAG搜索智能但慢。”  
+> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`
+> 来源：某小厂FOSHO/AI应用开发二面；本轮追问：你的搜索引擎和直接使用云博客搜索有什么区别？（[本轮追问](https://www.nowcoder.com/discuss/927223254320676864)）；本轮追问：code agent 怎么根据 PRD 的描述定位到要修改的代码？（[本轮追问](https://www.nowcoder.com/feed/main/detail/77660a0c109d42f89001980a8f94c1a6)）；本轮追问：如何基于 AST 识别代码中的硬编码路径？（[本轮追问](https://www.nowcoder.com/feed/main/detail/c639e7ea920b49b1834839f2a090809e)）；本轮追问：有什么办法能让 AI 看代码时看得更准？代码库规模较大时，怎么确认 AI 为什么找不准？（[淘天供应链ai应用研发一面](https://www.nowcoder.com/feed/main/detail/8656f1483ebd441bac7c17c313e5394a)）；[虾皮agent开发一面](https://www.nowcoder.com/feed/main/detail/4d4b1c6d952942cea43417678fe5ea53)
+> **新手答**：“关键词搜索快但不智能，RAG搜索智能但慢。”
 > **高手答**：
 
 | 维度 | 关键词搜索（grep/ripgrep） | Embedding/RAG搜索 |
@@ -102,12 +102,13 @@ flowchart TB
 
 ## 3. RAG 中为什么引入父子索引
 
-> 被问 **4** 次｜来源：zero2Agent｜答案 1028 字  
-> 其他问法：为什么引入父子索引？  
+> 被问 **4** 次｜来源：zero2Agent｜答案 1028 字
+> 其他问法：为什么引入父子索引？
 > 来源：快手 AI Agent 开发一面；本轮追问：你的父子切割 RAG 是如何实现的？为什么要使用父子切割？父块和子块分别设置多大，为什么这样设置？（[飞书深诺（全栈AI应用开发方向）](https://www.nowcoder.com/feed/main/detail/46a9336c7ead4586bae34e521d4f61d0)）
 
 **新手答**：“为了更精确地检索。”
 **高手答**：
+
 父子索引解决的是 chunk 粒度的两难问题——**检索精度和生成质量对 chunk 大小的需求是矛盾的**。
 
 ```Plaintext
@@ -153,10 +154,10 @@ flowchart TB
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`  
-> 来源：快手 AI Agent 开发一面；本轮追问：你的父子切割 RAG 是如何实现的？为什么要使用父子切割？父块和子块分别设置多大，为什么这样设置？（[飞书深诺（全栈AI应用开发方向）](https://www.nowcoder.com/feed/main/detail/46a9336c7ead4586bae34e521d4f61d0)）  
-> **新手答**：“为了更精确地检索。”  
-> **高手答**：  
+> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`
+> 来源：快手 AI Agent 开发一面；本轮追问：你的父子切割 RAG 是如何实现的？为什么要使用父子切割？父块和子块分别设置多大，为什么这样设置？（[飞书深诺（全栈AI应用开发方向）](https://www.nowcoder.com/feed/main/detail/46a9336c7ead4586bae34e521d4f61d0)）
+> **新手答**：“为了更精确地检索。”
+> **高手答**：
 > 父子索引解决的是 chunk 粒度的两难问题——**检索精度和生成质量对 chunk 大小的需求是矛盾的**。
 
 ```Plaintext
@@ -170,8 +171,8 @@ flowchart TB
 
 ```
 
-> 父子索引的设计思路是**解耦检索粒度和上下文粒度**：  
-> **检索时用子 chunk**（小粒度，精度高），**返回时取父 chunk**（大粒度，上下文完整）。这样同时拿到了检索精度和生成上下文质量。  
+> 父子索引的设计思路是**解耦检索粒度和上下文粒度**：
+> **检索时用子 chunk**（小粒度，精度高），**返回时取父 chunk**（大粒度，上下文完整）。这样同时拿到了检索精度和生成上下文质量。
 > 实现方式：
 
 1. 离线阶段把文档切成大块（父 chunk），再把每个父 chunk 切成若干小块（子 chunk），子 chunk 记录 `parent_id`
@@ -179,15 +180,16 @@ flowchart TB
 3. 检索时用 query 匹配子 chunk，拿到结果后通过 `parent_id` 取出对应的父 chunk
 4. 父 chunk 去重后送入 rerank 和 LLM
 
-> 进阶：还可以做**多级索引**——文档摘要作为最顶层，段落作为中间层，句子作为最底层。先粗筛文档，再定位段落，最后精确到句子，逐层缩小范围。  
+> 进阶：还可以做**多级索引**——文档摘要作为最顶层，段落作为中间层，句子作为最底层。先粗筛文档，再定位段落，最后精确到句子，逐层缩小范围。
 > …（答案因过长被截断）
 
 ## 4. 5. RAG 系统在实际部署中可能面临哪些挑战
 
-> 被问 **3** 次｜跨 2 个仓库：AgentGuide、ai-agents-from-zero｜答案 854 字  
+> 被问 **3** 次｜跨 2 个仓库：AgentGuide、ai-agents-from-zero｜答案 854 字
 > 其他问法：RAG 系统在实际部署中可能面临哪些挑战？
 
 RAG 真正上线后，难点通常不在“能不能检索”，而在“这条从索引到回答的完整链路能不能长期稳定运行”。
+
 这里首先要强调的是：RAG 不是单点能力，而是“索引阶段 + 检索与生成阶段”的工程链路。很多线上问题，本质上都是这两阶段里某一层出了问题。
 先把挑战拆成六类：
 
@@ -199,6 +201,7 @@ RAG 真正上线后，难点通常不在“能不能检索”，而在“这条�
 - 工程侧：延迟、成本、缓存、可观测性、索引重建和线上运维。比如知识库一更新，是全量重建还是增量更新？查询慢是卡在检索、重排还是模型？这些都得拆开看。
 
 所以面试里更稳的答法不是只说“部署会有很多工程问题”，而是明确讲出：RAG 是一条从数据接入、索引构建、检索召回到生成回答的完整链路，任何一层出问题，最终答案都会出问题。
+
 **常见追问：**
 
 - 如果 RAG 线上效果不好，你会优先从哪一层开始排查？
@@ -212,13 +215,16 @@ RAG 真正上线后，难点通常不在“能不能检索”，而在“这条�
 
 ## 5. GraphRAG 在处理 Agent 复杂关联查询时的优势在哪里
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 4273 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 4273 字
 > 来源：淘天 AI Agent 一面 【蚂蚁AI应用开发二面同题：GraphRAG 理解与应用】【字节二面追问：多跳推理/复杂逻辑查询场景下 RAG 架构优化】
 
 **新手答**：“用知识图谱检索，比向量搜索更准。”
 **高手答**：
+
 先说清一个常见误解：GraphRAG ≠ 知识图谱检索。传统知识图谱检索是在预构建的三元组上做 SPARQL 查询，而 GraphRAG 是微软提出的一套完整架构——**从文档自动构建知识图谱 + 社区摘要 + 本地/全局双搜索**。
+
 **传统 RAG 的瓶颈**：
+
 传统 RAG 的检索单元是“文本块”（chunk），本质是扁平的。当用户的问题涉及**多跳推理**（A 和 B 的关系 → B 和 C 的关系 → 推导 A 和 C 的关系）或**跨文档关联**（信息分散在多个文档中）时，靠向量相似度只能找到局部相关的片段，无法把分散的信息串联起来。
 
 ```Plaintext
@@ -257,11 +263,17 @@ flowchart TB
 
 **GraphRAG 的三大核心优势**：
 **1. 多跳推理能力**
+
 知识图谱天然支持关系链遍历。上面那个例子，在图中就是：项目A → 技术负责人 → 张三 → 合作论文 → 李四 → 技术负责人 → 项目B。沿着关系边走两三跳就能拿到完整的关联信息，不需要模型自己推理。
+
 **2. 全局理解能力**
+
 这是 GraphRAG 最大的创新——**社区摘要**。通过社区检测算法把图中紧密关联的实体聚成社区，再用 LLM 为每个社区生成主题摘要。当用户问“这个领域的整体趋势是什么”这类全局性问题时，传统 RAG 只能拼凑零散的片段，GraphRAG 可以直接基于社区摘要回答。
+
 **3. 结构化实体消歧**
+
 同一个实体在不同文档中可能有不同的名称（“OpenAI”、“openai”、“Open AI”），图构建过程中会做实体合并和消歧，保证检索的一致性。
+
 **不同查询类型下的对比**：
 
 | 查询类型 | 传统 RAG | GraphRAG |
@@ -276,12 +288,12 @@ flowchart TB
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`  
-> 来源：淘天 AI Agent 一面 【蚂蚁AI应用开发二面同题：GraphRAG 理解与应用】【字节二面追问：多跳推理/复杂逻辑查询场景下 RAG 架构优化】  
-> **新手答**：“用知识图谱检索，比向量搜索更准。”  
-> **高手答**：  
-> 先说清一个常见误解：GraphRAG ≠ 知识图谱检索。传统知识图谱检索是在预构建的三元组上做 SPARQL 查询，而 GraphRAG 是微软提出的一套完整架构——**从文档自动构建知识图谱 + 社区摘要 + 本地/全局双搜索**。  
-> **传统 RAG 的瓶颈**：  
+> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`
+> 来源：淘天 AI Agent 一面 【蚂蚁AI应用开发二面同题：GraphRAG 理解与应用】【字节二面追问：多跳推理/复杂逻辑查询场景下 RAG 架构优化】
+> **新手答**：“用知识图谱检索，比向量搜索更准。”
+> **高手答**：
+> 先说清一个常见误解：GraphRAG ≠ 知识图谱检索。传统知识图谱检索是在预构建的三元组上做 SPARQL 查询，而 GraphRAG 是微软提出的一套完整架构——**从文档自动构建知识图谱 + 社区摘要 + 本地/全局双搜索**。
+> **传统 RAG 的瓶颈**：
 > 传统 RAG 的检索单元是“文本块”（chunk），本质是扁平的。当用户的问题涉及**多跳推理**（A 和 B 的关系 → B 和 C 的关系 → 推导 A 和 C 的关系）或**跨文档关联**（信息分散在多个文档中）时，靠向量相似度只能找到局部相关的片段，无法把分散的信息串联起来。
 
 ```Plaintext
@@ -296,11 +308,11 @@ flowchart TB
 
 ```
 
-> **GraphRAG 的架构与流程**：  
-> **GraphRAG 的三大核心优势**：  
-> **1. 多跳推理能力**  
-> 知识图谱天然支持关系链遍历。上面那个例子，在图中就是：项目A → 技术负责人 → 张三 → 合作论文 → 李四 → 技术负责人 → 项目B。沿着关系边走两三跳就能拿到完整的关联信息，不需要模型自己推理。  
-> **2. 全局理解能力**  
+> **GraphRAG 的架构与流程**：
+> **GraphRAG 的三大核心优势**：
+> **1. 多跳推理能力**
+> 知识图谱天然支持关系链遍历。上面那个例子，在图中就是：项目A → 技术负责人 → 张三 → 合作论文 → 李四 → 技术负责人 → 项目B。沿着关系边走两三跳就能拿到完整的关联信息，不需要模型自己推理。
+> **2. 全局理解能力**
 > …（答案因过长被截断）
 
 ## 6. RAG 系统如何评测？有哪些评测维度和指标？评测数据集怎么构建
@@ -313,17 +325,19 @@ flowchart TB
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/05-eval-and-vision.md`  
+> 来源 `zero2Agent/publish-pdf/staging/05-eval-and-vision.md`
 > …（答案因过长被截断）
 
 ## 7. RAG 文档切分中遇到代码块、表格、标题等特殊内容怎么处理
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 3124 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 3124 字
 > 来源：最有料 AI 实习生面经【[虾皮Agent一面](https://www.nowcoder.com/feed/main/detail/409dc8793a7b450eb51ee32c2b923d49)追问：PDF 电子表格如果很长、超出 chunk 长度，切分时会从表格中间截断吗？截断后如何避免表格行数据残缺带来的问题？】【[阿里边缘bu 秋招一面 （已过）](https://www.nowcoder.com/feed/main/detail/bdebbb6088b6405e9eb2bd2c345acb6e)追问：同一文档中的两个表格存在逻辑关联时，应该如何切分和维护这种关联？】；本轮追问：如果Markdown没有标题，你怎么切分？（[美团AI全栈一面，AICoding把我整不会了](https://www.nowcoder.com/discuss/929871920625963008)）；本轮追问：如果一段内容有 1,000 个 token，chunk size 为 400，最后剩余的 200 如何处理？是否会向前补充内容，凑成 400？ / Markdown 中的图片、ul 等内容是如何处理的？（[字节 Agent 秋招二面](https://www.nowcoder.com/discuss/932657562825027584)）；本轮追问：切块除了按段落、标题，还有做其他优化吗？（[小红书 Product Engineer（AI与全栈方向）-社区工程 一面面经](https://www.nowcoder.com/feed/main/detail/70ad5ead2f784676b0b399eab877d3d4)）；本轮追问：如果搭建财务知识库，里面有制度文档、Excel报表表格，不同文件怎么做Chunking切分？如何规避新旧版本制度冲突导致回答错误？（[药明康德（AI数据方向-二面）](https://www.nowcoder.com/feed/main/detail/365904cd189149ffb52c36286ab23b37)）；[小厂智能体凉经](https://www.nowcoder.com/feed/main/detail/d78471d0602c46d89795594f12a8995d)
 
 **新手答**：“按固定长度切就行，遇到什么都一样处理。”
 **高手答**：
+
 通用的固定长度切分对纯文本效果还行，但遇到代码块、表格、标题这类结构化内容，会导致**语义断裂和检索质量骤降**。每种特殊内容需要专门的处理策略。
+
 **核心原则：结构化内容是不可切断的原子单元**
 
 ```Plaintext
@@ -355,17 +369,19 @@ flowchart TD
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`  
+> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`
 > …（答案因过长被截断）
 
 ## 8. Deep Research 在代码层面是怎么实现的？和普通 RAG 有什么区别
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 2826 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 2826 字
 > 来源：bilibili AI研发实习一面【字节火山引擎 Managed Agent 一面追问：如何用 Agent 做 Auto Research】；[斑头雁（Agent实习生面试一面）](https://www.nowcoder.com/discuss/930139676764102656)；[10.10 无锡赫玛科技](https://www.nowcoder.com/feed/main/detail/24a0ee8b5d2c4d65aaf5fc1e18bfcc23)
 
 **新手答**：“就是多搜几次，然后总结一下。”
 **高手答**：
+
 Deep Research 不是“多搜几次”——它是一种**Agent 驱动的迭代检索-合成架构**，核心区别在于检索策略是动态的、由 Agent 在运行时根据已有信息决定下一步查什么。
+
 **和普通 RAG 的本质区别**：
 
 | 维度 | 普通 RAG | Deep Research |
@@ -377,6 +393,7 @@ Deep Research 不是“多搜几次”——它是一种**Agent 驱动的迭代�
 | 输出 | 短回答 | 长篇结构化报告 |
 
 **代码层面的核心实现**：
+
 用 LangGraph 实现 Deep Research 的典型架构：
 
 ```Plaintext
@@ -431,11 +448,11 @@ async def search_node(state):
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`  
-> 来源：bilibili AI研发实习一面【字节火山引擎 Managed Agent 一面追问：如何用 Agent 做 Auto Research】；[斑头雁（Agent实习生面试一面）](https://www.nowcoder.com/discuss/930139676764102656)；[10.10 无锡赫玛科技](https://www.nowcoder.com/feed/main/detail/24a0ee8b5d2c4d65aaf5fc1e18bfcc23)  
-> **新手答**：“就是多搜几次，然后总结一下。”  
-> **高手答**：  
-> Deep Research 不是“多搜几次”——它是一种**Agent 驱动的迭代检索-合成架构**，核心区别在于检索策略是动态的、由 Agent 在运行时根据已有信息决定下一步查什么。  
+> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`
+> 来源：bilibili AI研发实习一面【字节火山引擎 Managed Agent 一面追问：如何用 Agent 做 Auto Research】；[斑头雁（Agent实习生面试一面）](https://www.nowcoder.com/discuss/930139676764102656)；[10.10 无锡赫玛科技](https://www.nowcoder.com/feed/main/detail/24a0ee8b5d2c4d65aaf5fc1e18bfcc23)
+> **新手答**：“就是多搜几次，然后总结一下。”
+> **高手答**：
+> Deep Research 不是“多搜几次”——它是一种**Agent 驱动的迭代检索-合成架构**，核心区别在于检索策略是动态的、由 Agent 在运行时根据已有信息决定下一步查什么。
 > **和普通 RAG 的本质区别**：
 
 | 维度 | 普通 RAG | Deep Research |
@@ -446,9 +463,9 @@ async def search_node(state):
 | 覆盖判断 | 无——检索一次就结束 | Agent 评估“信息是否足够”，不够则继续检索 |
 | 输出 | 短回答 | 长篇结构化报告 |
 
-> **代码层面的核心实现**：  
-> 用 LangGraph 实现 Deep Research 的典型架构：  
-> **关键实现细节**：  
+> **代码层面的核心实现**：
+> 用 LangGraph 实现 Deep Research 的典型架构：
+> **关键实现细节**：
 > **1. 规划节点——把大问题拆成可检索的子问题**
 
 ```Python
@@ -676,150 +693,152 @@ Ignatius_2...：二面还要求读框架源码，滴滴这个岗门槛不低
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/.agents/skills/scrape-nowcoder/nowcoder-agent-excellent-full/2026-07-30-快手AI-Agent开发一面面经.md`　知识点  
+> 来源 `zero2Agent/.agents/skills/scrape-nowcoder/nowcoder-agent-excellent-full/2026-07-30-快手AI-Agent开发一面面经.md`　知识点
 > 25、当前的上下文是如何处理的？ #发面经攒人品#
 
 >
 
-> 10  
-> 96  
-> 分享  
-> 真题解析  
-> 浏览  
-> 1808  
-> 大家都在搜：agent面经  
-> 9  
-> 一键发评  
-> mark  
-> 接好运  
-> 耐挂王  
-> 面经太硬核了  
-> 求分享代码  
-> 快捷表情  
-> 畅所欲言吧～  
-> 图片  
-> 话题  
-> 表情  
-> 同时转发到我的动态  
-> 评论  
-> 全部评论(13)  
-> 推荐  
-> 最新  
-> 楼层  
-> 赵泽峰  
-> 石家庄石门实验学校 算法工程师  
+> 10
+> 96
+> 分享
+> 真题解析
+> 浏览
+> 1808
+> 大家都在搜：agent面经
+> 9
+> 一键发评
+> mark
+> 接好运
+> 耐挂王
+> 面经太硬核了
+> 求分享代码
+> 快捷表情
+> 畅所欲言吧～
+> 图片
+> 话题
+> 表情
+> 同时转发到我的动态
+> 评论
+> 全部评论(13)
+> 推荐
+> 最新
+> 楼层
+> 赵泽峰
+> 石家庄石门实验学校 算法工程师
 > 40 分钟问了 25 个问题？
 
 >
 
-> 回复  
-> 分享  
-> 发布于 07-31 16:45  
-> 河北  
-> 回复TA  
-> 节奏好快啊😮  
-> 举报了  
-> 问题好多呀😲  
-> 能答完吗🤔  
-> 这压力好大😣  
-> chuanna  
-> 回复  
-> 节奏好快啊😮  
-> 点赞  
-> 回复  
-> 发布于 08-02 14:06  
-> 上海  
-> PGDream  
-> 回复  
-> chuanna  
-> 我当时上海某游戏厂技术终面1小时问了43个问题（包括非技术问题），已挂被压力哭了  
-> 点赞  
-> 回复  
-> 发布于 08-03 11:56  
-> 北京  
-> 唯我独尊  
-> 南京大学 代理商销售  
+> 回复
+> 分享
+> 发布于 07-31 16:45
+> 河北
+> 回复TA
+> 节奏好快啊😮
+> 举报了
+> 问题好多呀😲
+> 能答完吗🤔
+> 这压力好大😣
+> chuanna
+> 回复
+> 节奏好快啊😮
+> 点赞
+> 回复
+> 发布于 08-02 14:06
+> 上海
+> PGDream
+> 回复
+> chuanna
+> 我当时上海某游戏厂技术终面1小时问了43个问题（包括非技术问题），已挂被压力哭了
+> 点赞
+> 回复
+> 发布于 08-03 11:56
+> 北京
+> 唯我独尊
+> 南京大学 代理商销售
 > mark mark
 
 >
 
-> 回复  
-> 分享  
-> 发布于 07-30 14:53  
-> 江苏  
-> 在找内推的柯基很讲文明  
-> 内蒙古大学 生物制药岗  
+> 回复
+> 分享
+> 发布于 07-30 14:53
+> 江苏
+> 在找内推的柯基很讲文明
+> 内蒙古大学 生物制药岗
 > 佬
 
 >
 
-> 回复  
-> 分享  
-> 发布于 07-30 14:53  
-> 内蒙古  
-> Midnight0Sonata  
-> 吉林大学 嵌入式软件工程师  
+> 回复
+> 分享
+> 发布于 07-30 14:53
+> 内蒙古
+> Midnight0Sonata
+> 吉林大学 嵌入式软件工程师
 > mark
 
 >
 
-> 回复  
-> 分享  
-> 发布于 07-30 14:53  
-> 吉林  
-> 小黄人  
-> 国防科技大学 光传输工程师  
+> 回复
+> 分享
+> 发布于 07-30 14:53
+> 吉林
+> 小黄人
+> 国防科技大学 光传输工程师
 > 码住
 
 >
 
-> 回复  
-> 分享  
-> 发布于 07-30 14:53  
-> 湖南  
-> 靠谱的做题家在线蹲牛友  
-> 东南大学 人工智能  
-> 面经太硬核了  
-> 点赞  
-> 回复  
-> 分享  
-> 发布于 08-02 09:44  
-> 河南  
-> 不知道怎么取名字\_  
-> 西安工程大学 嵌入式工程师  
-> 你这个一面后还有啥后续不  
-> 点赞  
-> 回复  
-> 分享  
-> 发布于 08-01 20:12  
-> 陕西  
-> 任山城  
-> 南华大学 Java  
-> mark  
-> 点赞  
-> 回复  
-> 分享  
-> 发布于 08-01 11:31  
-> 安徽  
-> 你必ssp  
-> 哈尔滨工程大学 Java  
-> mark  
-> 点赞  
-> 回复  
-> 分享  
-> 发布于 07-31 22:23  
-> 黑龙江  
-> offer吸引力  
+> 回复
+> 分享
+> 发布于 07-30 14:53
+> 湖南
+> 靠谱的做题家在线蹲牛友
+> 东南大学 人工智能
+> 面经太硬核了
+> 点赞
+> 回复
+> 分享
+> 发布于 08-02 09:44
+> 河南
+> 不知道怎么取名字\_
+> 西安工程大学 嵌入式工程师
+> 你这个一面后还有啥后续不
+> 点赞
+> 回复
+> 分享
+> 发布于 08-01 20:12
+> 陕西
+> 任山城
+> 南华大学 Java
+> mark
+> 点赞
+> 回复
+> 分享
+> 发布于 08-01 11:31
+> 安徽
+> 你必ssp
+> 哈尔滨工程大学 Java
+> mark
+> 点赞
+> 回复
+> 分享
+> 发布于 07-31 22:23
+> 黑龙江
+> offer吸引力
 > …（答案因过长被截断）
 
 ## 10. RAG 中如何提高文档召回率
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 2566 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 2566 字
 > 来源：蚂蚁集团智能体与大模型应用一面；本轮追问：如果 RAG 检索时文档内明明存在目标内容但召回失败，你会怎么一步步排查定位问题？（[本轮追问](https://www.nowcoder.com/feed/main/detail/11e40634018b47a7974bf5c96605024c)）；[阳光电源 AI应用开发工程师 一面](https://www.nowcoder.com/feed/main/detail/122fd928ee824ed99c8f834233d1ac23)；[字节跳动Agent开发1面凉经](https://www.nowcoder.com/discuss/929406267141914624)；本轮追问：RAG 可以使用哪些召回方式？ / 如何保证 RAG 召回结果的准确度？ / 如何通过 Query Rewrite、调整 TopK、替换模型等方式优化召回？（[字节 aime 一面 9.10](https://www.nowcoder.com/feed/main/detail/ed5e9d17f26e489da94afbf1241b885e)）；[九方智投 一面凉经](https://www.nowcoder.com/feed/main/detail/92efed84eb68493d82132e03b7e43ae0)；[小红书 Product Engineer（AI与全栈方向）-社区工程 一面面经](https://www.nowcoder.com/feed/main/detail/70ad5ead2f784676b0b399eab877d3d4)；本轮追问：最初测召回时，20条召回结果里会漏掉正确的文档片段，当时你们是怎么一步步排查定位出漏召的根本原因的？（[27秋招-恒生电子AI面试-AI应用开发岗-26.9.23](https://www.nowcoder.com/feed/main/detail/724b6bc0f02b42e58ff7397be51df3b5)）；本轮追问：RAG 的召回率一般从哪些角度提升？父子文档索引解决什么问题？（[字节 AI Agent 开发 一面（抖音电商 · 一面掉池子里面了）](https://www.nowcoder.com/discuss/932407145864130560)）；[度小满 - AI 全栈研发 - 三面](https://www.nowcoder.com/feed/main/detail/e98c29d76e854e2bbd1b40731d6ce715)；[美团一面全栈开发日常实习面经](https://www.nowcoder.com/feed/main/detail/95e9fc44397d4118ba3946ef0d33b6da)
 
 **新手答**：“换更好的 Embedding 模型。”
 **高手答**：
+
 召回率低意味着**正确文档没有进入候选集**——模型连看到正确答案的机会都没有。提升召回率要从离线和在线两端同时入手：
+
 **离线端——提升文档的“可被检索性”**：
 
 1. **Chunk 策略优化**：
@@ -842,17 +861,19 @@ Ignatius_2...：二面还要求读框架源码，滴滴这个岗门槛不低
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`  
+> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`
 > …（答案因过长被截断）
 
 ## 11. 如何系统性提升 RAG 的检索相关度与生成效果
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 2255 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 2255 字
 > 来源：快手 AI Agent 开发一面【[抖音电商Agent全栈开发工程师一面](https://www.nowcoder.com/discuss/925066865183858688)追问：底层检索做了哪些提升？】；[本轮来源](https://www.nowcoder.com/feed/main/detail/08b8ba3555674c7b9d1de6c7d68c9b9d)；[本轮来源](https://www.nowcoder.com/feed/main/detail/8f0f005a1f7a48958ac5f07bea3c5d88)；本轮追问：RAG 怎么做的？针对 RAG 做了哪些优化？如果继续改进还有哪些措施？（[cvte应用软件开发一面](https://www.nowcoder.com/feed/main/detail/c2155d2308de452c8a6e3cf2bbb482f3)）；本轮追问：检索后的重排是怎么做的？（[字节 Agent 秋招二面](https://www.nowcoder.com/discuss/932657562825027584)）；本轮追问：如果最初的检索方向走偏了，系统有哪些机制能把它拉回来？（[9.20 汇川技术 数字化全栈工程师 一面](https://www.nowcoder.com/feed/main/detail/28032c48a90c4f69827704deb3fae34c)）
 
 **新手答**：“换更好的 Embedding 模型。”
 **高手答**：
+
 优化要分**检索阶段**和**生成阶段**，两者瓶颈不同、手段不同：
+
 **检索阶段优化（提升相关度）**：
 
 | 优化方向 | 具体手段 | 预期效果 |
@@ -905,11 +926,11 @@ Ignatius_2...：二面还要求读框架源码，滴滴这个岗门槛不低
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`  
-> 来源：快手 AI Agent 开发一面【[抖音电商Agent全栈开发工程师一面](https://www.nowcoder.com/discuss/925066865183858688)追问：底层检索做了哪些提升？】；[本轮来源](https://www.nowcoder.com/feed/main/detail/08b8ba3555674c7b9d1de6c7d68c9b9d)；[本轮来源](https://www.nowcoder.com/feed/main/detail/8f0f005a1f7a48958ac5f07bea3c5d88)；本轮追问：RAG 怎么做的？针对 RAG 做了哪些优化？如果继续改进还有哪些措施？（[cvte应用软件开发一面](https://www.nowcoder.com/feed/main/detail/c2155d2308de452c8a6e3cf2bbb482f3)）；本轮追问：检索后的重排是怎么做的？（[字节 Agent 秋招二面](https://www.nowcoder.com/discuss/932657562825027584)）；本轮追问：如果最初的检索方向走偏了，系统有哪些机制能把它拉回来？（[9.20 汇川技术 数字化全栈工程师 一面](https://www.nowcoder.com/feed/main/detail/28032c48a90c4f69827704deb3fae34c)）  
-> **新手答**：“换更好的 Embedding 模型。”  
-> **高手答**：  
-> 优化要分**检索阶段**和**生成阶段**，两者瓶颈不同、手段不同：  
+> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`
+> 来源：快手 AI Agent 开发一面【[抖音电商Agent全栈开发工程师一面](https://www.nowcoder.com/discuss/925066865183858688)追问：底层检索做了哪些提升？】；[本轮来源](https://www.nowcoder.com/feed/main/detail/08b8ba3555674c7b9d1de6c7d68c9b9d)；[本轮来源](https://www.nowcoder.com/feed/main/detail/8f0f005a1f7a48958ac5f07bea3c5d88)；本轮追问：RAG 怎么做的？针对 RAG 做了哪些优化？如果继续改进还有哪些措施？（[cvte应用软件开发一面](https://www.nowcoder.com/feed/main/detail/c2155d2308de452c8a6e3cf2bbb482f3)）；本轮追问：检索后的重排是怎么做的？（[字节 Agent 秋招二面](https://www.nowcoder.com/discuss/932657562825027584)）；本轮追问：如果最初的检索方向走偏了，系统有哪些机制能把它拉回来？（[9.20 汇川技术 数字化全栈工程师 一面](https://www.nowcoder.com/feed/main/detail/28032c48a90c4f69827704deb3fae34c)）
+> **新手答**：“换更好的 Embedding 模型。”
+> **高手答**：
+> 优化要分**检索阶段**和**生成阶段**，两者瓶颈不同、手段不同：
 > **检索阶段优化（提升相关度）**：
 
 | 优化方向 | 具体手段 | 预期效果 |
@@ -920,12 +941,14 @@ Ignatius_2...：二面还要求读框架源码，滴滴这个岗门槛不低
 
 ## 12. 为什么在复杂的 Agent 闭环场景中，仅靠 RAG 无法彻底解决幻觉问题
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 2168 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 2168 字
 > 来源：淘天 AI Agent 一面 【腾讯金融科技一面追问：知识库无内容但模型输出正确时的信任边界】；本轮追问：输出不按约定输出、幻觉和降级检索之间是什么因果关系？（[本轮追问](https://www.nowcoder.com/feed/main/detail/fbd28b541e1b4f498a58e84efb7314cf)）
 
 **新手答**：“加了 RAG 就不会幻觉了。”
 **高手答**：
+
 RAG 解决的是幻觉的**一个来源**：知识空白——模型不知道答案，所以编造一个。有了 RAG，模型至少有参考材料可以依据。但 RAG 本身会**引入新的幻觉类型**，而且 Agent 场景下还有 RAG 根本覆盖不到的幻觉。
+
 **RAG 引入的新幻觉类型**：
 
 | 幻觉类型 | 表现 | 根因 |
@@ -957,6 +980,7 @@ flowchart TB
 3. **状态幻觉**：模型“记住”了当前对话中从未出现过的信息——来自训练数据的记忆和当前上下文混淆，产生虚假的“回忆”。
 
 **为什么 RAG 是必要但不充分的**：
+
 RAG 是防幻觉的一层防线，但只是一层。完整的防幻觉体系需要多层叠加：
 
 ```Plaintext
@@ -972,6 +996,7 @@ RAG 是防幻觉的一层防线，但只是一层。完整的防幻觉体系需�
 每层解决一类幻觉，单独任何一层都不够。
 **差距在哪**：新手以为 RAG 是银弹——加了就不幻觉了。高手理解 RAG 只解决知识空白幻觉这一种，且 RAG 本身会引入检索失败、忠实度失败、合成幻觉、上下文溢出四种新问题。更关键的是，Agent 场景下的工具幻觉、规划幻觉和状态幻觉是 RAG 根本覆盖不到的。面试官考的是你对幻觉问题的全面认知——不是“知道 RAG 能防幻觉”，而是“知道 RAG 防不了什么”。
 **追问：从数据、检索、生成三个方面，系统性降低 Agent 幻觉的具体手段？**
+
 上面讲了 RAG 的局限，这道追问要求给出**全链路的降幻觉方案**：
 
 | 阶段 | 手段 | 原理 | 实操要点 |
@@ -982,11 +1007,11 @@ RAG 是防幻觉的一层防线，但只是一层。完整的防幻觉体系需�
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：淘天 AI Agent 一面 【腾讯金融科技一面追问：知识库无内容但模型输出正确时的信任边界】；本轮追问：输出不按约定输出、幻觉和降级检索之间是什么因果关系？（[本轮追问](https://www.nowcoder.com/feed/main/detail/fbd28b541e1b4f498a58e84efb7314cf)）  
-> **新手答**：“加了 RAG 就不会幻觉了。”  
-> **高手答**：  
-> RAG 解决的是幻觉的**一个来源**：知识空白——模型不知道答案，所以编造一个。有了 RAG，模型至少有参考材料可以依据。但 RAG 本身会**引入新的幻觉类型**，而且 Agent 场景下还有 RAG 根本覆盖不到的幻觉。  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：淘天 AI Agent 一面 【腾讯金融科技一面追问：知识库无内容但模型输出正确时的信任边界】；本轮追问：输出不按约定输出、幻觉和降级检索之间是什么因果关系？（[本轮追问](https://www.nowcoder.com/feed/main/detail/fbd28b541e1b4f498a58e84efb7314cf)）
+> **新手答**：“加了 RAG 就不会幻觉了。”
+> **高手答**：
+> RAG 解决的是幻觉的**一个来源**：知识空白——模型不知道答案，所以编造一个。有了 RAG，模型至少有参考材料可以依据。但 RAG 本身会**引入新的幻觉类型**，而且 Agent 场景下还有 RAG 根本覆盖不到的幻觉。
 > **RAG 引入的新幻觉类型**：
 
 | 幻觉类型 | 表现 | 根因 |
@@ -1002,17 +1027,19 @@ RAG 是防幻觉的一层防线，但只是一层。完整的防幻觉体系需�
 2. **规划幻觉**：模型生成看似合理但实际不可执行的计划——步骤之间存在循环依赖、某个步骤依赖了不存在的前置条件、或者计划的步骤顺序违反了业务约束。
 3. **状态幻觉**：模型“记住”了当前对话中从未出现过的信息——来自训练数据的记忆和当前上下文混淆，产生虚假的“回忆”。
 
-> **为什么 RAG 是必要但不充分的**：  
+> **为什么 RAG 是必要但不充分的**：
 > …（答案因过长被截断）
 
 ## 13. PDF 解析用什么工具？Layout-aware Parsing 是怎么做的
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 2131 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 2131 字
 > 来源：腾讯 AI 应用开发二面；本轮追问：PDF转写从31分钟优化到2.5分钟，怎么做的？（[本轮追问](https://www.nowcoder.com/discuss/926539013991796736)）；本轮追问：你的 Agent 在实现文件解析方面做了哪些优化，图表解析有什么优化思路？（[本轮追问](https://www.nowcoder.com/feed/main/detail/439125efe93b460baea2f71a5d454650)）；本轮追问：目前你的 RAG 项目可以读取哪些文件？可以读取 PDF 和 PPT 吗？（[本轮追问](https://www.nowcoder.com/feed/main/detail/a8854ce3fa4b45cb8d73ec92c798a63b)）；[阳光电源 AI应用开发工程师 一面](https://www.nowcoder.com/feed/main/detail/122fd928ee824ed99c8f834233d1ac23)；本轮追问：RAG中PDF从上传到最终召回经历哪些阶段？（[字节全栈一面](https://www.nowcoder.com/feed/main/detail/a01aeac81ad342d88252f899c47f2dc4)）；本轮追问：怎么解决文档解析出错的问题？（[拼多多 agent 一面凉经](https://www.nowcoder.com/feed/main/detail/4dd4b979b1f74625aaef3e7b975142ba)）；[经纬恒润ai应用开发一面面经](https://www.nowcoder.com/feed/main/detail/32d60ac358504e86aab2d634a15b996b)；[合肥某头部企业软件开发实习生面试问题汇总（时长1个小时）](https://www.nowcoder.com/feed/main/detail/d2c3a96201704d98b060db827c0ca808)
 
 **新手答**：“用 PyPDF 读文本就行。”
 **高手答**：
+
 PyPDF 只能提取纯文本流，**完全丢失版面布局信息**——表格变成散乱的文字、双栏论文的左右栏被混在一起、图片标注和正文混淆。RAG 的质量上限取决于解析质量，解析错了后面全链路都救不回来。
+
 **主流 PDF 解析工具对比**：
 
 | 工具 | 原理 | 优势 | 劣势 | 适合场景 |
@@ -1043,18 +1070,20 @@ flowchart LR
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`  
-> 来源：腾讯 AI 应用开发二面；本轮追问：PDF转写从31分钟优化到2.5分钟，怎么做的？（[本轮追问](https://www.nowcoder.com/discuss/926539013991796736)）；本轮追问：你的 Agent 在实现文件解析方面做了哪些优化，图表解析有什么优化思路？（[本轮追问](https://www.nowcoder.com/feed/main/detail/439125efe93b460baea2f71a5d454650)）；本轮追问：目前你的 RAG 项目可以读取哪些文件？可以读取 PDF 和 PPT 吗？（[本轮追问](https://www.nowcoder.com/feed/main/detail/a8854ce3fa4b45cb8d73ec92c798a63b)）；[阳光电源 AI应用开发工程师 一面](https://www.nowcoder.com/feed/main/detail/122fd928ee824ed99c8f834233d1ac23)；本轮追问：RAG中PDF从上传到最终召回经历哪些阶段？（[字节全栈一面](https://www.nowcoder.com/feed/main/detail/a01aeac81ad342d88252f899c47f2dc4)）；本轮追问：怎么解决文档解析出错的问题？（[拼多多 agent 一面凉经](https://www.nowcoder.com/feed/main/detail/4dd4b979b1f74625aaef3e7b975142ba)）；[经纬恒润ai应用开发一面面经](https://www.nowcoder.com/feed/main/detail/32d60ac358504e86aab2d634a15b996b)；[合肥某头部企业软件开发实习生面试问题汇总（时长1个小时）](https://www.nowcoder.com/feed/main/detail/d2c3a96201704d98b060db827c0ca808)  
+> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`
+> 来源：腾讯 AI 应用开发二面；本轮追问：PDF转写从31分钟优化到2.5分钟，怎么做的？（[本轮追问](https://www.nowcoder.com/discuss/926539013991796736)）；本轮追问：你的 Agent 在实现文件解析方面做了哪些优化，图表解析有什么优化思路？（[本轮追问](https://www.nowcoder.com/feed/main/detail/439125efe93b460baea2f71a5d454650)）；本轮追问：目前你的 RAG 项目可以读取哪些文件？可以读取 PDF 和 PPT 吗？（[本轮追问](https://www.nowcoder.com/feed/main/detail/a8854ce3fa4b45cb8d73ec92c798a63b)）；[阳光电源 AI应用开发工程师 一面](https://www.nowcoder.com/feed/main/detail/122fd928ee824ed99c8f834233d1ac23)；本轮追问：RAG中PDF从上传到最终召回经历哪些阶段？（[字节全栈一面](https://www.nowcoder.com/feed/main/detail/a01aeac81ad342d88252f899c47f2dc4)）；本轮追问：怎么解决文档解析出错的问题？（[拼多多 agent 一面凉经](https://www.nowcoder.com/feed/main/detail/4dd4b979b1f74625aaef3e7b975142ba)）；[经纬恒润ai应用开发一面面经](https://www.nowcoder.com/feed/main/detail/32d60ac358504e86aab2d634a15b996b)；[合肥某头部企业软件开发实习生面试问题汇总（时长1个小时）](https://www.nowcoder.com/feed/main/detail/d2c3a96201704d98b060db827c0ca808)
 > …（答案因过长被截断）
 
 ## 14. 向量数据库怎么选型？不同规模下该用什么方案
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 2031 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 2031 字
 > 来源：阿里国际 AI 应用研发二面 【淘天Agent开发追问：为什么选 pgvector 而不是其他向量数据库】；[中兴软开一面](https://www.nowcoder.com/feed/main/detail/0b39815babfb47108464ffabdf929eba)；[钉钉一面](https://www.nowcoder.com/discuss/923765750446202880)；本轮追问：对于百万级、千万级更大规模的知识库，这类检索方案你有什么了解？（[本轮追问](https://www.nowcoder.com/feed/main/detail/6a241d73effc4540a857a752d987a6f8)）；本轮追问：Qdrant向量数据库特点及选型理由？（[本轮追问](https://www.nowcoder.com/feed/main/detail/9908477cdd4041fabacbfbf02febb13c)）；本轮追问：Embedding 模型和向量数据库是如何选择的？（[本轮追问](https://www.nowcoder.com/feed/main/detail/ed25d2f60ddc4436b0139a7c52e62a61)）；本轮追问：为什么用 Milvus 向量数据库？（[cherrystudio面试](https://www.nowcoder.com/feed/main/detail/84ecd256fe4d4a1597a0f29f18f853fb)）；本轮追问：现在 Milvus 里有一千亿个向量，你怎么设计索引？（[奇怪の字节二面面经（大概率凉经）](https://www.nowcoder.com/feed/main/detail/bcf0b8497fcb4982b2292cafbcb08d69)）
 
 **新手答**：“用 Milvus 就行。”
 **高手答**：
+
 向量数据库的选型不是“挑一个最有名的”，而是**按数据规模分层选择，再根据业务需求做筛选**。
+
 **按数据规模分层推荐**：
 **小规模（< 10 万条向量）**：pgvector / SQLite-VSS
 直接在现有关系型数据库上加向量扩展。运维成本几乎为零，不需要额外部署服务。对于早期项目和 PoC 阶段完全够用。
@@ -1062,6 +1091,7 @@ flowchart LR
 需要专用的向量数据库。这个量级对索引类型（HNSW / IVF）、过滤能力、持久化都有要求。这三个都支持元数据过滤，且社区活跃、文档完善。
 **大规模（1000 万条以上）**：Milvus 集群 / Pinecone / Zilliz Cloud
 需要分布式架构和水平扩展能力。Milvus 集群支持多副本和分片；Pinecone 和 Zilliz Cloud 是全托管服务，运维成本低但按量计费。
+
 **选型维度对比**：
 
 | 选型维度 | 关键问题 | 影响选择 |
@@ -1080,22 +1110,24 @@ flowchart LR
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`  
-> 来源：阿里国际 AI 应用研发二面 【淘天Agent开发追问：为什么选 pgvector 而不是其他向量数据库】；[中兴软开一面](https://www.nowcoder.com/feed/main/detail/0b39815babfb47108464ffabdf929eba)；[钉钉一面](https://www.nowcoder.com/discuss/923765750446202880)；本轮追问：对于百万级、千万级更大规模的知识库，这类检索方案你有什么了解？（[本轮追问](https://www.nowcoder.com/feed/main/detail/6a241d73effc4540a857a752d987a6f8)）；本轮追问：Qdrant向量数据库特点及选型理由？（[本轮追问](https://www.nowcoder.com/feed/main/detail/9908477cdd4041fabacbfbf02febb13c)）；本轮追问：Embedding 模型和向量数据库是如何选择的？（[本轮追问](https://www.nowcoder.com/feed/main/detail/ed25d2f60ddc4436b0139a7c52e62a61)）；本轮追问：为什么用 Milvus 向量数据库？（[cherrystudio面试](https://www.nowcoder.com/feed/main/detail/84ecd256fe4d4a1597a0f29f18f853fb)）；本轮追问：现在 Milvus 里有一千亿个向量，你怎么设计索引？（[奇怪の字节二面面经（大概率凉经）](https://www.nowcoder.com/feed/main/detail/bcf0b8497fcb4982b2292cafbcb08d69)）  
-> **新手答**：“用 Milvus 就行。”  
-> **高手答**：  
-> 向量数据库的选型不是“挑一个最有名的”，而是**按数据规模分层选择，再根据业务需求做筛选**。  
-> **按数据规模分层推荐**：  
+> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`
+> 来源：阿里国际 AI 应用研发二面 【淘天Agent开发追问：为什么选 pgvector 而不是其他向量数据库】；[中兴软开一面](https://www.nowcoder.com/feed/main/detail/0b39815babfb47108464ffabdf929eba)；[钉钉一面](https://www.nowcoder.com/discuss/923765750446202880)；本轮追问：对于百万级、千万级更大规模的知识库，这类检索方案你有什么了解？（[本轮追问](https://www.nowcoder.com/feed/main/detail/6a241d73effc4540a857a752d987a6f8)）；本轮追问：Qdrant向量数据库特点及选型理由？（[本轮追问](https://www.nowcoder.com/feed/main/detail/9908477cdd4041fabacbfbf02febb13c)）；本轮追问：Embedding 模型和向量数据库是如何选择的？（[本轮追问](https://www.nowcoder.com/feed/main/detail/ed25d2f60ddc4436b0139a7c52e62a61)）；本轮追问：为什么用 Milvus 向量数据库？（[cherrystudio面试](https://www.nowcoder.com/feed/main/detail/84ecd256fe4d4a1597a0f29f18f853fb)）；本轮追问：现在 Milvus 里有一千亿个向量，你怎么设计索引？（[奇怪の字节二面面经（大概率凉经）](https://www.nowcoder.com/feed/main/detail/bcf0b8497fcb4982b2292cafbcb08d69)）
+> **新手答**：“用 Milvus 就行。”
+> **高手答**：
+> 向量数据库的选型不是“挑一个最有名的”，而是**按数据规模分层选择，再根据业务需求做筛选**。
+> **按数据规模分层推荐**：
 > …（答案因过长被截断）
 
 ## 15. RAG 架构与模型微调（Fine-tuning）相比，各自的适用场景和优缺点是什么
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 1981 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 1981 字
 > 来源：字节后端 Agent 开发二面 【淘天转正实习一面追问：预训练语料已包含相关知识为什么还要RAG】【[字节二面（Trae）](https://www.nowcoder.com/discuss/924821959647440896)追问：RAG 主要用来做什么？】；本轮追问：你做过多模态大模型微调，什么场景下需要做模型微调？微调可以解决什么问题？（[本轮追问](https://www.nowcoder.com/feed/main/detail/ac25d49b0692473c8f65654adda82b9b)）；[滴滴一些面经合集（算法）](https://www.nowcoder.com/feed/main/detail/37cae17c5f2a49ee81375721f53bbf9b)；[帆软终面-人生最烂的面试体验](https://www.nowcoder.com/feed/main/detail/d9692bcb798a4574a3d9abd2b82caff2)；本轮追问：rag是什么，具体场景有哪些，如何分片（[赛诺贝斯 面经 一面过 笔试过 hc无](https://www.nowcoder.com/discuss/930126120177926144)）；[美团agent一面](https://www.nowcoder.com/feed/main/detail/554bdcc695ae42f8b0d78e3c44dd17d5)；本轮追问：RAG、传统检索+生成、微调三种方案的本质区别是什么？分别在什么场景下选用？（[27秋招-恒生电子AI面试-AI应用开发岗-26.9.23](https://www.nowcoder.com/feed/main/detail/724b6bc0f02b42e58ff7397be51df3b5)）；[0924恒生电子｜AI 应用开发工程师 ｜AI面](https://www.nowcoder.com/feed/main/detail/5e0a75e9cf4941a9861b1948fb7f4e60)
 
 **新手答**：“RAG 不需要训练，Fine-tuning 效果更好。”
 **高手答**：
+
 这两种方案不是互斥的，而是解决**不同类型知识注入问题**的工具。核心判断框架：
+
 **RAG 本质是「外挂知识」——检索时注入**
 
 | 维度 | RAG |
@@ -1139,6 +1171,6 @@ flowchart TD
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`  
-> 来源：字节后端 Agent 开发二面 【淘天转正实习一面追问：预训练语料已包含相关知识为什么还要RAG】【[字节二面（Trae）](https://www.nowcoder.com/discuss/924821959647440896)追问：RAG 主要用来做什么？】；本轮追问：你做过多模态大模型微调，什么场景下需要做模型微调？微调可以解决什么问题？（[本轮追问](https://www.nowcoder.com/feed/main/detail/ac25d49b0692473c8f65654adda82b9b)）；[滴滴一些面经合集（算法）](https://www.nowcoder.com/feed/main/detail/37cae17c5f2a49ee81375721f53bbf9b)；[帆软终面-人生最烂的面试体验](https://www.nowcoder.com/feed/main/detail/d9692bcb798a4574a3d9abd2b82caff2)；本轮追问：rag是什么，具体场景有哪些，如何分片（[赛诺贝斯 面经 一面过 笔试过 hc无](https://www.nowcoder.com/discuss/930126120177926144)）；[美团agent一面](https://www.nowcoder.com/feed/main/detail/554bdcc695ae42f8b0d78e3c44dd17d5)；本轮追问：RAG、传统检索+生成、微调三种方案的本质区别是什么？分别在什么场景下选用？（[27秋招-恒生电子AI面试-AI应用开发岗-26.9.23](https://www.nowcoder.com/feed/main/detail/724b6bc0f02b42e58ff7397be51df3b5)）；[0924恒生电子｜AI 应用开发工程师 ｜AI面](https://www.nowcoder.com/feed/main/detail/5e0a75e9cf4941a9861b1948fb7f4e60)  
+> 来源 `zero2Agent/publish-pdf/staging/09-rag-retrieval.md`
+> 来源：字节后端 Agent 开发二面 【淘天转正实习一面追问：预训练语料已包含相关知识为什么还要RAG】【[字节二面（Trae）](https://www.nowcoder.com/discuss/924821959647440896)追问：RAG 主要用来做什么？】；本轮追问：你做过多模态大模型微调，什么场景下需要做模型微调？微调可以解决什么问题？（[本轮追问](https://www.nowcoder.com/feed/main/detail/ac25d49b0692473c8f65654adda82b9b)）；[滴滴一些面经合集（算法）](https://www.nowcoder.com/feed/main/detail/37cae17c5f2a49ee81375721f53bbf9b)；[帆软终面-人生最烂的面试体验](https://www.nowcoder.com/feed/main/detail/d9692bcb798a4574a3d9abd2b82caff2)；本轮追问：rag是什么，具体场景有哪些，如何分片（[赛诺贝斯 面经 一面过 笔试过 hc无](https://www.nowcoder.com/discuss/930126120177926144)）；[美团agent一面](https://www.nowcoder.com/feed/main/detail/554bdcc695ae42f8b0d78e3c44dd17d5)；本轮追问：RAG、传统检索+生成、微调三种方案的本质区别是什么？分别在什么场景下选用？（[27秋招-恒生电子AI面试-AI应用开发岗-26.9.23](https://www.nowcoder.com/feed/main/detail/724b6bc0f02b42e58ff7397be51df3b5)）；[0924恒生电子｜AI 应用开发工程师 ｜AI面](https://www.nowcoder.com/feed/main/detail/5e0a75e9cf4941a9861b1948fb7f4e60)
 > …（答案因过长被截断）

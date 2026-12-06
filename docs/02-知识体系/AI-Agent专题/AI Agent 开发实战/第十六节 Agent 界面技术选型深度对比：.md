@@ -30,6 +30,7 @@ A2UI 和 AG-UI 天然互补，可以组合使用。Vercel 正在向 A2UI 支持�
 ## Agent 界面问题
 
 传统软件从应用状态渲染 UI。而 Agent 驱动的应用引入了一种根本不同的范式：**由 Agent 自身决定展示什么 UI**。天气 Agent 不只是返回文字——它生成温度图表。机票 Agent 不只是描述可选航班——它渲染一张可操作的选择卡片。
+
 这意味着 Agent 需要一种方式来表达 UI 意图，这种方式比纯文本更丰富，但比执行任意代码更安全。三种方案各自反映了关于"渲染决策应该放在哪里"的不同哲学：
 ![图片展示了Agent表达UI意图的三种方案。Agent产生UI意图后，通过三种方式处理：A2UI采用声明式JSON，客户端原生渲染；AG-UI使用事件流，客户端解释事件；Vercel RSC以服务器JSX，客户端激活React树。该图与上下文紧密相关，直观呈现了文档中提到的三种方案在表达UI意图时的不同处理方式，帮助理解Agent界面技术选型时关于“渲染决策应该放在哪里”的不同哲学。](images/FUikbysRFoc5vNxH7KOcFywfnUf.webp)
 如果你对更广泛的 Agent 架构还不太熟悉，可以阅读我们的 [2026 AI Agent 框架对比](https://qubittool.com/zh/blog/ai-agent-framework-comparison-2026)，了解位于这些 UI 协议之上的后端编排层。
@@ -99,16 +100,19 @@ typescript
 ### A2UI：传输无关的渲染
 
 A2UI 的架构刻意做了分层。Agent 生成一份符合 A2UI 规范的 JSON 文档。这份 JSON 可以通过任何传输方式发送——HTTP、WebSocket、AG-UI 事件流，甚至 [MCP](https://qubittool.com/zh/glossary/mcp) 工具响应。客户端渲染器是一个平台特定的库，将 A2UI 组件类型映射为原生控件。
+
 这种传输无关的设计意味着 A2UI 同样适用于 React Web 应用、基于 SwiftUI 的 iOS 原生应用或使用 Jetpack Compose 的 Android 应用。同一份 Agent 输出在任何平台都能原生渲染。更多细节可参阅我们的 [A2UI 协议深度解析](https://qubittool.com/zh/blog/a2ui-protocol-deep-dive-agent-native-ui)。
 
 ### AG-UI：结构化事件流
 
 AG-UI 定义了精确的事件生命周期。一次运行以 `RUN_STARTED` 开始，经过 `TEXT_MESSAGE_*` 和 `TOOL_CALL_*` 事件，包含用于共享状态同步的 `STATE_DELTA`，最终以 `RUN_FINISHED` 结束。这种结构为前端提供了对渐进式渲染、加载状态和错误处理的细粒度控制。
+
 该协议同时支持服务端到客户端的流式推送和客户端到服务端的消息（用户中断、确认），实现了真正的双向通信。这对于需要人工介入的[智能体工作流](https://qubittool.com/zh/glossary/agentic-workflow)至关重要——用户可能需要审批工具执行或在流式过程中提供输入。
 
 ### Vercel RSC：服务端组件生成
 
 Vercel 的方案利用 React Server Components 模糊了数据获取与渲染之间的边界。当大模型调用工具时，对应的服务端函数可以访问数据库、API 和密钥，然后返回完全渲染好的组件。客户端接收到序列化的 React 树，无需原始数据即可完成水合。
+
 对于单服务器架构而言，这很优雅。但它带来了紧耦合：渲染逻辑必须在 Node.js RSC 环境中执行，客户端必须是 React，服务端必须受信任（因为它会根据大模型的工具调用执行任意代码）。
 
 ## 全维度对比
@@ -122,6 +126,7 @@ Vercel 的方案利用 React Server Components 模糊了数据获取与渲染之
 ### A2UI：数据与代码分离
 
 A2UI 的安全模型是结构性的。JSON 载荷只包含组件描述（数据），绝不包含可执行代码。客户端渲染器拥有一个有限的组件类型目录。如果 Agent 发出 `{ "type": "evil_script", "code": "..." }`，渲染器会直接忽略它。
+
 这使得 A2UI 成为唯一可以安全渲染来自**不受信任的远程 Agent** UI 的方案。在通过 [A2A（Agent-to-Agent）](https://qubittool.com/zh/blog/multi-agent-system-complete-guide)通信编排的[多 Agent](https://qubittool.com/zh/glossary/multi-agent) 系统中，运行在第三方服务器上的子 Agent 可以向宿主应用发送 A2UI 载荷，完全没有代码注入风险。
 code
 
@@ -144,13 +149,16 @@ AG-UI 的安全性取决于解释事件的应用代码。协议本身只是传�
 ## 跨平台与多 Agent 支持
 
 跨平台支持是 A2UI 架构优势最具决定性的地方。考虑一个[多 Agent](https://qubittool.com/zh/glossary/multi-agent) 旅行规划系统：
+
 每个远程 Agent 产出 A2UI JSON。宿主 Agent 将它们组合成统一布局。平台特定的渲染器展示原生控件——`card` 在 React 中变成 `<Card>`，在 SwiftUI 中变成 `CardView`，在 Jetpack Compose 中变成 `Card` 可组合函数。
+
 试想用 Vercel RSC 实现同样的效果：你需要为每个 Agent 部署一个 Next.js 服务器，并且所有客户端都必须是 React。仅用 AG-UI 的话，你需要自行定义 UI 格式。A2UI 格式 + AG-UI 传输 + 原生渲染器的组合，正是生态正在收敛的架构方向。
 ![图片展示了涉及多Agent和不同渲染器的架构流程。用户与Host Agent交互，Host Agent向Flight Agent - Remote、Hotel Agent - Remote、Restaurant Agent - Local等发送A2UI JSON格式信息。同时，Host Agent生成Composed A2UI，分别传输给Web Renderer - React、Mobile Renderer - SwiftUI、Desktop Renderer - Electron 。这与上下文内容相关，展示了A2UI格式+AG-UI传输+原生渲染器组合的架构方向，体现了跨平台与多Agent支持的情况。](images/FHa5b9feToqiohxNl8lcYwRXnqe.webp)
 
 ## 互补性洞察：A2UI + AG-UI
 
 最重要的认知是：**A2UI 和 AG-UI 不是竞争对手**。它们解决的是不同层面的问题：
+
 <sheet sheet-id="m8tdoQ" token="ZUUWs1TDph9L2itE5XecgrvfnRc"></sheet>
 CopilotKit 第一时间认识到了这一点，并提供了一流的 A2UI 集成。你可以直接创建一个同时使用两者的项目：
 bash
@@ -164,6 +172,7 @@ npx copilotkit@latest create my-app --framework a2ui
 组合架构如下所示：
 ![图片展示了A2UI架构中Agent与Client App交互的流程。Agent Backend发出TOOL_CALL_START、TOOL_CALL_ARGS（A2UI JSON）等指令，经AG-UI Transport传递，Client App解析A2UI JSON生成原生组件树，用户与渲染UI交互，产生用户动作事件，再经AG-UI Transport传回Agent Backend，完成循环。此图与上下文紧密相关，直观呈现了上下文所述的架构中Agent与Client App交互的具体步骤。](images/UAKebbXNgowLASxA4hLczbXrnUg.webp)
 在这个架构中，Agent 将 A2UI JSON 作为工具调用的参数发出。AG-UI 以流式增量的方式将工具调用事件传输到前端。前端提取 A2UI 载荷并传递给平台特定的渲染器。用户交互通过 AG-UI 事件反向传回 Agent。
+
 这不是理论构想——这正是 CopilotKit 的 A2UI 集成在生产中的工作方式。
 
 ## 如何选择？
@@ -210,6 +219,7 @@ Agent UI 领域正在快速融合。多个信号表明 A2UI 正在成为通用�
 **AWS Bedrock AgentCore。** Amazon 的 AgentCore 基础设施支持多种 Agent 协议，其设计是 UI 格式无关的——天然适合 A2UI 的传输无关设计。
 **Google 的支持。** A2UI 源自 Google 的 DeepMind 和 Flutter 团队，在 A2A（Agent-to-Agent）协议规范中有交叉引用。Google 的多平台基因（Android、Web、Flutter、Fuchsia）使跨平台 UI 格式成为其战略优先事项。
 趋势已经明朗：**A2UI 作为格式标准，AG-UI 作为传输选项之一，平台特定渲染器负责最后一公里**。Vercel AI SDK 大概率会原生支持 A2UI，而非继续推进 React 独占方案。
+
 要深入了解 [MCP](https://qubittool.com/zh/glossary/mcp) 如何作为这些 UI 协议之下的工具与上下文层融入这个不断演进的生态，请参阅我们的 [MCP 协议完整指南](https://qubittool.com/zh/blog/mcp-protocol-complete-guide)。
 
 ## 常见问题 (FAQ)
@@ -246,7 +256,9 @@ Vercel 已发布基于 Zod Schema 的 json-renderer 概念验证项目，支持 
 ## 总结
 
 Agent UI 问题包含三个层面——格式、传输和渲染——三种主流方案各自解决了其中一个层面。A2UI 定义通用格式。AG-UI 定义实时传输。Vercel AI SDK RSC 提供 React 特定的渲染快捷方式。
+
 对于构建生产级[多 Agent](https://qubittool.com/zh/glossary/multi-agent) 系统、需要跨平台和跨信任边界工作的团队，**A2UI + AG-UI** 是应当采用的架构。对于完全在 Next.js 中工作且只有单个受信任 Agent 的团队，Vercel AI SDK UI 仍然是阻力最小的路径——但请关注 A2UI 集成即将登陆 SDK。
+
 融合正在发生。问题不在于*哪种*方案会赢——而在于生态多快能统一到结合三者优势的分层架构上。选择你的层，然后开始构建。
 
 ## 相关资源

@@ -343,3 +343,134 @@
   font-size: 0.72rem;
   line-height: 1.6;
 }
+
+/* ============ 速成路线悬浮导航 ============ */
+.route-bar {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 40;
+  width: 15rem;
+  max-height: 62vh;
+  overflow: auto;
+  background: var(--md-default-bg-color);
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .12);
+  font-size: 0.68rem;
+  transition: width .2s, max-height .2s;
+}
+/* 大屏时固定在右下角，默认折叠成一条，点开才展开 */
+@media screen and (min-width: 76.25em) {
+  .route-bar {
+    right: 1rem;
+    left: auto;
+    bottom: 1rem;
+    width: 15rem;
+  }
+  .route-bar:not(.is-open) {
+    width: 15rem;
+  }
+  .route-bar:not(.is-open) .route-bar__list { display: none; }
+  .route-bar:not(.is-open) .route-bar__actions { display: flex; }
+  .route-bar__head { cursor: pointer; }
+  .route-bar__toggle { display: block; }
+  /* 展开时才显示完整列表 */
+  .route-bar.is-open .route-bar__list { display: flex; }
+}
+.route-bar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .5rem .7rem;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+  background: var(--md-primary-fg-color--transparent, rgba(63,81,181,.06));
+  border-radius: 10px 10px 0 0;
+  position: sticky;
+  top: 0;
+  backdrop-filter: blur(4px);
+}
+.route-bar__name { font-weight: 600; color: var(--md-primary-fg-color); }
+.route-bar__step { color: var(--md-default-fg-color--light); font-size: .68rem; }
+
+.route-bar__list {
+  display: flex;
+  flex-direction: column;
+  padding: .4rem;
+  gap: .15rem;
+}
+.route-bar__node {
+  display: block;
+  padding: .32em .55em;
+  border-radius: 5px;
+  color: var(--md-default-fg-color);
+  text-decoration: none;
+  line-height: 1.4;
+  transition: background .15s;
+}
+.route-bar__node:hover { background: var(--md-default-fg-color--lightest); }
+.route-bar__node.is-done { color: var(--md-default-fg-color--lighter); }
+.route-bar__node.is-done::before { content: "✓ "; color: var(--md-primary-fg-color); }
+.route-bar__node.is-current {
+  background: var(--md-primary-fg-color);
+  color: #fff;
+  font-weight: 600;
+}
+
+.route-bar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  padding: .6rem .7rem .7rem;
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+  position: sticky;
+  bottom: 0;
+  background: var(--md-default-bg-color);
+}
+.route-bar__actions .md-button {
+  flex: 1 1 auto;
+  text-align: center;
+  margin: 0;
+}
+
+.route-bar__toggle {
+  display: none;
+  position: absolute;
+  top: .45rem;
+  right: .5rem;
+  border: none;
+  background: transparent;
+  color: var(--md-primary-fg-color);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: .1rem .3rem;
+}
+
+/* 折叠态 */
+.route-bar.is-mini .route-bar__list,
+.route-bar.is-mini .route-bar__actions { display: none; }
+.route-bar.is-mini { width: auto; }
+
+/* 移动端：默认折叠，点开全屏宽 */
+@media screen and (max-width: 76.1875em) {
+  .route-bar {
+    right: .6rem;
+    left: .6rem;
+    bottom: .6rem;
+    width: auto;
+    max-height: 55vh;
+  }
+  .route-bar__list,
+  .route-bar__actions { display: none; }
+  .route-bar.is-open .route-bar__list,
+  .route-bar.is-open .route-bar__actions { display: flex; }
+  .route-bar__toggle { display: block; }
+  .route-bar:not(.is-open) { width: auto; }
+  .route-bar:not(.is-open) .route-bar__head { border-radius: 10px; }
+}
+
+/* 为底部导航留出空间 */
+@media screen and (min-width: 76.25em) {
+  body { padding-bottom: 0; }
+}

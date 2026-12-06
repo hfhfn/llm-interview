@@ -5,6 +5,7 @@
 ## 简短回答
 
 持久化记忆使 Agent 能跨会话保留知识——用户下周回来时，Agent 仍记得之前的对话和偏好。核心架构是双层存储：短期记忆（上下文窗口）+ 长期记忆（外部持久存储）。
+
 实现方式包括：向量数据库（Chroma/Pinecone/Weaviate，用于语义检索历史）、结构化存储（Redis/PostgreSQL/MongoDB，用于精确查询用户数据）、图数据库（Neo4j/Neptune，用于实体关系追踪）。主流框架如 Mem0 提供了完整的记忆编排层，自动处理提取、存储、检索和遗忘。关键挑战是选择性存储——不是所有信息都值得记住，且需要遗忘机制防止记忆无限膨胀。
 
 ## 详细解析
@@ -168,6 +169,7 @@ class MemoryLifecycle:
 ### 用户偏好学习：从"记住事实"到"了解用户"
 
 前面的记忆生命周期解决的是"记什么、忘什么"，而用户偏好学习（User Preference Learning）更进一步——让 Agent 像人类助手一样"了解用户"：记住用户的习惯、风格偏好和工作方式，并在后续会话中自动适配。这是持久化记忆最高价值的应用场景之一。
+
 偏好的提取-存储-检索复用上文的记忆生命周期管线（提取 → 去重 → 衰减 → 整合），难点在于偏好自身的特性——它常是隐式的、且会随时间漂移：
 
 ```Python
@@ -262,8 +264,10 @@ class DynamicUserProfile:
 #### Memory-R1：用 RL 学习记忆操作策略
 
 前面所有的提取/更新/遗忘逻辑都是人工写死的规则。[Memory-R1](https://arxiv.org/abs/2508.19828) 把记忆管理建模为显式的动作空间，用强化学习训练 Memory Manager 学习最优操作策略：
+
 <sheet sheet-id="c0Xntb" token="RbFWsDNBdhFeJmtR6Ssc7cg4nhk"></sheet>
 其中 `NOOP` 尤为关键——它避免 Agent 对无信息量的对话强行写入噪声，是记忆库质量的"守门员"。Memory-R1 把 Memory Manager（学上述 4 个动作）和 Answer Agent（学检索与推理）联合训练，仅用 152 条训练样本即在多个长期记忆基准上超越 Mem0 等强基线。
+
 这印证了一个趋势：记忆管理的下一站不是更复杂的启发式规则，而是像 [#103 Agentic-RL 与 GRPO](https://github.com/BigKunLun/Agent-Interview-100/blob/main/06-planning-and-reasoning/103-agentic-rl-grpo.md) 那样用 RL 让 Agent 自己学会"记什么、改什么、忘什么"。偏好学习场景尤其受益——隐式偏好的归纳、进化偏好的漂移检测，本质上都是难以手写规则、适合 RL 优化的决策问题。
 
 ### 记忆检索优化策略

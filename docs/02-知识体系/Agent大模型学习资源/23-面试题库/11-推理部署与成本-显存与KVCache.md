@@ -2,17 +2,18 @@
 
 # 推理部署与成本 · 题库（显存与 KV Cache）
 
-> 本文件 **49 题**｜多来源命中 8 题｜有成型答案 27 题。  
-> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。  
+> 本文件 **49 题**｜多来源命中 8 题｜有成型答案 27 题。
+> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。
 > 全库题目导航见 题库总览，按主题整理的知识点见各主题目录下的 `知识点/`。
 
 ## 1. Agent 系统的缓存选型——本地缓存 vs Redis，怎么选
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 1789 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 1789 字
 > 来源：字节实习二面；本轮追问：如果没有 Redis，怎么设计缓存？使用什么数据结构？（[cvte应用软件开发一面](https://www.nowcoder.com/feed/main/detail/c2155d2308de452c8a6e3cf2bbb482f3)）；[小红书 Product Engineer（AI与全栈方向）-社区工程 一面面经](https://www.nowcoder.com/feed/main/detail/70ad5ead2f784676b0b399eab877d3d4)；本轮追问：集群部署后，本地缓存是否最终会覆盖大部分数据？ / 使用本地缓存对发布、冷启动和日常运维有什么影响？ / 本地缓存对 GC 和单实例内存的影响是多少？（[9.14字节推荐架构一面](https://www.nowcoder.com/feed/main/detail/467d01beed8a40b89ac414b90fc7fb85)）；本轮追问：Guava/Tair 两级缓存和 JVM 本地缓存解决什么业务问题，为什么需要？ / 通过广播更新 JVM 本地缓存靠谱吗？有没有其他方法？（[9.15科大讯飞AI应用一面](https://www.nowcoder.com/feed/main/detail/aece93373f9c47ea95c831aef6471886)）
 
 **新手答**：“数据量大用 Redis，小用本地缓存。”
 **高手答**：
+
 数据量只是一个维度。**选型的核心是根据一致性要求、访问模式和部署架构综合判断**：
 
 | 维度 | 本地缓存（Guava/Caffeine） | Redis |
@@ -31,6 +32,7 @@
 - **Token 消耗计数** → Redis。需要实时跨实例汇总，做预算熔断
 
 **二级缓存架构**：
+
 很多生产系统同时使用两者——本地缓存做 L1（减少网络 IO），Redis 做 L2（保证一致性）：
 
 ```Plaintext
@@ -54,10 +56,10 @@
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/07-engineering-pitfalls.md`  
-> 来源：字节实习二面；本轮追问：如果没有 Redis，怎么设计缓存？使用什么数据结构？（[cvte应用软件开发一面](https://www.nowcoder.com/feed/main/detail/c2155d2308de452c8a6e3cf2bbb482f3)）；[小红书 Product Engineer（AI与全栈方向）-社区工程 一面面经](https://www.nowcoder.com/feed/main/detail/70ad5ead2f784676b0b399eab877d3d4)；本轮追问：集群部署后，本地缓存是否最终会覆盖大部分数据？ / 使用本地缓存对发布、冷启动和日常运维有什么影响？ / 本地缓存对 GC 和单实例内存的影响是多少？（[9.14字节推荐架构一面](https://www.nowcoder.com/feed/main/detail/467d01beed8a40b89ac414b90fc7fb85)）；本轮追问：Guava/Tair 两级缓存和 JVM 本地缓存解决什么业务问题，为什么需要？ / 通过广播更新 JVM 本地缓存靠谱吗？有没有其他方法？（[9.15科大讯飞AI应用一面](https://www.nowcoder.com/feed/main/detail/aece93373f9c47ea95c831aef6471886)）  
-> **新手答**：“数据量大用 Redis，小用本地缓存。”  
-> **高手答**：  
+> 来源 `zero2Agent/publish-pdf/staging/07-engineering-pitfalls.md`
+> 来源：字节实习二面；本轮追问：如果没有 Redis，怎么设计缓存？使用什么数据结构？（[cvte应用软件开发一面](https://www.nowcoder.com/feed/main/detail/c2155d2308de452c8a6e3cf2bbb482f3)）；[小红书 Product Engineer（AI与全栈方向）-社区工程 一面面经](https://www.nowcoder.com/feed/main/detail/70ad5ead2f784676b0b399eab877d3d4)；本轮追问：集群部署后，本地缓存是否最终会覆盖大部分数据？ / 使用本地缓存对发布、冷启动和日常运维有什么影响？ / 本地缓存对 GC 和单实例内存的影响是多少？（[9.14字节推荐架构一面](https://www.nowcoder.com/feed/main/detail/467d01beed8a40b89ac414b90fc7fb85)）；本轮追问：Guava/Tair 两级缓存和 JVM 本地缓存解决什么业务问题，为什么需要？ / 通过广播更新 JVM 本地缓存靠谱吗？有没有其他方法？（[9.15科大讯飞AI应用一面](https://www.nowcoder.com/feed/main/detail/aece93373f9c47ea95c831aef6471886)）
+> **新手答**：“数据量大用 Redis，小用本地缓存。”
+> **高手答**：
 > 数据量只是一个维度。**选型的核心是根据一致性要求、访问模式和部署架构综合判断**：
 
 | 维度 | 本地缓存（Guava/Caffeine） | Redis |
@@ -70,12 +72,14 @@
 
 ## 2. AI 应用的前端资源缓存怎么配的
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 1051 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 1051 字
 > 来源：百度实习 AI 应用开发一面
 
 **新手答**：“用浏览器缓存就行。”
 **高手答**：
+
 AI 应用的前端缓存策略和普通 Web 应用一样，核心是**按资源变更频率分层**——频繁变化的资源不缓存或短缓存，稳定的资源强缓存。
+
 **分层缓存策略**：
 
 | 资源类型 | 缓存策略 | HTTP 头配置 | 原因 |
@@ -106,11 +110,11 @@ AI 应用的前端缓存策略和普通 Web 应用一样，核心是**按资源�
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/07-engineering-pitfalls.md`  
-> 来源：百度实习 AI 应用开发一面  
-> **新手答**：“用浏览器缓存就行。”  
-> **高手答**：  
-> AI 应用的前端缓存策略和普通 Web 应用一样，核心是**按资源变更频率分层**——频繁变化的资源不缓存或短缓存，稳定的资源强缓存。  
+> 来源 `zero2Agent/publish-pdf/staging/07-engineering-pitfalls.md`
+> 来源：百度实习 AI 应用开发一面
+> **新手答**：“用浏览器缓存就行。”
+> **高手答**：
+> AI 应用的前端缓存策略和普通 Web 应用一样，核心是**按资源变更频率分层**——频繁变化的资源不缓存或短缓存，稳定的资源强缓存。
 > **分层缓存策略**：
 
 | 资源类型 | 缓存策略 | HTTP 头配置 | 原因 |
@@ -130,11 +134,12 @@ AI 应用的前端缓存策略和普通 Web 应用一样，核心是**按资源�
 
 ## 3. vLLM/SGLang 的请求调度与 Continuous Batching 如何工作？请求被抢占后如何恢复
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 1004 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 1004 字
 > 来源：[阿里国际 AI Infra 实习面经](https://www.nowcoder.com/feed/main/detail/6cbfd441972d4a96ae47e1cdf54a3fef)、[AI Infra 小厂面经](https://www.nowcoder.com/feed/main/detail/166e576d5afa4a298cf9492ed51bed04)、[vLLM/SGLang 小厂面经](https://www.nowcoder.com/feed/main/detail/c7eee5b04fb8424aa4847f0e21fab875)、[爱奇艺 AI 平台研发面经](https://www.nowcoder.com/discuss/918635351327924224)；[本轮来源](https://www.nowcoder.com/feed/main/detail/945e5869249d4f4b86d4b6460f4486dd)；本轮追问：如何讲解vLLM推理框架？（[滴滴一些面经合集（算法）](https://www.nowcoder.com/feed/main/detail/37cae17c5f2a49ee81375721f53bbf9b)）；[pdd ai infra 提前批 一面面经](https://www.nowcoder.com/discuss/930808011218571264)
 
 **新手答**：“Continuous Batching 会不断把新请求塞进 Batch，所以 GPU 利用率更高。”
 **高手答**：
+
 调度器管理 Waiting、Running 等请求状态，并在每次迭代按可用 KV Block、Token Budget、优先级和 Deadline 选择工作。Decode 请求通常每轮推进少量 Token，长 Prefill 可切成 Chunk，与 Decode 交错，避免一次 Prefill 长时间阻塞其他请求；请求完成或取消后立即回收容量，新请求无需等待整批结束。容量不足时可能选择重计算、交换或重新排队，具体抢占与恢复策略依框架版本和配置，不能把某一版实现当协议。生产设计还要处理排队上限、长短请求公平性、取消传播和资源回收，并分别观察 Queue Time、TTFT、TPOT 与 KV 水位。
 **差距在哪**：新手只说动态拼批，高手能讲清调度状态、预算、抢占代价与 SLO 公平性。
 
@@ -144,19 +149,20 @@ AI 应用的前端缓存策略和普通 Web 应用一样，核心是**按资源�
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/17-ai-infra.md`  
-> 来源：[阿里国际 AI Infra 实习面经](https://www.nowcoder.com/feed/main/detail/6cbfd441972d4a96ae47e1cdf54a3fef)、[AI Infra 小厂面经](https://www.nowcoder.com/feed/main/detail/166e576d5afa4a298cf9492ed51bed04)、[vLLM/SGLang 小厂面经](https://www.nowcoder.com/feed/main/detail/c7eee5b04fb8424aa4847f0e21fab875)、[爱奇艺 AI 平台研发面经](https://www.nowcoder.com/discuss/918635351327924224)；[本轮来源](https://www.nowcoder.com/feed/main/detail/945e5869249d4f4b86d4b6460f4486dd)；本轮追问：如何讲解vLLM推理框架？（[滴滴一些面经合集（算法）](https://www.nowcoder.com/feed/main/detail/37cae17c5f2a49ee81375721f53bbf9b)）；[pdd ai infra 提前批 一面面经](https://www.nowcoder.com/discuss/930808011218571264)  
-> **新手答**：“Continuous Batching 会不断把新请求塞进 Batch，所以 GPU 利用率更高。”  
-> **高手答**：  
+> 来源 `zero2Agent/publish-pdf/staging/17-ai-infra.md`
+> 来源：[阿里国际 AI Infra 实习面经](https://www.nowcoder.com/feed/main/detail/6cbfd441972d4a96ae47e1cdf54a3fef)、[AI Infra 小厂面经](https://www.nowcoder.com/feed/main/detail/166e576d5afa4a298cf9492ed51bed04)、[vLLM/SGLang 小厂面经](https://www.nowcoder.com/feed/main/detail/c7eee5b04fb8424aa4847f0e21fab875)、[爱奇艺 AI 平台研发面经](https://www.nowcoder.com/discuss/918635351327924224)；[本轮来源](https://www.nowcoder.com/feed/main/detail/945e5869249d4f4b86d4b6460f4486dd)；本轮追问：如何讲解vLLM推理框架？（[滴滴一些面经合集（算法）](https://www.nowcoder.com/feed/main/detail/37cae17c5f2a49ee81375721f53bbf9b)）；[pdd ai infra 提前批 一面面经](https://www.nowcoder.com/discuss/930808011218571264)
+> **新手答**：“Continuous Batching 会不断把新请求塞进 Batch，所以 GPU 利用率更高。”
+> **高手答**：
 > …（答案因过长被截断）
 
 ## 4. KV Cache 命中率如何评估与优化
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 715 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 715 字
 > 来源：[【社招】腾讯二面面经](https://www.nowcoder.com/feed/main/detail/12b18eae310d4b7eadd896aef7f4a712)；[10.8号顺丰AI全栈一面](https://www.nowcoder.com/discuss/937690332462927872)
 
 **新手答**：“KV Cache 命中率取决于请求是否共享相同前缀，可以通过复用历史 KV、设计更稳定的提示词和合理管理缓存来提高。”
 **高手答**：
+
 KV Cache 的“命中率”需先定义口径：前缀缓存通常按可复用 token 数除以输入 token 数统计，也可同时看请求命中率、命中 token 数、首 token 延迟和显存占用；不能把命中率直接等同于整体加速。多数实现要求 token 前缀完全一致，因此应稳定系统提示词和模板、把公共内容放在前面、规范化序列化方式，并按租户或模型隔离缓存。工程上要采用分块缓存、LRU 或成本感知淘汰、容量上限和 TTL，避免热点挤占、跨租户数据泄露及版本变更导致错误复用。评估应按真实流量分层对比命中与未命中请求，验证延迟、吞吐、显存、质量和缓存失效；还要覆盖流式取消、长上下文、并发争用与滚动升级等失败场景。
 **追问补充**：在 Spring AI 侧应在统一的 ChatClient 或拦截层规范化消息序列化，把稳定的系统提示、工具定义和示例置于前缀，动态问题放在后缀；按模型、租户和版本传递提供商的缓存参数，记录命中 token、延迟和回退原因，并在不支持缓存时保持普通调用。
 **差距在哪**：浅层只会说复用历史 KV 和优化提示词，深层要先界定命中口径，再覆盖缓存键、淘汰隔离、指标验证与安全边界。
@@ -167,23 +173,24 @@ KV Cache 的“命中率”需先定义口径：前缀缓存通常按可复用 t
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/17-ai-infra.md`  
-> 来源：[【社招】腾讯二面面经](https://www.nowcoder.com/feed/main/detail/12b18eae310d4b7eadd896aef7f4a712)；[10.8号顺丰AI全栈一面](https://www.nowcoder.com/discuss/937690332462927872)  
-> **新手答**：“KV Cache 命中率取决于请求是否共享相同前缀，可以通过复用历史 KV、设计更稳定的提示词和合理管理缓存来提高。”  
-> **高手答**：  
-> KV Cache 的“命中率”需先定义口径：前缀缓存通常按可复用 token 数除以输入 token 数统计，也可同时看请求命中率、命中 token 数、首 token 延迟和显存占用；不能把命中率直接等同于整体加速。多数实现要求 token 前缀完全一致，因此应稳定系统提示词和模板、把公共内容放在前面、规范化序列化方式，并按租户或模型隔离缓存。工程上要采用分块缓存、LRU 或成本感知淘汰、容量上限和 TTL，避免热点挤占、跨租户数据泄露及版本变更导致错误复用。评估应按真实流量分层对比命中与未命中请求，验证延迟、吞吐、显存、质量和缓存失效；还要覆盖流式取消、长上下文、并发争用与滚动升级等失败场景。  
-> **追问补充**：在 Spring AI 侧应在统一的 ChatClient 或拦截层规范化消息序列化，把稳定的系统提示、工具定义和示例置于前缀，动态问题放在后缀；按模型、租户和版本传递提供商的缓存参数，记录命中 token、延迟和回退原因，并在不支持缓存时保持普通调用。  
+> 来源 `zero2Agent/publish-pdf/staging/17-ai-infra.md`
+> 来源：[【社招】腾讯二面面经](https://www.nowcoder.com/feed/main/detail/12b18eae310d4b7eadd896aef7f4a712)；[10.8号顺丰AI全栈一面](https://www.nowcoder.com/discuss/937690332462927872)
+> **新手答**：“KV Cache 命中率取决于请求是否共享相同前缀，可以通过复用历史 KV、设计更稳定的提示词和合理管理缓存来提高。”
+> **高手答**：
+> KV Cache 的“命中率”需先定义口径：前缀缓存通常按可复用 token 数除以输入 token 数统计，也可同时看请求命中率、命中 token 数、首 token 延迟和显存占用；不能把命中率直接等同于整体加速。多数实现要求 token 前缀完全一致，因此应稳定系统提示词和模板、把公共内容放在前面、规范化序列化方式，并按租户或模型隔离缓存。工程上要采用分块缓存、LRU 或成本感知淘汰、容量上限和 TTL，避免热点挤占、跨租户数据泄露及版本变更导致错误复用。评估应按真实流量分层对比命中与未命中请求，验证延迟、吞吐、显存、质量和缓存失效；还要覆盖流式取消、长上下文、并发争用与滚动升级等失败场景。
+> **追问补充**：在 Spring AI 侧应在统一的 ChatClient 或拦截层规范化消息序列化，把稳定的系统提示、工具定义和示例置于前缀，动态问题放在后缀；按模型、租户和版本传递提供商的缓存参数，记录命中 token、延迟和回退原因，并在不支持缓存时保持普通调用。
 > **差距在哪**：浅层只会说复用历史 KV 和优化提示词，深层要先界定命中口径，再覆盖缓存键、淘汰隔离、指标验证与安全边界。
 
 ---
 
 ## 5. CUDA Graph 为什么能降低推理开销？为什么可能额外占显存，Prefill 与 Decode 哪个阶段更适合
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 561 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 561 字
 > 来源：[小马智行 AI Infra 实习面经](https://www.nowcoder.com/feed/main/detail/0e543b8a02b84b05950e55851687450f)、[爱奇艺 AI 平台研发面经](https://www.nowcoder.com/discuss/918635351327924224)
 
 **新手答**：“CUDA Graph 把多个 Kernel 合并起来，所以执行更快，通常用于 Decode。”
 **高手答**：
+
 CUDA Graph 不是算子融合，而是先捕获一段 Kernel、Memcpy 和依赖关系，再低开销重复提交，主要减少 CPU Launch、框架调度和同步间隙。Decode 每轮形状和执行拓扑较稳定，且小 Kernel 多，通常更容易从重放获益；Prefill 的长度和 Batch 变化大，可能要按 Shape 分桶、填充，或回退 Eager。额外显存常来自捕获期的稳定地址、私有内存池、不同 Shape 的多份 Graph 以及为最大形状预留的张量。是否值得使用要比较捕获/预热成本、命中率、显存水位和端到端 TPOT，而不是只看单次 Kernel 时间；具体捕获限制以 CUDA 与推理框架版本为准。
 **差距在哪**：新手把 Graph 误解成 Fusion，高手能说明它优化的是提交路径，并量化动态形状和显存代价。
 
@@ -193,19 +200,19 @@ CUDA Graph 不是算子融合，而是先捕获一段 Kernel、Memcpy 和依赖�
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/17-ai-infra.md`  
-> 来源：[小马智行 AI Infra 实习面经](https://www.nowcoder.com/feed/main/detail/0e543b8a02b84b05950e55851687450f)、[爱奇艺 AI 平台研发面经](https://www.nowcoder.com/discuss/918635351327924224)  
-> **新手答**：“CUDA Graph 把多个 Kernel 合并起来，所以执行更快，通常用于 Decode。”  
-> **高手答**：  
-> CUDA Graph 不是算子融合，而是先捕获一段 Kernel、Memcpy 和依赖关系，再低开销重复提交，主要减少 CPU Launch、框架调度和同步间隙。Decode 每轮形状和执行拓扑较稳定，且小 Kernel 多，通常更容易从重放获益；Prefill 的长度和 Batch 变化大，可能要按 Shape 分桶、填充，或回退 Eager。额外显存常来自捕获期的稳定地址、私有内存池、不同 Shape 的多份 Graph 以及为最大形状预留的张量。是否值得使用要比较捕获/预热成本、命中率、显存水位和端到端 TPOT，而不是只看单次 Kernel 时间；具体捕获限制以 CUDA 与推理框架版本为准。  
+> 来源 `zero2Agent/publish-pdf/staging/17-ai-infra.md`
+> 来源：[小马智行 AI Infra 实习面经](https://www.nowcoder.com/feed/main/detail/0e543b8a02b84b05950e55851687450f)、[爱奇艺 AI 平台研发面经](https://www.nowcoder.com/discuss/918635351327924224)
+> **新手答**：“CUDA Graph 把多个 Kernel 合并起来，所以执行更快，通常用于 Decode。”
+> **高手答**：
+> CUDA Graph 不是算子融合，而是先捕获一段 Kernel、Memcpy 和依赖关系，再低开销重复提交，主要减少 CPU Launch、框架调度和同步间隙。Decode 每轮形状和执行拓扑较稳定，且小 Kernel 多，通常更容易从重放获益；Prefill 的长度和 Batch 变化大，可能要按 Shape 分桶、填充，或回退 Eager。额外显存常来自捕获期的稳定地址、私有内存池、不同 Shape 的多份 Graph 以及为最大形状预留的张量。是否值得使用要比较捕获/预热成本、命中率、显存水位和端到端 TPOT，而不是只看单次 Kernel 时间；具体捕获限制以 CUDA 与推理框架版本为准。
 > **差距在哪**：新手把 Graph 误解成 Fusion，高手能说明它优化的是提交路径，并量化动态形状和显存代价。
 
 ---
 
 ## 6. KV Cache压缩有哪些方法？各自的trade-off
 
-> 被问 **2** 次｜来源：agent-interview-hub｜答案 176 字  
-> 其他问法：KV Cache压缩有哪些方法？  
+> 被问 **2** 次｜来源：agent-interview-hub｜答案 176 字
+> 其他问法：KV Cache压缩有哪些方法？
 > 回答思路：
 
 - 架构层面：GQA/MQA减少KV头数
@@ -227,7 +234,7 @@ CUDA Graph 不是算子融合，而是先捕获一段 Kernel、Memcpy 和依赖�
 
 ## 8. KV Cache 的原理？如何优化 KV Cache 的显存占用
 
-> 被问 **2** 次｜跨 2 个仓库：LLM-Agent-Interview-Guide、agent-interview-hub｜答案 0 字  
+> 被问 **2** 次｜跨 2 个仓库：LLM-Agent-Interview-Guide、agent-interview-hub｜答案 0 字
 > 其他问法：KV Cache 的原理，如何计算显存占用？
 
 *（该题在原始资料中只有题干、没有现成答案，属于高频「裸题」，需要自己组织回答。可到对应主题的「知识点」与精编文档中检索相关知识点。）
@@ -247,7 +254,9 @@ CUDA Graph 不是算子融合，而是先捕获一段 Kernel、Memcpy 和依赖�
 | Prefill/Decode分离 | 两阶段资源特征和延迟目标互相干扰 | 分别调优TTFT与ITL，控制尾部ITL | 需要传输KV，架构和调度更复杂 |
 
 [vLLM的量化KV文档](https://docs.vllm.ai/en/latest/features/quantization/quantized_kvcache/)支持FP8 KV Cache，并建议通过校准获得更可靠的缩放因子。精度从16位降到8位，KV主体数据的理论占用接近减半，但真实节省还要考虑Scale、对齐、临时缓冲和具体内核。
+
 [TensorRT-LLM的KV Cache Connector](https://nvidia.github.io/TensorRT-LLM/features/kv-cache-connector.html)把CPU内存、NVMe和网络存储作为更低层级的缓存空间，也支持在不同实例间传输KV。容量变大了，但一次Cache Miss可能触发昂贵的数据搬运，所以卸载更适合有明显冷热分层、复用价值高或GPU容量特别紧张的负载。
+
 Prefill通常更偏计算密集，Decode更受显存带宽和逐Token调度影响。将两者拆到不同实例，可以分别扩容和调优。不过[vLLM的分离式Prefill文档](https://docs.vllm.ai/en/latest/features/disagg_prefill/)明确提醒：它的主要目标是分别调优TTFT和ITL、控制尾部ITL，并不直接保证吞吐提升。
 ![图片为“KV池告警后，不同问题要走不同优化路径”流程图。当KV池接近上限且TTFT或ITL异常时，先判断是否大量预留、空间或成块浪费，若浪费则进行PagedAttention视需分页分配。若无浪费，再判断请求是否共享且相同前缀，是则进行Prefix Cache复用已计算KV。若否，再判断单Token KV字节是否过高，是则进行FP8 KV/GQA模型减小Token占用。流程图还涉及CPU/NVMe卸载用带宽扩容、Prefill/Decode分离分别调优TTFT与ITL等优化步骤，最终回到真实压测验证。](images/PgsVbQghBoXGmOx7Wf9co9FBnWb.webp)
 这张图回答的是：看到KV池告警后应该先判断哪种浪费。碎片走分页，重复前缀走Prefix Cache，单Token太大再看量化，冷热工作集超过GPU才考虑卸载；只有Prefill和Decode互相干扰时，才进入分离式推理。
@@ -287,7 +296,9 @@ Prefill通常更偏计算密集，Decode更受显存带宽和逐Token调度影�
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 878 字
 
 **回答：**
+
 这道题要用实际实验回答，不能仅凭“豆包1.8 flash”这个简称推断具体模型能力、价格或缓存机制。应明确真实 model ID、服务 endpoint、模型版本、输入输出 token 分布与缓存接口；模型名称的细小差异也可能对应不同服务能力。
+
 先定义 TTFT 的观测边界。用户感知的首 token 时间不仅包含模型 prefill，还可能包含网关、排队、检索、重排和网络：
 
 ```LaTeX
@@ -298,8 +309,11 @@ T_{\mathrm{retrieval}}+T_{\mathrm{prefill}}+T_{\mathrm{first\ decode}}
 ```
 
 这只是顺序链路的拆解，实际有并行与重叠，不能把所有阶段耗时机械相加。总回答时长还取决于输出长度与后续解码速度。更换快模型可能改善计算部分，却无法解决慢数据库或过长队列。
+
 区分三种缓存：单次生成中复用已计算 token 的 KV Cache；跨请求复用共同前缀的 prefix cache；直接复用答案的应用缓存。前缀缓存主要减少匹配前缀的 prefill 开销，不自动加速后续每一个 decode token。命中要求与具体引擎有关，模型、token 序列、适配器和多模态输入等必须兼容；用户权限与租户隔离也不能因缓存而省略。
+
 托管 API 用户通常不能直接修改服务端 KV 管理，只能使用供应商开放的缓存机制或调整可复用前缀；自部署才可能配置缓存引擎、KV 容量和调度。固定模板有助命中，但不能为了命中把过时规则或无关长文本永远放进前缀。
+
 取舍可以是：简单且可验证任务使用更快模型，困难和高风险任务升级；压缩重复上下文、控制输出长度，保留关键证据；在延迟预算内选择重排深度。用同一套独立任务测首 token、完整完成时间、质量、单次成功任务成本及 p95/p99，并分别统计冷缓存、热缓存和实际命中率。缓存越大还会占用显存、限制并发，速度、质量与成本应一起评估。
 
 > 出处：`AIGC-Interview-Book/大厂高频面试题（实时更新）/恒生电子高频面试题.md`
@@ -309,11 +323,17 @@ T_{\mathrm{retrieval}}+T_{\mathrm{prefill}}+T_{\mathrm{first\ decode}}
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 849 字
 
 **1. 动态增长、难以预分配**
+
 与模型权重在启动时就确定不同，KV Cache随着每一个Decode步骤动态增长。传统推理框架固定的内存管理策略（一次分配、大小固定）无法高效适配这种动态性，容易造成严重的内存碎片和浪费。
+
 **2. 离散化浪费**
+
 如果继续采用传统的内存分配方式（为每个请求预先分配最大长度的KV Cache空间），即使实际只用了几百个Token，也要预留4096甚至更长的KV Cache空间。这造成大量显存"空占不用"，严重的显存利用率可能不到30%。
+
 **3. 访存瓶颈**
+
 Decode阶段每个Token的生成需要读取全部KV Cache。随着序列长度增长，每次Decode的访存量越来越大，而计算量不变，导致GPU计算单元大量空闲等待数据。这本质上是**显存带宽**瓶颈，而非计算瓶颈。
+
 可以总结为：**大模型的"显存墙"在于KV Cache的动态增长与GPU有限显存的矛盾。传统固定内存分配导致大量浪费，KV Cache成为显存瓶颈的原因包括：动态增长难以预分配、离散化浪费严重、Decode阶段访存压力大。PagedAttention等技术的诞生正是为了解决这些问题。**
 
 ---
@@ -333,6 +353,7 @@ Decode阶段每个Token的生成需要读取全部KV Cache。随着序列长度�
 > 被问 **1** 次｜来源：llm-master｜答案 709 字
 
 PagedAttention关心的是“KV块放在哪里”。Prefix Cache关心的是“这个KV块以前是不是已经算过”。
+
 假设大量请求都包含同一个长System Prompt、相同Few-shot示例或同一份文档：
 
 ```Plaintext
@@ -344,6 +365,7 @@ PagedAttention关心的是“KV块放在哪里”。Prefix Cache关心的是“�
 ```
 
 如果每条请求都从头Prefill，公共前缀会被重复计算多次。Prefix Cache把已经计算完成的前缀KV块保留下来，新请求命中相同前缀后，直接复用这些块，只计算后面不同的部分。
+
 [vLLM的Automatic Prefix Caching设计](https://docs.vllm.ai/en/latest/design/prefix_caching/)会结合父块哈希、当前块Token和LoRA、多模态输入等额外信息标识缓存块，并且只缓存完整块。多租户环境还要用Cache Salt隔离复用范围，避免不同信任域通过延迟差异推测缓存内容。
 Prefix Cache主要带来两个收益：
 
@@ -518,6 +540,7 @@ Step 8: [D, B, C完成]      ← C完成，立即插入E
 
 这还只是一条请求。8条32K请求同时驻留，理论KV数据就接近32 GiB。
 真实部署还要给模型权重、CUDA Graph、激活、中间工作区、通信缓冲和运行时预留显存。Tensor Parallel如何切分KV头、模型是否采用MQA、GQA、MLA或滑动窗口，也会改变每张卡的实际占用，所以公式用于容量初算，最终仍要以引擎指标和压测为准。
+
 **真正容易忽略的是：模型权重是相对静态的，KV Cache却是随请求实时增长的动态工作集。**
 
 > 出处：`llm-master/docs/llm/app/kv_cache_paged_attention.md`
@@ -569,19 +592,23 @@ dynamic_batching
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 414 字
 
 **1. KV Cache是显存的最大消耗者**
+
 在长上下文或多并发场景中，KV Cache往往比模型权重占用更多显存。例如：
 
 - 100个并发请求 × 4096上下文 × 7B模型的KV Cache ≈ 数十GB
 - 同等条件下模型权重可能只有14GB
 
 **2. K Cache和V Cache的量化敏感度不同**
+
 研究发现K Cache和V Cache对量化的敏感度不同：
 
 - V Cache通常对量化更鲁棒（可以量化到更低位宽）
 - K Cache用于计算Attention Score，对精度更敏感（通常需要保留较高精度）
 
 因此很多实现对K和V采用不同的量化策略：K→INT8，V→INT4或K→FP16，V→INT8。
+
 **3. Decode阶段是访存瓶颈**
+
 Decode阶段每次都需要读取全部KV Cache来与当前Token计算注意力。量化KV Cache可以：
 
 - 减少每次Decode的访存量（如INT8查表比FP16少一半带宽）
@@ -659,6 +686,7 @@ KV Cache显存 ≈ batch_size × seq_len × num_layers × 2 × hidden_size × by
 > 被问 **1** 次｜来源：LLM-Agent-Interview-Guide｜答案 305 字
 
 **公式**：
+
 $$\text{KV Cache Memory} = 2 \times b \times n_{kv} \times L \times s \times d_{head} \times \text{sizeof(dtype)}$$
 其中：
 
@@ -710,6 +738,7 @@ M_{\text{peak}}\approx M_{\text{params}}+M_{\text{grads}}+M_{\text{optimizer}}+M
 > 被问 **1** 次｜来源：LLM-Agent-Interview-Guide｜答案 260 字
 
 在自回归生成中，每生成一个新 token，需要对所有之前的 token 计算 K 和 V。KV Cache 将已计算的 K、V 缓存起来，避免重复计算。
+
 **无 KV Cache**：
 
 ```Plaintext
@@ -762,7 +791,7 @@ M_{\text{peak}}\approx M_{\text{params}}+M_{\text{grads}}+M_{\text{optimizer}}+M
 
 ## 30. PagedAttention和FlashAttention的设计思路？适用场景
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 202 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 202 字
 > 回答思路：
 
 - FlashAttention：利用GPU SRAM做分块计算，减少HBM读写→降低IO瓶颈，加速训练和推理
@@ -826,7 +855,7 @@ M_{\text{peak}}\approx M_{\text{params}}+M_{\text{grads}}+M_{\text{optimizer}}+M
 
 ## 34. vLLM的架构你了解多少？Continuous Batching是什么
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 158 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 158 字
 > 回答思路：
 
 - Continuous Batching：不等一个batch全部完成再处理下一个，而是不断地加入新请求、移出已完成请求
@@ -838,7 +867,7 @@ M_{\text{peak}}\approx M_{\text{params}}+M_{\text{grads}}+M_{\text{optimizer}}+M
 
 ## 35. KV Cache是什么？为什么需要KV Cache
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 156 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 156 字
 > 回答思路：
 
 - 自回归生成中，每一步都要重新计算所有token的attention
@@ -911,7 +940,7 @@ M_{\text{peak}}\approx M_{\text{params}}+M_{\text{grads}}+M_{\text{optimizer}}+M
 
 ## 41. vLLM中的PagedAttention你了解吗
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 122 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 122 字
 > 回答思路：
 
 - 灵感来自操作系统的虚拟内存分页

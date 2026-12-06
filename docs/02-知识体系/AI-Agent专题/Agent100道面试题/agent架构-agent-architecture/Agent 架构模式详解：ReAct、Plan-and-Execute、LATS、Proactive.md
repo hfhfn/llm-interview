@@ -208,6 +208,7 @@ Proactive Agent:
 ```
 
 **核心特性：**
+
 需求预测
 
 - 从对话上下文推断用户潜在需求
@@ -296,8 +297,11 @@ class ProactiveAgent:
 4. 数据分析师 - 用户选择某个指标时，自动展示相关趋势和对比
 
 **关键设计原则：**
+
 <sheet sheet-id="hXx8Yc" token="NllSs5QqshswzbtAXSpczu58n1e"></sheet>
+
 **与 Reactive Agent 的对比：**
+
 <sheet sheet-id="DGMqYR" token="NllSs5QqshswzbtAXSpczu58n1e"></sheet>
 实现模式：
 

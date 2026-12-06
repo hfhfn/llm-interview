@@ -2,8 +2,8 @@
 
 # AI编程与CodingAgent · 题库（Coding Agent 原理）
 
-> 本文件 **72 题**｜多来源命中 0 题｜有成型答案 28 题。  
-> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。  
+> 本文件 **72 题**｜多来源命中 0 题｜有成型答案 28 题。
+> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。
 > 全库题目导航见 题库总览，按主题整理的知识点见各主题目录下的 `知识点/`。
 
 ## 1. Claude Code vs OpenClaw 的 Agent Loop 对比
@@ -55,7 +55,9 @@ Claude 要读几十个文件、跑一堆命令、处理测试失败，还可能�
 | 怎么把整套能力发给其他项目和队友？ | Plugins |
 
 先记住一句：
+
 **CLAUDE.md 管常驻规则，Skill 管按需方法，Subagent 管独立干活，MCP 管外部连接，Hook 管确定性动作，Plugin 管打包分发。**
+
 下面逐个拆。
 
 > 出处：[`llm-master/docs/llm/claude/claude_code_toolkit_guide.md`](../09-AI编程与CodingAgent/知识点/1-Claude Code能力体系总览/09-1-001-为什么只会和-Claude-Code-聊天-迟早会乱.md)
@@ -70,7 +72,9 @@ Claude 要读几十个文件、跑一堆命令、处理测试失败，还可能�
 但这里还有几个细节。
 第一，系统提示词不属于普通对话历史，它不会因为 compact 消失。
 第二，项目根的 `CLAUDE.md`、auto memory 这类启动内容会重新注入。
+
 第三，路径规则、嵌套目录里的 CLAUDE.md、某些按文件触发的规则，可能要等再次读取对应文件后才重新加载。
+
 第四，已经调用过的 skill 可能会被重新注入，但会受 token 预算限制。
 这说明什么？
 说明压缩后的接续，不是靠模型"记忆力好"。
@@ -84,6 +88,7 @@ Claude 要读几十个文件、跑一堆命令、处理测试失败，还可能�
 所以 Claude Code 压完还能继续，不是因为所有细节都保住了。
 而是因为它保住了继续执行所必需的最小状态。
 这也是上下文压缩的核心取舍：
+
 **不是尽量不丢信息，而是优先不丢会影响下一步行动的信息。**
 
 > 出处：`llm-master/docs/interview/llm/claude_code_context_window_interview.md`
@@ -93,15 +98,23 @@ Claude 要读几十个文件、跑一堆命令、处理测试失败，还可能�
 > 被问 **1** 次｜来源：llm-master｜答案 643 字
 
 OpenAI 没有公开详细原因，但从业内传出的消息看，主要有三个方向。
+
 **第一，Cursor的用量太大，OpenAI觉得分成不划算。**
+
 Cursor 是目前最火的 AI 编程工具之一，日活用户和 API 调用量都在快速增长。按照之前的合作模式，Cursor 用户通过内置通道调用 OpenAI 模型，OpenAI 收取 API 费用，Cursor 拿服务分成。
+
 但 Cursor 用户的使用强度远高于普通 ChatGPT 用户。一个编程任务可能要来回调用几十次模型，上下文长、Token 消耗大。OpenAI 可能觉得这笔账不如直接卖 API 给企业客户划算。
+
 **第二，OpenAI想推自己的编程工具。**
+
 OpenAI 一直在布局开发者工具生态。之前推出了 Canvas、Code Interpreter，今年还在测试更深度的代码生成和项目管理功能。
+
 Cursor 本质上是 OpenAI 模型的一个强力前端。用户在 Cursor 里习惯了 GPT 的能力，但品牌认知和使用粘性留在了 Cursor，OpenAI 只是后端供应商。
 **断掉 Cursor，逼用户要么直接用 OpenAI 的工具，要么自己去申请 API。** 这是把流量和品牌都拿回来。
 **第三，Cursor开始支持更多竞品模型。**
+
 Cursor 不只接 OpenAI，还支持 Claude Opus 5、Gemini、本地模型。用户可以在设置里自由切换。
+
 OpenAI 可能不愿意继续为一个"多模型编辑器"提供独家通道，尤其是当这个编辑器还在大力推广 Claude 的时候。
 
 > 出处：`llm-master/docs/llm/news/openai-cursor-partnership-end.md`
@@ -188,9 +201,13 @@ Codex 中不要把所有项目规则都写成 Skill。比如“本项目使用�
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 554 字
 
 **回答：**
+
 公开说明中的核心行为是：接近上下文上限时管理历史内容，先清理较旧工具输出，再按需要总结对话；用户也可用 `/compact` 主动压缩并指定重点。`/context` 可以帮助观察空间占用。具体触发阈值和保留策略会变化，不应把某个历史版本的百分比说成永久契约。
+
 压缩后的工作上下文保留摘要及需要继续执行的信息，降低旧消息对预算的占用。它是有损处理：早期细节和指令可能丢失，所以持久规则应写入 `CLAUDE.md`，任务状态、重要产物与证据应落盘。摘要并不等于长期记忆，也不等于把模型的 KV Cache 无损编码成更短文本。
+
 需要区分三个机制：对话压缩改变下一次请求的内容；Prompt Caching 复用相同前缀的处理结果；模型内部 KV Cache 保存注意力计算所需的键和值。缓存命中不减少任务在逻辑上需要携带的信息，摘要则可能改变信息量与语义。
+
 实际使用中，在阶段完成时记录目标、已验证结果、未完成项、文件位置、约束和下一步，再压缩；恢复后先检查关键状态。Skills 的按需加载和子任务上下文隔离也可以控制占用。公开文档只能支持公开行为的结论，不应把自己设计的摘要 Schema 当成 Claude Code 未公开的内部实现。
 
 > 出处：`AIGC-Interview-Book/大厂高频面试题（实时更新）/字节跳动高频面试题.md`
@@ -256,7 +273,9 @@ Claude Code 的价值，不是它把 Claude 模型搬进了终端。
 这里我给一个落地顺序。
 不是说所有团队都必须一模一样。
 但大部分团队可以按这个顺序走。
+
 **第一步，先写根 CLAUDE.md。**
+
 不要追求完美。
 先写：
 
@@ -267,13 +286,18 @@ Claude Code 的价值，不是它把 Claude 模型搬进了终端。
 - 最容易踩的坑
 
 **第二步，补子目录 CLAUDE.md。**
+
 哪个目录最常被 Claude Code 修改，就先给哪个目录补。
 比如 `apps/web/CLAUDE.md`、`services/payment/CLAUDE.md`。
 重点写本目录命令和规则。
+
 **第三步，配置忽略和权限。**
+
 生成代码、构建产物、第三方库、巨型快照文件，该排除就排除。
 不要让 Claude Code 把时间浪费在垃圾上下文上。
+
 **第四步，接 hooks。**
+
 先接最确定的：
 
 - format
@@ -283,8 +307,11 @@ Claude Code 的价值，不是它把 Claude 模型搬进了终端。
 - 会话结束总结
 
 **第五步，把重复专家流程做成 Skills。**
+
 安全审查、文档更新、发布检查、事故复盘，这些都适合抽成 skill。
+
 **第六步，再考虑 Plugins、MCP、LSP、Subagents。**
+
 前面的基础没做好，直接上 MCP 和一堆复杂插件，容易越配越乱。
 先让 Claude Code 在本地仓库里找得准、改得稳。
 再接更多外部能力。
@@ -297,6 +324,7 @@ Claude Code 的价值，不是它把 Claude 模型搬进了终端。
 
 面试官一般这么问："你了解过Claude Code的源码泄露事件吗？从中学到了什么？"
 2026年3月31日，有人发现Claude Code的npm包（v2.1.88）体积异常——**59.8MB**，比正常版本大了10倍。
+
 原因很简单：Anthropic的工程师在发布时忘记排除source map文件。Source map是什么？就是编译后的代码到源码的映射文件，有了它就能完整还原TypeScript源码。
 泄露的内容包括：
 
@@ -348,6 +376,7 @@ Anthropic在几小时内修复了这个问题，但源码已经被社区完整�
 - Copilot 这类工具更偏轻量级代码补全和编辑辅助，优势通常在低打断、嵌入现有编辑器工作流。
 
 因此，不宜简单判断谁更强，而应回到任务类型本身。如果是“边写边补全、快速改一段代码”，IDE 内工具体验更顺；如果是“要理解整个代码库、跑命令、跨文件修改、完成一个更完整任务”，终端型 Agent 更有优势；如果团队已经有稳定 IDE 习惯，轻量补全类工具的接入成本也更低。
+
 还可以补一句：工具能力会持续变化，所以真正稳定的判断标准不是名字，而是它对代码库上下文的理解深度、执行边界、可控性，以及是否契合团队工作流。
 **重要度：**`中频`（出现次数：1次） | **难度：**`基础`
 **考察点：**AI 编码工具的比较能力，以及是否有稳定的选型标准。
@@ -374,12 +403,15 @@ Anthropic在几小时内修复了这个问题，但源码已经被社区完整�
 有用。
 但问题是：**你每次开新任务都要说一遍。**
 更麻烦的是，复杂任务跑久了以后，上下文越来越长，前面那些要求会被一堆文件内容、命令输出、错误日志淹没。
+
 你以为 Claude Code "记得"这些规则，其实它只是当前上下文里还能看到这些规则。
 一旦上下文压缩、裁剪、切换任务，它就可能忘。
 所以项目规则不能只靠聊天输入。
 它需要一个更稳定的入口。
 这就是 `CLAUDE.md`。
+
 **你可以把它理解成：写给 Claude Code 的项目交接文档。**
+
 新人进组之前，你会告诉他：
 
 - 项目怎么启动
@@ -400,6 +432,7 @@ Claude Code 也是一样。
 
 **💡 思考逻辑：** MCP 是 2025-2026 年最重要的 Agent 协议，面试官必考。
 **参考答案：**
+
 MCP 解决的核心问题：标准化 Agent 与外部工具/数据源的通信。在 MCP 之前，每个 Agent 框架用自己的方式定义工具接口，不可互通。MCP 架构：1）Host——宿主应用（如 Claude Desktop），管理生命周期；2）Client——运行在 Host 中的 MCP 客户端，与 Server 通信；3）Server——暴露具体能力的服务端，提供 Tools（可调用的函数）、Resources（可读取的数据）、Prompts（预定义的提示模板）。通信协议：基于 JSON-RPC 2.0，支持两种传输方式——stdio（本地进程通信）和 SSE over HTTP（远程服务）。工作流程：Host 启动 → Client 连接 Server → Server 发送 capabilities → Client 获取可用 Tools → Agent 决定调用 → Client 发送 tool call → Server 执行并返回结果。MCP 的价值类比：就像 USB 统一了外设接口，MCP 统一了 AI 工具接口。
 
 > 出处：`agent-interview-hub/通用知识/高频面试新题-2025.md`
@@ -410,6 +443,7 @@ MCP 解决的核心问题：标准化 Agent 与外部工具/数据源的通信�
 
 **💡 思考逻辑：** Agentic Coding 是 2025 年最热门的 Agent 应用方向，面试官考察你的实际使用和技术理解。
 **参考答案：**
+
 Agentic Coding 定义：不是'AI 帮你补全代码'（Copilot 1.0），而是'AI 自主理解需求 → 规划实现方案 → 编写代码 → 运行测试 → 修复 bug → 提交 PR'的完整开发循环。共同技术架构：1）Context Layer——读取项目结构、相关文件、Git 历史、README、依赖配置，构建'项目理解'上下文；2）Agent Loop——Understand Task → Plan（分解为子任务）→ Edit Code → Run Tests → Observe Results → Fix Issues → Verify；3）Tool Set——文件读写、终端命令执行、搜索代码库、Git 操作、浏览器访问（查文档）；4）安全模型——分权限层级（只读 / 读写 / 执行命令），高危操作需用户确认。关键差异：Cursor 侧重编辑器内集成，Copilot 侧重 IDE 补全，Claude Code 侧重终端交互 + 自主开发。
 
 > 出处：`agent-interview-hub/通用知识/高频面试新题-2025.md`
@@ -450,6 +484,7 @@ Agentic Coding 定义：不是'AI 帮你补全代码'（Copilot 1.0），而是'
 
 **💡 思考逻辑：** 微软 Copilot 是旗舰产品，面试官考察你对企业级 SaaS Agent 架构的理解。
 **参考答案：**
+
 企业级 Copilot 特殊要求：1）数据隔离——每个企业租户的数据完全隔离，Agent 不能跨租户访问信息，需要 Tenant-Aware 的上下文管理；2）权限集成——对接企业 AD/SSO（Azure Active Directory），Agent 只能访问当前用户有权限的资源（邮件、文档、日历）；3）审计合规——所有 Agent 操作记录到企业审计日志，满足 SOC2/ISO27001 要求；4）定制化——不同企业有不同的 SOP 和业务流程，需要支持企业管理员配置 Agent 行为规则；5）混合部署——支持公有云和私有云部署，大型金融/政府客户要求数据不出境。微软 Copilot for M365 的架构是：User → Copilot Orchestrator → Microsoft Graph API（访问用户数据）+ Semantic Index（企业知识检索）+ LLM（推理生成）。
 
 > 出处：`agent-interview-hub/微软/面试题与面经.md`
@@ -460,7 +495,9 @@ Agentic Coding 定义：不是'AI 帮你补全代码'（Copilot 1.0），而是'
 
 我会分三步。
 第一步，先做上下文预算统计，知道 token 花在哪：系统提示词、工具定义、文件内容、命令输出、历史对话分别占多少。
+
 第二步，按信息价值压缩：工具原文优先裁剪，任务目标和约束必须保留，文件状态和未完成事项必须保留。
+
 第三步，用结构化摘要接续任务，而不是自然语言闲聊摘要。摘要里明确写目标、进度、已改文件、关键决策、未完成事项和风险。
 最后再配合子 Agent 隔离大范围探索，避免主上下文被噪音污染。
 ![这张图是“如何设计企业级Copilot Agent”对应的面试回答路径示意图，标题明确该路径为先讲原理、再讲取舍，最后落到Claude Code。图中核心流程分为三个阶段：第一阶段是基础原理，包含定义窗口、解释爆点、方案边界三个内容；第二阶段是方案判断，核心为“工程判断，不是越大越好”；第三阶段是工程落地，涵盖分层治理、压缩接续，最终以一句话收束保证状态、低噪音，清晰展现了对应AI架构问题的面试回答逻辑。](images/Ad9Rbm5llovDV4xXw4HcOANxn8b.webp)
@@ -536,6 +573,7 @@ ThoughtWorks Radar Vol. 34 对 Codex 的核心批评：
 > Codex tends to suggest logically sound but functionally outdated library patterns, making automated testing and human review essential.
 
 翻译成工程语言：模型知道 API 的结构和语义，但不总是知道最新版本的推荐用法。它可能建议你用 `moment.js` 而不是 `dayjs`，用 `request` 而不是 `fetch`，用 `componentWillMount` 而不是 `useEffect`。
+
 代码逻辑正确——能编译、能运行。但维护者看到会皱眉，因为用的是社区已经迁走的旧模式。
 
 > 出处：`zero2Agent/learn-codex/06-developer-experience/index.md`
@@ -717,6 +755,7 @@ Codex CLI 的官方定位是"one focused terminal loop for interactive work, aut
 > 被问 **1** 次｜来源：AgentGuide｜答案 166 字
 
 **A:**
+
 可以！推荐方式：
 
 1. **GitHub Actions**：使用官方 claude-code-action
@@ -733,6 +772,7 @@ Codex CLI 的官方定位是"one focused terminal loop for interactive work, aut
 > 被问 **1** 次｜来源：zero2Agent｜答案 163 字
 
 Claude Code 的 MCP 工具审批是统一的——所有 MCP 工具调用走同一套权限检查逻辑（和内置工具一样的 allow/deny 规则）。
+
 Codex 的 per-tool 审批更细粒度：你可以说"GitHub 的读操作自动允许，写操作需要审批，delete 操作直接禁止"。但代价是配置更复杂——每个 MCP server 都需要单独考虑审批策略。
 
 > 出处：`zero2Agent/learn-codex/04-mcp-integration/index.md`
@@ -742,6 +782,7 @@ Codex 的 per-tool 审批更细粒度：你可以说"GitHub 的读操作自动�
 > 被问 **1** 次｜来源：zero2Agent｜答案 163 字
 
 Claude Code 也支持会话恢复（`--resume`），但恢复粒度是整个会话。Codex SDK 的恢复粒度是 Thread（也是整个会话），没有本质区别。
+
 真正的区别在于 API 形态：Claude Code 的恢复是 CLI 参数，Codex SDK 的恢复是编程接口。后者对自动化场景更友好——你可以在代码中管理多个 Thread 的生命周期。
 
 > 出处：`zero2Agent/learn-codex/05-codex-sdk/index.md`
@@ -751,20 +792,21 @@ Claude Code 也支持会话恢复（`--resume`），但恢复粒度是整个会�
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 162 字
 
 Claude Code 是编码 Agent：它在本地或受控环境中读取仓库、编辑文件、运行命令和测试，再把观察结果送回 Claude 模型继续决策。
+
 它的成功取决于基础模型、prompt、工具定义、上下文选择、shell 权限、测试反馈、记忆和终止策略，而非完全由Claude模型决定。
 
 > 出处：`AIGC-Interview-Book/大模型基础/补充资料：SOTA模型分析.md`
 
 ## 39. OpenClaw 的 Compaction 和 Claude Code 的 Compaction 有什么区别
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 153 字  
-> OpenClaw 做标识符保留（strict 模式下，文件路径、函数名、行号必须原样保留在摘要中）+ 质量检查点（压缩后验证关键信息是否丢失，不通过则重试）。Claude Code 用 LLM 直接摘要，没有验证步骤。这意味着 OpenClaw 压缩后 Agent 能继续精确操作，而 Claude Code 可能丢失具体位置信息。  
+> 被问 **1** 次｜来源：zero2Agent｜答案 153 字
+> OpenClaw 做标识符保留（strict 模式下，文件路径、函数名、行号必须原样保留在摘要中）+ 质量检查点（压缩后验证关键信息是否丢失，不通过则重试）。Claude Code 用 LLM 直接摘要，没有验证步骤。这意味着 OpenClaw 压缩后 Agent 能继续精确操作，而 Claude Code 可能丢失具体位置信息。
 > 出处：`zero2Agent/learn-openclaw/09-interview/index.md`
 
 ## 40. 什么是 agent loop？请以 Codex CLI 为例画出一条实现链路。
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 144 字  
-> agent loop 是「规划 → 工具调用 → 观察 → 修正」的循环。Codex CLI 中，turn 控制器（`codex-rs/core/src/agent/`）把用户请求交给模型，模型输出工具请求，`exec_policy.rs` 判定审批与执行策略，工具执行后结果回填，模型继续下一轮直到终止条件。  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 144 字
+> agent loop 是「规划 → 工具调用 → 观察 → 修正」的循环。Codex CLI 中，turn 控制器（`codex-rs/core/src/agent/`）把用户请求交给模型，模型输出工具请求，`exec_policy.rs` 判定审批与执行策略，工具执行后结果回填，模型继续下一轮直到终止条件。
 > 出处：`agent-interview-hub/通用知识/Agent Harness与编码代理测评.md`
 
 ## 41. 从Claude Code能学到什么对开发者有用的
@@ -862,8 +904,8 @@ Claude Code 在 TypeScript 中实现权限检查：
 
 ## 49. 为什么 Coding Agent 的工具不能太多
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 105 字  
-> 工具数量是模型决策空间的维度。8 个工具的选择空间是 8^n（n 为步骤数），20 个工具是 20^n。决策空间指数增长导致模型更容易选错工具或生成无效的参数组合。实验数据：从 20+ 削减到 8 个，任务完成率提升 \~15%。  
+> 被问 **1** 次｜来源：zero2Agent｜答案 105 字
+> 工具数量是模型决策空间的维度。8 个工具的选择空间是 8^n（n 为步骤数），20 个工具是 20^n。决策空间指数增长导致模型更容易选错工具或生成无效的参数组合。实验数据：从 20+ 削减到 8 个，任务完成率提升 \~15%。
 > 出处：`zero2Agent/learn-openclaw/04-tools/index.md`
 
 ## 50. Codex CLI 的平台原生方案

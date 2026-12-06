@@ -2,8 +2,8 @@
 
 # Agent核心原理 · 题库（定义·边界·组件）
 
-> 本文件 **125 题**｜多来源命中 0 题｜有成型答案 0 题。  
-> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。  
+> 本文件 **125 题**｜多来源命中 0 题｜有成型答案 0 题。
+> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。
 > 全库题目导航见 题库总览，按主题整理的知识点见各主题目录下的 `知识点/`。
 
 ## 1. Loop Engineering是什么
@@ -45,7 +45,9 @@ Loop Engineering指的是对Agent循环执行过程的精细化控制工程。
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 182 字
 
 **回答：**
+
 选最近一次确实发生的分歧，明确你和对方分别担心什么。例如接口字段变更引发兼容问题，你可以展示如何确认影响范围、约定版本和回滚方案、安排验证。
+
 回答应包含自己做得不足的部分，以及冲突是否真正解决。谈事实、决策和后续协作，避免披露敏感信息或将冲突归咎于他人能力。
 
 > 出处：`AIGC-Interview-Book/大厂高频面试题（实时更新）/京东高频面试题.md`
@@ -105,6 +107,7 @@ Loop Engineering指的是对Agent循环执行过程的精细化控制工程。
 当前更稳的选择，是直接用适配过的 Kimi Code。
 而且 K3 在意图模糊时比较主动，可能替用户多做决定。
 所以项目里的 `AGENTS.md`、验收条件、禁止修改范围和操作权限要写清楚。
+
 **模型越能干，边界越要写明白。**
 
 > 出处：`llm-master/docs/llm/news/kimi-k3.md`
@@ -114,6 +117,7 @@ Loop Engineering指的是对Agent循环执行过程的精细化控制工程。
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 174 字
 
 **回答：**
+
 先区分图表类型和数据流：ECharts 等声明式图表适合业务仪表盘，D3 适合高度定制的 SVG/Canvas 可视化。工程上处理数据清洗、坐标与单位、响应式 resize、增量更新、空态和大数据抽样；图表结论应保留筛选条件与时间范围，避免视觉误导。
 
 > 出处：`AIGC-Interview-Book/大厂高频面试题（实时更新）/京东高频面试题.md`
@@ -134,13 +138,13 @@ Loop Engineering指的是对Agent循环执行过程的精细化控制工程。
 
 ## 10. ACP 是什么？Agent Canvas 如何用 ACP 拉起第三方代理
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 166 字  
-> ACP（Agent Client Protocol）是客户端与编码代理之间基于 JSON-RPC over stdio 的标准协议。Agent Canvas 的 Agent Server 把 Codex / Claude Code / Gemini CLI 等作为子进程拉起，通过 JSON-RPC 转发会话消息；代理自己管理 LLM、工具与执行，Canvas 只渲染与管控。  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 166 字
+> ACP（Agent Client Protocol）是客户端与编码代理之间基于 JSON-RPC over stdio 的标准协议。Agent Canvas 的 Agent Server 把 Codex / Claude Code / Gemini CLI 等作为子进程拉起，通过 JSON-RPC 转发会话消息；代理自己管理 LLM、工具与执行，Canvas 只渲染与管控。
 > 出处：`agent-interview-hub/通用知识/Agent Harness与编码代理测评.md`
 
 ## 11. 压缩摘要的弊端是什么？怎么缓解
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 165 字  
+> 被问 **1** 次｜来源：zero2Agent｜答案 165 字
 > 弊端：摘要会丢失细节（具体代码行号、精确数字）。缓解方案：1) 把关键信息持久化到 MEMORY.md（不依赖摘要）；2) 压缩时用 LLM 判断哪些细节必须保留；3) 保留最近 N 轮完整消息不压缩（近期信息最重要）。
 
 ---
@@ -167,7 +171,7 @@ Opset可以理解为ONNX算子规范的版本号。ONNX不是只定义一个固�
 
 ## 13. ReAct框架详细讲讲
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 158 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 158 字
 > 回答思路：
 
 - Reasoning + Acting的交替循环
@@ -182,6 +186,7 @@ Opset可以理解为ONNX算子规范的版本号。ONNX不是只定义一个固�
 > 被问 **1** 次｜来源：agent-interview-hub｜答案 154 字
 
 **参考答案：**
+
 ReAct = Reasoning + Acting，交替执行思考和行动：
 
 ```Plaintext
@@ -223,6 +228,7 @@ Thought: 基于结果继续推理
 > 被问 **1** 次｜来源：agent-interview-hub｜答案 151 字
 
 **参考答案：**
+
 分层设计：
 
 1. **接口层**：统一输入输出协议
@@ -253,7 +259,7 @@ Thought: 基于结果继续推理
 
 ## 19. TCP和UDP的区别？HTTP/1.1和HTTP/2的区别
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 150 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 150 字
 > 回答思路：
 
 - TCP：面向连接、可靠传输、拥塞控制；UDP：无连接、不可靠、低延迟
@@ -287,7 +293,7 @@ $H(p, q) = -\sum_{c=1}^{2} p(c) \log(q(c))$
 
 ## 22. 华为的昇腾芯片和NVIDIA GPU有什么区别
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 149 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 149 字
 > 回答思路：这题有点出乎意料。讲了CANN计算架构、与CUDA生态的差异、MindSpore框架的特点。坦诚说对昇腾了解不够深入，但表示很愿意学习。
 
 **Q5：代码题 - LRU Cache（LeetCode 146）**
@@ -318,7 +324,7 @@ $H(p, q) = -\sum_{c=1}^{2} p(c) \log(q(c))$
 
 ## 24. AI Agent的核心组件有哪些？ReAct框架讲一下
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 147 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 147 字
 > 回答思路：
 
 - 核心组件：LLM大脑、规划器、记忆、工具、观察器
@@ -342,7 +348,7 @@ $H(p, q) = -\sum_{c=1}^{2} p(c) \log(q(c))$
 
 ## 26. 灾难性遗忘怎么解决？EWC、LwF、重放机制分别是什么
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 146 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 146 字
 > 回答思路：
 
 - EWC（弹性权重巩固）：计算Fisher Information Matrix，对重要参数施加正则约束
@@ -406,7 +412,7 @@ ToT 的重点把候选路径显式化，并引入评估机制。
 
 ## 31. 你怎么看Agent的安全边界问题
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 136 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 136 字
 > 回答思路：
 
 - 定义清晰的Action Space：Agent只能执行预定义的操作
@@ -427,7 +433,7 @@ ToT 的重点把候选路径显式化，并引入评估机制。
 
 ## 33. LLaMA2和LLaMA1的主要区别和改进
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 135 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 135 字
 > 回答思路：
 
 - GQA替代MHA：降低KV Cache显存占用
@@ -444,6 +450,7 @@ ToT 的重点把候选路径显式化，并引入评估机制。
 > 被问 **1** 次｜来源：agent-interview-hub｜答案 135 字
 
 **参考答案：**
+
 AI Agent 是具备自主感知环境、决策规划和执行行动能力的智能系统。与传统 AI 的区别：
 
 - 传统 AI：输入→输出的单次映射（如分类器）
@@ -464,7 +471,7 @@ AI Agent 是具备自主感知环境、决策规划和执行行动能力的智�
 
 ## 36. PPO和DPO的区别？各自的优缺点
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 133 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 133 字
 > 回答思路：
 
 - PPO需要Reward Model + Critic Model，训练流程复杂但效果天花板更高
@@ -476,7 +483,7 @@ AI Agent 是具备自主感知环境、决策规划和执行行动能力的智�
 
 ## 37. SFT的核心流程是什么？数据集怎么构建
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 127 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 127 字
 > 回答思路：
 
 - 流程：数据准备→格式化（instruction/input/output）→选择基座模型→设置超参→训练→评估
@@ -574,7 +581,7 @@ AI Agent 是具备自主感知环境、决策规划和执行行动能力的智�
 
 ## 43. 介绍一下你对Attention机制的理解，QKV变换的作用是什么
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 120 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 120 字
 > 回答思路：
 
 - Q(Query)代表查询、K(Key)代表键、V(Value)代表值
@@ -586,7 +593,7 @@ AI Agent 是具备自主感知环境、决策规划和执行行动能力的智�
 
 ## 44. 合成数据的优缺点是什么？你们项目里用了合成数据吗
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 118 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 118 字
 > 回答思路：
 
 - 优点：低成本获取大量标注数据、可控制数据分布、覆盖长尾场景
@@ -676,14 +683,14 @@ ToT 成本高、实现复杂、延迟大，并且评估器本身可能出错。
 
 ## 51. Agent 的"记忆"和"上下文"有什么区别
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 105 字  
-> 上下文是单次 LLM 调用时传入的 messages——有 token 上限，会话结束就消失。记忆是跨会话持久化的信息——用户偏好、项目规则、关键决策。Context Engine 的工作就是把合适的记忆加载进当前上下文。  
+> 被问 **1** 次｜来源：zero2Agent｜答案 105 字
+> 上下文是单次 LLM 调用时传入的 messages——有 token 上限，会话结束就消失。记忆是跨会话持久化的信息——用户偏好、项目规则、关键决策。Context Engine 的工作就是把合适的记忆加载进当前上下文。
 > 出处：`zero2Agent/learn-openclaw/05-memory/index.md`
 
 ## 52. 全程围绕AI Agent展开。先说说你理解的AI Agent是什么
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 103 字  
-> 回答思路：具备感知、规划、决策、执行和记忆能力的自主AI系统。区别于传统chatbot的核心在于自主性和工具使用能力。列举了ReAct、Plan-and-Execute、Multi-Agent等常见范式。  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 103 字
+> 回答思路：具备感知、规划、决策、执行和记忆能力的自主AI系统。区别于传统chatbot的核心在于自主性和工具使用能力。列举了ReAct、Plan-and-Execute、Multi-Agent等常见范式。
 > 出处：`agent-interview-hub/快手/真实面经-网络实录.md`
 
 ## 53. 大海捞针测试和概率探针分别是什么
@@ -726,7 +733,7 @@ ToT 成本高、实现复杂、延迟大，并且评估器本身可能出错。
 
 ## 55. JVM垃圾回收了解吗？G1和ZGC的区别
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 101 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 101 字
 > 回答思路：
 
 - G1：分Region管理堆内存，Mixed GC，停顿时间可预测
@@ -749,8 +756,8 @@ ToT 成本高、实现复杂、延迟大，并且评估器本身可能出错。
 
 ## 57. 你觉得AI Agent的终极形态是什么
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 94 字  
-> 回答思路：终极形态是"数字员工"——能理解复杂目标、自主规划和执行、从经验中学习改进。但还需要解决可靠性、安全性、成本等问题。短期内更可能是human-in-the-loop的协作模式。  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 94 字
+> 回答思路：终极形态是"数字员工"——能理解复杂目标、自主规划和执行、从经验中学习改进。但还需要解决可靠性、安全性、成本等问题。短期内更可能是human-in-the-loop的协作模式。
 > 出处：`agent-interview-hub/腾讯/真实面经-网络实录.md`
 
 ## 58. Group Normalization (GN) 和 Instance Normalization (IN)的区别是什么
@@ -782,7 +789,7 @@ ToT 成本高、实现复杂、延迟大，并且评估器本身可能出错。
 
 ## 60. 生成器和迭代器的区别
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 92 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 92 字
 > 回答思路：
 
 - 迭代器：实现\_\_iter\_\_和\_\_next\_\_方法的对象
@@ -802,8 +809,8 @@ ToT 成本高、实现复杂、延迟大，并且评估器本身可能出错。
 
 ## 62. 你有使用过哪些测试框架
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 79 字  
-> 回答思路：pytest（Python）、JUnit（Java）、Selenium（Web自动化）。讲了pytest的fixture和parametrize。  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 79 字
+> 回答思路：pytest（Python）、JUnit（Java）、Selenium（Web自动化）。讲了pytest的fixture和parametrize。
 > 出处：`agent-interview-hub/美团/真实面经-网络实录.md`
 
 ## 63. 鞍点与局部最小值的区别
@@ -816,14 +823,14 @@ ToT 成本高、实现复杂、延迟大，并且评估器本身可能出错。
 
 ## 64. OpenHands 经典架构为什么可审计
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 77 字  
-> 事件流架构（EventStream）把代理动作、观察、状态变化都记为事件，执行在 Docker 沙箱中发生；任何一步都可以全量回放，天然满足审计与调试需求。  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 77 字
+> 事件流架构（EventStream）把代理动作、观察、状态变化都记为事件，执行在 Docker 沙箱中发生；任何一步都可以全量回放，天然满足审计与调试需求。
 > 出处：`agent-interview-hub/通用知识/Agent Harness与编码代理测评.md`
 
 ## 65. 详细讲讲你的Agent项目架构
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 72 字  
-> 回答思路：画了完整的架构图，从用户输入→意图识别→任务规划→工具调用→结果整合→输出的完整流程。讲了使用LangGraph做工作流编排的细节。  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 72 字
+> 回答思路：画了完整的架构图，从用户输入→意图识别→任务规划→工具调用→结果整合→输出的完整流程。讲了使用LangGraph做工作流编排的细节。
 > 出处：`agent-interview-hub/快手/真实面经-网络实录.md`
 
 ## 66. 的本质-智能涌现失败
@@ -857,8 +864,8 @@ ToT 成本高、实现复杂、延迟大，并且评估器本身可能出错。
 
 ## 69. 你应聘这个岗位的优势和劣势是什么
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 43 字  
-> 回答思路：优势是有完整的RAG系统从0到1的经验，劣势是在大模型预训练方面实践较少。  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 43 字
+> 回答思路：优势是有完整的RAG系统从0到1的经验，劣势是在大模型预训练方面实践较少。
 > 出处：`agent-interview-hub/蚂蚁集团/真实面经-网络实录.md`
 
 ## 70. DeepSeek-V3 的主要创新点是什么
@@ -875,8 +882,8 @@ ToT 成本高、实现复杂、延迟大，并且评估器本身可能出错。
 
 ## 71. 你遇到过的最大挫折是什么？怎么克服的
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 37 字  
-> 回答思路：讲了一个项目延期的经历，如何通过调整方案和加班赶进度完成交付。  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 37 字
+> 回答思路：讲了一个项目延期的经历，如何通过调整方案和加班赶进度完成交付。
 > 出处：`agent-interview-hub/华为/真实面经-网络实录.md`
 
 ## 72. Parlant vs 其他框架：关键差异

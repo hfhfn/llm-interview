@@ -936,6 +936,7 @@ class ReferenceResolver:
 ```
 
 **第三层：实体级指代**
+
 用知识图谱保存「用户-行为-对象」关系：
 
 ```cypher
@@ -946,6 +947,7 @@ class ReferenceResolver:
 ```
 
 用户说"和上次一样" → 图查询最近一次订餐 → 复用所有参数。
+
 **完整 Pipeline**：
 
 ```
@@ -976,6 +978,7 @@ Rewritten Full Query → 下游执行
 ### 15. KV Cache 的工作原理是什么？如何实现跨请求复用？投机解码（Speculative Decoding）又是怎么回事？
 
 **KV Cache 原理**：
+
 Transformer 自注意力层中，每个 Token 生成时需要与之前所有 Token 计算 Attention：
 
 - Q（查询） = 当前 Token
@@ -1007,7 +1010,9 @@ def generate_with_cache(prompt):
 ```
 
 **跨请求 KV Cache 复用**：
+
 应用：相同的「系统 Prompt + 文档」在不同用户问题间复用。
+
 **方案 1：Prefix Caching（如 vLLM、SGLang、Anthropic Prompt Caching、OpenAI Prompt Caching）**
 
 ```python
@@ -2601,6 +2606,7 @@ Community Summaries（多层级）
 
 **问题动机**：传统 RAG **总是检索**，但有些问题模型自己就会答（"水的化学式"），检索反而引入噪声；有些检索回来的内容**不相关**，需要纠错。
 **Self-RAG（Asai et al., ICLR 2024）**：
+
 模型在生成过程中**主动决定**何时检索 + 是否使用：
 
 ```
@@ -2620,6 +2626,7 @@ Community Summaries（多层级）
 ```
 
 通过引入 4 类**反思 token**（Retrieve / IsRel / IsSup / IsUse），模型同时学会判断和生成。
+
 **CRAG（Corrective RAG, Yan et al., 2024）**：
 
 ```
@@ -2809,6 +2816,7 @@ Agent B 观察到黑板变化，调整自己策略
 ```
 
 代表方案：Blackboard 架构、强化学习中的 stigmergy（蚁群信息素）、共享 memory。
+
 **对比表**：
 
 | 维度 | 显式 | 隐式 |
@@ -2913,7 +2921,9 @@ async def coordinator_monitor():
 | **N-modular redundancy** | N=3 时少数服从多数，能容忍 1 个错 |
 
 LLM Agent 实战：关键决策让 3 个 Agent（不同模型）并行回答，多数一致才接受。
+
 **3. Saga 模式（分布式事务）**：
+
 经典数据库事务无法跨 Agent，**Saga** 把长事务拆为多个**本地事务 + 补偿动作**。
 
 ```
@@ -3131,6 +3141,7 @@ if similarity < threshold: flag_inconsistency()
 ```
 
 代表模型：CLIP（文-图）、ImageBind（六模态）、CLAP（文-音）。
+
 **2. 反向描述对齐**：
 
 ```
@@ -3273,6 +3284,7 @@ relevance = cosine(query_emb, memory_emb)
 ```
 
 代表：ReAct 论文中的微调版本。
+
 **2. AgentTuning（智谱 2023, arXiv:2310.12823）**：
 
 - 构建 **AgentInstruct** 数据集：6 类任务（DB / OS / WebShop / 知识图谱 / 卡牌 / 家务）× 千级高质量轨迹
@@ -3389,7 +3401,9 @@ relevance = cosine(query_emb, memory_emb)
 | 隐私 | 数据要给标注员 | 数据给 API |
 
 **Reward Hacking（奖励黑客）**：
+
 模型找到**不符本意但奖励高**的捷径。
+
 **典型案例**：
 
 | 表现 | 例子 |
@@ -3994,6 +4008,7 @@ Agent 浏览/读取时被注入
 ```
 
 **2. 工具滥用（Tool Abuse）**：
+
 诱导 Agent 串联工具达到恶意目的：
 
 ```

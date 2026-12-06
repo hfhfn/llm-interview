@@ -11,6 +11,7 @@ DPO（Direct Preference Optimization，直接偏好优化）和 RLHF（Reinforce
 ### 预训练模型的根本缺陷
 
 经过大规模预训练的语言模型虽然掌握了海量知识，但它的训练目标本质上只是"预测下一个 token"。这种纯粹的统计学习目标导致模型不具备判断"什么是好回答"的能力。它可能生成事实正确但有害的内容，也可能给出冗长无用的废话。
+
 模型对齐技术正是为了弥补这一根本性缺陷。它的核心目标是让模型的输出符合人类偏好，通常概括为三个维度：
 
 - **有帮助（Helpful）**：回答能真正解决用户问题
@@ -20,6 +21,7 @@ DPO（Direct Preference Optimization，直接偏好优化）和 RLHF（Reinforce
 ### 从 SFT 到偏好优化
 
 对齐训练的第一步通常是监督微调（Supervised Fine-Tuning, SFT）。通过让模型在高质量的指令-回复对上做微调，模型学会了"说人话"的基本能力。
+
 但 SFT 有一个本质局限：它只能教模型"应该怎么说"，却无法精确传达"A 回复比 B 好在哪里"这种相对偏好信息。这正是 RLHF 和 DPO 要解决的核心问题——如何利用人类的偏好判断进一步优化模型行为。
 
 ---
@@ -29,14 +31,22 @@ DPO（Direct Preference Optimization，直接偏好优化）和 RLHF（Reinforce
 ### 三阶段训练流程
 
 RLHF 是 OpenAI 在 InstructGPT 论文中系统化提出的对齐方法，也是 ChatGPT 背后的核心训练技术。它的完整流程包含三个关键阶段：
+
 **阶段一：监督微调（SFT）**
+
 在高质量的 prompt-response 数据集上对预训练模型做监督微调，得到一个初始策略模型 $\pi_{\text{SFT}}$。
+
 **阶段二：训练奖励模型（Reward Model）**
+
 收集人类偏好数据：对同一个 prompt，让模型生成多个回复，由人类标注员判断哪个更好。用这些偏好对训练一个奖励模型 $r_\phi$，使其能够为任意回复打分。奖励模型的训练目标基于 Bradley-Terry 模型：
+
 $L_{\text{RM}} = -\mathbb{E}$*{(x, y_w, y_l)} [\log \sigma(r*\phi(x, y_w) - r\_\phi(x, y_l))]\$\$
 其中 $y_w$ 是人类偏好的"胜出"回复，$y_l$ 是"失败"回复。
+
 **阶段三：PPO 强化学习优化**
+
 用强化学习算法（通常是 PPO，近端策略优化）来优化策略模型。优化目标是最大化奖励模型给出的分数，同时通过 KL 散度惩罚确保模型不偏离 SFT 模型太远：
+
 $\max_\pi \mathbb{E}$*{x \sim D, y \sim \pi} [r*\phi(x, y)] - \beta \cdot \text{KL}[\pi(y|x) | \pi\_{\text{SFT}}(y|x)]\$\$
 如果你想深入了解 RLHF 的完整原理和 PPO 算法细节，推荐阅读[RLHF 深度解析：ChatGPT 如何从人类反馈中学习](https://rcnjy4vfjycy.feishu.cn/wiki/XBmNwfAWQimqaekjvI3cW8wqn7g)。
 
@@ -56,8 +66,10 @@ RLHF 的核心挑战在于它引入了极高的工程复杂度：
 ### 核心数学洞察
 
 2023年，斯坦福大学的 Rafailov 等人提出了 DPO，其核心贡献在于一个优雅的数学推导：在 RLHF 的 KL 约束优化问题中，最优策略 $\pi^*$ 可以用奖励函数 $r$ 和参考策略 $\pi_{\text{ref}}$ 的闭式解来表示：
+
 $$\pi^*(y|x) = \frac{1}{Z(x)} \pi_{\text{ref}}(y|x) \exp\left(\frac{1}{\beta} r(x, y)\right)$$
 对这个关系做变量替换，可以用策略模型的对数概率直接表达出奖励函数，从而完全消除对独立奖励模型的需求。最终的 DPO 损失函数为：
+
 $L_{\text{DPO}} = -\mathbb{E}$*{(x, y_w, y_l)} \left[\log \sigma\left(\beta \log \frac{\pi*\theta(y_w|x)}{\pi\_{\text{ref}}(y_w|x)} - \beta \log \frac{\pi\_\theta(y_l|x)}{\pi\_{\text{ref}}(y_l|x)}\right)\right]\$\$
 
 ### 为什么 DPO 更简单
@@ -105,6 +117,7 @@ DPO 的突破性意义在于将对齐训练从复杂的强化学习问题简化�
 ### 对齐效果对比
 
 在实际效果上，两者的差距取决于具体场景：
+
 **DPO 占优的场景：**
 
 - 中小规模模型（7B-70B）的标准对齐任务
@@ -147,6 +160,7 @@ ORPO 更进一步，将 SFT 和偏好优化合并为一个训练阶段。它在�
 ### SimPO（Simple Preference Optimization）
 
 SimPO 发现 DPO 中使用参考模型计算对数概率比值其实并非必需。它用回复的平均对数概率（而非总对数概率）作为隐式奖励信号，并引入一个 target reward margin，在消除参考模型依赖的同时保持了竞争力十足的对齐效果。
+
 <sheet sheet-id="sos6hc" token="XpgEsK3J0hgh4Pt5KgRcAXk6nKb"></sheet>
 
 ---
@@ -156,8 +170,11 @@ SimPO 发现 DPO 中使用参考模型计算对数概率比值其实并非必需
 ### 决策框架
 
 在实际项目中，选择对齐技术时可以遵循以下决策逻辑：
+
 **第一步：评估团队能力和基础设施**
+
 如果团队没有强化学习经验，或者 GPU 资源有限，DPO 几乎总是更好的起点。DPO 的训练代码与标准的微调流程高度一致，学习曲线极其平缓。具体的微调基础知识可以参考LLM 微调方法对比。
+
 **第二步：评估数据情况**
 
 - 有高质量配对偏好数据 -> DPO / ORPO
@@ -295,6 +312,7 @@ trainer.save_model("./dpo-llama3-final")
 ```
 
 对于大多数团队而言，**DPO 是最佳的入门选择**。它工程复杂度低、效果经过广泛验证、与现有微调工作流程无缝衔接。当 DPO 的效果触及天花板后，再考虑迭代式 DPO 或完整的 RLHF 方案进行进一步提升。
+
 选择好对齐策略后，如果你面临的是"是否需要微调"这一更上层的技术决策，推荐阅读 [RAG vs 微调选型指南](https://rcnjy4vfjycy.feishu.cn/wiki/CzWqwoNQwiGMUdkWEeOcGcxInTc)做更全面的考量。
 
 ---
@@ -302,4 +320,5 @@ trainer.save_model("./dpo-llama3-final")
 ## 总结
 
 从 RLHF 的三阶段复杂流水线到 DPO 的简洁单步优化，大模型对齐技术正在经历快速的演进。RLHF 凭借其在线探索机制和灵活的奖励建模能力，仍然是超大规模模型对齐的基石方案；而 DPO 及其变体通过数学上的精妙简化，将对齐训练的门槛降低了一个数量级，让更多团队能够参与到模型对齐的实践中来。
+
 对齐技术的未来将不再是"DPO 还是 RLHF"的二选一，而是两条技术路线不断融合——迭代式 DPO 引入在线探索，RLHF 借鉴 DPO 的简化思路——最终形成更高效、更鲁棒的统一对齐框架。理解这两种方法的底层原理和各自边界，是每一个 LLM 从业者构建高质量 AI 系统的必备能力。

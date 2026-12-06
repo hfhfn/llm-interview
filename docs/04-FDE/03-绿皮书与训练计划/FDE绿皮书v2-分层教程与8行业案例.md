@@ -1,6 +1,6 @@
 # FDE 绿皮书 v2 · AI 落地通关之旅
 
-> 来源：`fde-practice/FDEGreenBook_v3.html`（基于 AIDD 技术峰会 K+ Talk《FDE 是不是自带银弹》整理）  
+> 来源：`fde-practice/FDEGreenBook_v3.html`（基于 AIDD 技术峰会 K+ Talk《FDE 是不是自带银弹》整理）
 > 说明：原文是交互式 HTML（含通关游戏、30 题画像）。本文件抽取其中**有阅读价值的两部分**：L1–L5 分层教程与 8 个行业实战案例。游戏与测评保留在原 HTML 中（`04-FDE/05-其他资料/FDEGreenBook_v3.html`）。
 
 ---
@@ -106,7 +106,9 @@ FDE = Forward Deployed Engineer（前线部署工程师），概念最早来自 
 ### 8. POC 阶段：用真实数据跑 demo
 
 核心动作：用客户真实业务样本数据跑 demo——正面展示能力 + 负面暴露 corner case，帮客户做"要不要干"的决策。
+
 数据不就绪时要有耐心。案例：工厂需要分钟级传感器数据，但客户只存了秒级（两周）和小时级（按年），缺分钟级。错误做法：硬上，用秒级降采样凑。FDE 做法：从现在开始收集，一个半月后加上降采样数据凑够两个月再上。
+
 **POC 交付物清单**
 
 - 真实数据跑出的 demo（不是 mock 数据）

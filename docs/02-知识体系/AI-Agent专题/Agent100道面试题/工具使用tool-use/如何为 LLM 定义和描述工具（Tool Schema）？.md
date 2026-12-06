@@ -231,6 +231,7 @@ Function Calling 是 LLM 调用工具的底层机制，但裸用会面临工程�
 #### 封装判断标准
 
 不是所有能力都需要封装成 Skill。核心公式：复用频次 × 调用复杂度 > 手动调用成本。
+
 <sheet sheet-id="ZkHOGi" token="E8aRsCyJDhWbUyttUNncxDuInJc"></sheet>
 粒度的平衡——避免两个极端：
 

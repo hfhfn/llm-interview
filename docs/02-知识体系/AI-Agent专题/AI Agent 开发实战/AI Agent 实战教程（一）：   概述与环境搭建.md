@@ -23,6 +23,7 @@
 #### 2.1 四大核心组件
 
 **组件详解**：
+
 <sheet sheet-id="RAt19N" token="SKmjshrSbhVGDstvsNkcNNkXnzf"></sheet>
 
 #### 2.2 Agent 的工作循环：ReAct 模式
@@ -376,6 +377,7 @@ print("\n" + "=" * 60)print("示例 4：链式调用")print("=" * 60)
 #### 6.3 LCEL 核心概念
 
 **LCEL 关键特性**：
+
 <sheet sheet-id="49kEqN" token="SKmjshrSbhVGDstvsNkcNNkXnzf"></sheet>
 
 #### 6.4 Chain 的调用方式

@@ -190,6 +190,7 @@ res = client.agents.messages.create(agent_id=agent.id, message="帮我跟进上�
 
 <callout emoji="💙">
 HippoRAG2 是俄亥俄州立大学 ICML2025 发布、初代 HippoRAG 迭代升级版的开源检索增强框架，仿生人类大脑海马体记忆原理。
+
 解决传统向量 RAG、GraphRAG 通病：常规图谱 RAG 做多跳强、简单事实问答反而变差，标准向量 RAG 查事实稳、跨文档多跳关联推理乏力，是目前兼顾事实记忆、语义理解、联想推理三类能力的全能型 RAG 方案。
 </callout>
 ![](images/H76vbjqSUofQWAxRj4rc8PP2nvd.webp)

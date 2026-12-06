@@ -85,6 +85,7 @@ curl http://localhost:11434/api/generate -d '{
 ```
 
 **Node.js 生产环境集成示例（结合 OpenAI SDK）**：
+
 由于 Ollama 兼容 OpenAI 的接口规范，你可以无缝切换底层的 LLM 引擎：
 
 ```JavaScript
@@ -109,6 +110,7 @@ async function reviewCode(codeSnippet)
 ## 进阶：本地模型微调（Fine-tuning）初探
 
 当 Prompt 工程无法满足极度垂直的业务需求（例如理解公司内部自研的私有框架）时，我们需要对模型进行微调。
+
 虽然 Ollama 自身不直接提供微调训练的功能，但它是运行微调后模型（GGUF 格式）的完美容器。
 
 ### 4.1 轻量级微调流程 (LoRA/QLoRA)
@@ -131,6 +133,7 @@ FROM ./my-finetuned-model.gguf
 ## FAQ 常见问题
 
 **Q: 在没有独立显卡（GPU）的服务器上能运行 Ollama 吗？**
+
 A: 可以。Ollama 支持在纯 CPU 环境下运行，但推理速度会显著下降。建议选择参数量较小的模型（如 Qwen1.5-0.5B 或 Phi-3-Mini）以保证基本的可用性。
 
 ---

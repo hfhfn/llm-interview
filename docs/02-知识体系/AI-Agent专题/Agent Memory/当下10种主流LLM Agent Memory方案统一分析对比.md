@@ -46,6 +46,7 @@ A-MEM 架构
 
 ![图片图片展示了Zep记忆模型的架构。上方是“Your Agent”和“LLM](images/PLVcbJBKSoX02PxOGDQccZ7Ynwe.webp)
 **Zep记忆模型核心结构**
+
 在Zep中，内存通过一个时间感知的动态知识图 (G = (N, E, *φ*) 提供，其中 (N) 表示节点，(E) 表示边，(\varphi) 是一个形式的关联函数。知识图包括三层次的子图：
 
 1. **情节子图**：包含原始输入数据的节点，并通过边连接到提及的语义实体。
@@ -91,6 +92,7 @@ MemoChat 流程的整体架构。在维护人类用户和聊天机器人之间�
 MemGPT（左图）在收到关于上下文空间有限的系统警报后，会将数据写入持久Memory。MemGPT（左图）可以搜索上下文之外的数据，以便将相关信息带入当前上下文窗口。
 ![图片展示了MemGPT的架构。LLM有限上下文窗口（8k tokens）包含系统指令、工作上下文和FIFO队列。系统指令为只读静态提示，工作上下文可读写，FIFO队列也读写。工作上下文通过函数写入，FIFO队列通过队列管理器写入。Archival Storage可读写，Recall Storage可读写，两者都通过函数与Function Executor交互，Recall Storage还与Queue Manager交互。该图直观呈现了MemGPT中LLM处理器通过分层内存系统和函数进行增强，以管理Memory的核心思想。](images/IvvAbZ4BBoWlHvxTabLcmFWOnlf.webp)
 在 MemGPT 中，固定上下文的 LLM 处理器通过分层内存系统和函数进行增强，使其能够管理自身的Memory
+
 **核心思想**：
 
 > 把 LLM 当成“CPU + 少量Memory”，再配一个“外部大内存 + OS 风格调度”。LLM 的prompt tokens (（输入），或称主上下文，由系统指令、工作上下文和一个 FIFO 队列组成。LLM 的completion tokens（输出）由函数执行器解释为function call。
@@ -316,6 +318,7 @@ LOCOMO 上性能与 token 成本之间的总体权衡
 MemTree和MemOS实现高准确率但token开销显著。F1得分与平均token消耗呈正相关。
 ![图片展示了LOCOMO上各会话的平均每对话token成本。横轴为会话数，从1到10；纵轴为平均token成本，范围为0到8000。不同颜色线条代表不同方案，如Zep、MemoryBank、Mem0等。各方案成本在不同会话数下波动，部分方案成本随会话数增加而上升，部分则相对稳定。该图与上下文紧密相关，直观呈现了各方案在LOCOMO上的成本表现，辅助分析方案性能。](images/LXf0bhFX3oG4f9xmOSIckIC3n7g.webp)
 LOCOMO 上各会话的平均每对话 token 成本
+
 **处理粒度影响成本**
 
 - MemoryOS：对话片段粒度（中期存储）

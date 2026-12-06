@@ -1,6 +1,7 @@
 # Hermes Agent 工具
 
 工具是扩展智能体能力的函数。它们被组织成逻辑上的**工具集**，可以在每个平台上启用或禁用。
+
 Hermes Agent 附带了一个广泛的内置工具注册表，涵盖网页搜索、浏览器自动化、终端执行、文件编辑、记忆、委托、RL 训练、消息投递、Home Assistant 等。
 ![图片左侧以黑色字体写着“ollama launch hermes”，右侧是一个黑色轮廓的卡通女孩头像。该图片位于介绍Hermes Agent工具的文档中，位于“可用工具”部分之前，起到引出Hermes Agent工具的过渡作用，与上下文关于Hermes Agent工具的介绍相呼应，营造出一种科技与艺术结合的氛围。](images/JsSRbOvyAoxdEYxHVOBcEwOCnsh.webp)
 

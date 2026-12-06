@@ -196,6 +196,7 @@ class AgentGuardrails:
 #### 开源安全模型横评
 
 过去做毒性检测多依赖商业 API（如 Perspective API），2025 年起开源安全模型已达到商用水准，可本地部署、自定义策略、不外泄数据：
+
 <sheet sheet-id="CHlgdd" token="YlJpsClinhp2AZtwv9qcKdiYnib"></sheet>
 选型建议：需要多类别精细分类且可微调，选 Llama Guard 3；要兼顾幻觉检测，选 Granite Guardian；只做基础脏话/仇恨过滤且对延迟敏感，选 Granite HAP 这类轻量分类器。
 
@@ -237,6 +238,7 @@ class CascadingContentFilter:
 #### 反直觉实证：38M 小分类器的召回率优于通用 LLM
 
 一个常被引用的发现：在边界清晰的毒性分类任务上，传统轻量 NN 分类器（Granite HAP，仅 38M 参数）的召回率显著优于 8B 参数 LLM 的 in-context learning——0.96 vs 0.78，且计算成本低一个数量级。
+
 由此得出一条选型原则：分类任务别盲目上大模型。对于类别固定的检测（脏话、仇恨言论、PII），专用小模型更快、更准、更便宜；LLM 的优势在于需要上下文理解的灰区判断（隐喻、双关、跨文化差异），这正是级联架构把 LLM 放在最后一层的原因。
 
 ## 常见误区 / 面试追问

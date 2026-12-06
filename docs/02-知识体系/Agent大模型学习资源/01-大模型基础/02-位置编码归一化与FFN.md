@@ -9,6 +9,7 @@
 形式化地，设 $P$ 是置换矩阵，则
 $$\text{Attn}(PX)=P\,\text{Attn}(X)$$
 因为 $(PXW_Q)(PXW_K)^\top=P(QK^\top)P^\top$，Softmax 按行作用、对列置换等变，再乘 $PV$ 又把行换回去。整条链路里没有任何一项依赖"第几个位置"。
+
 后果很直接：没有位置编码时，"我打了他"和"他打了我"在模型眼里是同一个多重集合，输出相同。这不是"学得不够好"，是结构上不可区分。
 位置编码要满足三个条件：
 
@@ -21,10 +22,13 @@ $$\text{Attn}(PX)=P\,\text{Attn}(X)$$
 ## 二、绝对位置编码：直观，但被训练长度锁死
 
 **结论先行：正弦编码没有参数、理论上可外推；可学习编码更灵活，但位置表一旦超出训练长度就没有定义。两者都是"把位置向量加到 token 向量上"，注入点在输入端。**
+
 原始 Transformer 的正弦编码：
 $$PE_{(pos,2i)}=\sin\!\left(\frac{pos}{10000^{2i/d}}\right),\qquad PE_{(pos,2i+1)}=\cos\!\left(\frac{pos}{10000^{2i/d}}\right)$$
 第 $i$ 对维度的角频率是 $\theta_i=10000^{-2i/d}$，对应波长 $2\pi\cdot10000^{2i/d}$：i=0 时波长约 6.28（相邻位置就翻转），i=d/2-1 时波长约 $6.28\times10^4$（几万个位置才走完一个周期）。**低维管近处、高维管远处**，本质是一组多精度尺子。
+
 为什么正弦能表达相对位置？因为 $PE_{pos+k}$ 可以写成 $PE_{pos}$ 的线性变换（旋转矩阵），模型只要学到固定的线性映射就能实现"平移 k"。但这是"理论上可以"，实际模型是否学会是另一回事。
+
 可学习编码就是一张 `max_len × d` 的表。GPT-2 是 1024×768，约 78 万参数，占比很小。它的硬伤是**表外无定义**：训练到 1024，推理给 1025 就只能截断、复制最后一行或随机初始化，三种都很糟。
 
 | 方案 | 参数 | 注入位置 | 外推 | 代表 |
@@ -35,6 +39,7 @@ $$PE_{(pos,2i)}=\sin\!\left(\frac{pos}{10000^{2i/d}}\right),\qquad PE_{(pos,2i+1
 | RoPE | 0 | 旋转 Q/K | 较好，配合插值可扩展 | Llama、Qwen、DeepSeek |
 
 ALiBi 值得单独说：它不加位置向量，而是给注意力分数加一个与距离成正比的负偏置：
+
 $$\text{score}_{ij}\mathrel{+}=-m_h\cdot(i-j),\quad i\ge j$$
 每个头有不同斜率 $m_h$（通常按几何级数取，如 1/2、1/4、…）。距离越远惩罚越大，等价于"偏好近邻"。它参数为零、实现一行，但归纳偏置很强：**模型被结构性地推向局部注意力**，长程依赖要靠多层传播。这也是它在长上下文竞赛里逐渐被 RoPE 系列压过的原因之一。
 
@@ -42,6 +47,7 @@ $$\text{score}_{ij}\mathrel{+}=-m_h\cdot(i-j),\quad i\ge j$$
 
 **结论先行：RoPE 用一个与位置相关的旋转矩阵作用在 Q、K 上，使得旋转后的内积只依赖相对位置** $m-n$**。它不改变向量模长，不给 embedding 加任何东西，因此既保留了绝对位置的注入，又获得了相对位置的表达。**
 二维情形最清楚。把 Q 的前两维看成复平面上的一个数，乘以 $e^{im\theta}$：
+
 $$f(q,m)=R_m q=\begin{pmatrix}\cos m\theta&-\sin m\theta\\ \sin m\theta&\cos m\theta\end{pmatrix}\begin{pmatrix}q_0\\q_1\end{pmatrix}$$
 对 K 做同样旋转后：
 $$\langle f(q,m),f(k,n)\rangle=q^\top R_m^\top R_n k=q^\top R_{n-m}k=g(q,k,n-m)$$
@@ -94,6 +100,7 @@ def apply_rope(q, k, cos, sin):
 ## 四、长度外推：四种方法在改什么
 
 **结论先行：所有外推方法都在改"位置 m 到旋转角"的映射，区别是改的粒度——整体压缩（PI）、按频率缩放（NTK-aware）、分段+温度修正（YaRN）、逐维搜索（LongRoPE）。没有一种能"无损无限扩展"，越往外推越需要长文本继续训练。**
+
 设训练长度 $L_{train}$，目标长度 $L_{target}$，扩展倍率 $s=L_{target}/L_{train}$。
 **PI（Position Interpolation）**：直接把位置除以 s，$m'=m/s$，把新窗口压回训练范围。优点是改动一行；缺点是**所有频率一起压**，局部位置的分辨率也下降了——原本相邻 token 的角度差是 θ，现在变成 θ/s，模型对近距离顺序变钝。
 **NTK-aware**：不统一压位置，而是调 base，让不同维度获得不同程度的缩放：
@@ -132,6 +139,7 @@ $$base'=base\cdot s^{\frac{d}{d-2}}$$
 ## 五、LayerNorm 与 BatchNorm：归一化的维度决定了一切
 
 **结论先行：BatchNorm 在"同一特征、不同样本"上算统计量，要求样本之间可比、batch 足够大、长度一致；LayerNorm 在"同一个 token 的所有特征"上算，和 batch 无关。Transformer 的输入是变长序列、batch 又常常很小，所以只能用 LayerNorm。**
+
 公式对比（$\mu,\sigma^2$ 的统计维度是关键）：
 $$\text{BN}(x)=\frac{x-\mu_{batch}}{\sqrt{\sigma^2_{batch}+\epsilon}}\gamma+\beta,\qquad \mu\in\mathbb{R}^{d}$$
 $$\text{LN}(x)=\frac{x-\mu_{feature}}{\sqrt{\sigma^2_{feature}+\epsilon}}\gamma+\beta,\qquad \mu\in\mathbb{R}^{B\times L}$$
@@ -153,6 +161,7 @@ BatchNorm 在 NLP 上的四个具体问题：
 
 $$\text{RMSNorm}(x)=\frac{x}{\sqrt{\frac{1}{d}\sum_{i=1}^{d}x_i^2+\epsilon}}\gamma$$
 去掉了减均值和 $\beta$ 偏移。 llama 系、Qwen、DeepSeek 都用它。经验上效果与 LayerNorm 相当，但少一次均值计算和一次加法，在长序列、大模型上累积起来是可观的（经验值：单层 5%\~10% 的 norm 开销，端到端通常 <5%）。
+
 一个细节：**RMSNorm 不是"对每个 token 减均值"，所以它对整体偏移不敏感**。如果某层输出整体漂移，RMSNorm 不会把它拉回零中心，只拉回尺度。这也是为什么有些模型会在关键位置额外加 QK-Norm，而不是只靠 RMSNorm。
 
 ### 5.2 Pre-Norm vs Post-Norm
@@ -160,9 +169,12 @@ $$\text{RMSNorm}(x)=\frac{x}{\sqrt{\frac{1}{d}\sum_{i=1}^{d}x_i^2+\epsilon}}\gam
 $$\text{Post-Norm: } x_{l+1}=\text{LN}\big(x_l+F(x_l)\big)$$
 $$\text{Pre-Norm: } x_{l+1}=x_l+F\big(\text{LN}(x_l)\big)$$
 Post-Norm 是原始 Transformer 的写法，理论上表达能力更强（归一化在残差之后，每层输出被重新标准化），但深层训练不稳定，需要精心 warmup，否则梯度容易炸。
+
 Pre-Norm 把归一化放到子层输入侧，残差路径变成一条"纯恒等"的高速公路：
+
 $$x_{l+1}=x_l+F(\text{LN}(x_l))\ \Rightarrow\ \frac{\partial x_{l+1}}{\partial x_l}=I+\frac{\partial F}{\partial x_l}$$
 梯度里永远有一个单位矩阵项，不会因为 $F$ 的雅可比很小而消失。这是"能堆到 80 层、100 层"的结构性原因。代价是**表达力略弱**（有研究认为同深度下 Post-Norm 上限更高），以及最后一层必须补一个 final norm，否则输出尺度不受控。
+
 工程结论：**现代 Decoder-only 基本都用 Pre-Norm（或 Pre-RMSNorm）**。Post-Norm 只在一些追求极致效果、且有充足训练经验的团队里出现，且必须配 DeepNorm 一类残差缩放。
 
 ### 5.3 归一化的三个坑
@@ -189,6 +201,7 @@ $\epsilon$ **不是越小越好**。bf16 的最小正规数约 1e-38，但有效
 ## 六、FFN：模型三分之二的参数在这里
 
 **结论先行：Attention 负责"token 之间通信"，FFN 负责"每个 token 独立加工"。标准 FFN 是"升维→激活→降维"，中间维度取 4d；SwiGLU 用三个矩阵加门控，为保持参数量把中间维度降到 8d/3。**
+
 标准两层 FFN：
 $$\text{FFN}(x)=\text{GELU}(xW_1+b_1)W_2+b_2,\qquad W_1\in\mathbb{R}^{d\times d_{ff}},W_2\in\mathbb{R}^{d_{ff}\times d}$$
 参数量 $2dd_{ff}$。取 $d_{ff}=4d$ 时是 $8d^2$，正好是 MHA（$4d^2$）的两倍。
@@ -209,6 +222,7 @@ Llama-2 7B 的 d_ff 取 11008 而不是精确的 10922，是为了对齐 256 的
 ### 6.1 为什么门控有效
 
 ReLU 的问题不是"负半轴为 0"这么简单，而是**梯度是硬开关**：一旦某个神经元长期落在负区，梯度恒为 0，它可能永久失活（dead ReLU）。GELU 用高斯 CDF 做软门控，负区仍有小梯度；Swish/SiLU 是 $x\cdot\sigma(x)$，同样平滑且非单调（在 -1.28 附近有个小凹陷）。
+
 GLU 的思路不同：它不是"对每个元素做非线性"，而是**用一路信号去控制另一路信号的通过量**：
 $$f(X)=(XW+b)\odot\sigma(XV+c)$$
 这个 $\odot$ 让模型可以学"条件性激活"——同一个特征在不同上下文下被放大或抑制。SwiGLU 只是把 sigmoid 门换成 Swish 门。经验上在同等参数/算力下，SwiGLU 比 ReLU/GELU FFN 的验证 loss 更低（PaLM 论文口径，具体幅度依赖模型规模）。
@@ -221,6 +235,7 @@ $$f(X)=(XW+b)\odot\sigma(XV+c)$$
 ### 6.2 FFN 到底在存什么
 
 一个流行的说法是"知识存在 FFN 里"。更准确的说法是：**FFN 的中间层在高维空间里做特征组合，键值记忆式的行为在部分层、部分神经元上可观测，但知识是分布在整个参数系统里的**。Attention 的投影、embedding、norm 的增益都参与。
+
 面试里如果被问"FFN 和 Attention 的分工"，一句话够用：**Attention 是横向的（token 间），FFN 是纵向的（特征维），前者做路由，后者做变换。** 再补一句"MoE 就是把 FFN 换成多个可路由的专家"，就把第五篇的伏笔埋好了。
 
 ## 七、把一层 Block 的数据流走一遍
@@ -298,33 +313,60 @@ down 投影 + 残差          [B, L, d]
 ## 面试怎么答
 
 **Q1：为什么 Transformer 需要位置编码？没有会怎样？**
+
 30 秒：Self-Attention 对排列等变，输出只跟着输入一起置换，内容不变。所以"我打他"和"他打我"在没有位置信息时不可区分。位置编码把"第几位/相距多远"注入进去。
+
 追问：那把所有 token 位置打乱，输出会怎样？→ 输出的行会跟着置换，但每行的内容不变，说明模型完全没用到顺序。
+
 加分：提一句"位置编码解决的是可区分性，不解决长程利用"，把有效上下文的话题引出来。
+
 **Q2：RoPE 的原理是什么？为什么说它是相对位置编码？**
+
 30 秒：把 Q、K 的维度两两配对，按位置 m 乘一个旋转矩阵，角度是 $m\theta_i$。因为旋转矩阵正交，$R_m^\top R_n=R_{n-m}$，内积只依赖相对位移。
+
 追问：那它和正弦编码的本质区别？→ 正弦是加到 embedding 上，RoPE 是作用在 Q/K 上且保持模长；前者靠模型学平移不变，后者结构上保证。
+
 追问：RoPE 有什么缺点？→ 与 MLA 这类压缩 KV 的结构不兼容，需要解耦出单独的 RoPE 维度；超长外推仍需插值+继续训练。
+
 加分：说清 base 的作用（base 越大波长越长、能记更远），以及改 base 必须重训。
+
 **Q3：PI、NTK、YaRN 的区别？**
+
 30 秒：PI 把所有位置整体除以 s，简单但局部分辨率下降；NTK 改 base，让高频维几乎不变、低频维大幅拉长；YaRN 按波长分段插值再加注意力温度修正，兼顾局部和远程。
+
 追问：哪个最好？→ 没有绝对，取决于扩展倍率和是否有长文本继续训练。2 倍以内 PI 就够，4 倍以上通常要 YaRN + 继续训练。
+
 加分：指出"标称上下文不等于有效上下文"，并给出验证方法（位置×长度的召回矩阵 + 多跳任务）。
+
 **Q4：为什么用 LayerNorm 而不是 BatchNorm？**
+
 30 秒：LN 在单个 token 的特征维上算统计量，和 batch、序列长度都无关；BN 在 batch 维上算，遇到变长序列、小 micro batch、逐 token 解码三个场景都会失效。
+
 追问：LN 和 RMSNorm 的区别？→ RMSNorm 去掉减均值和偏移，只做尺度归一，更快且效果相当，Llama/Qwen 都在用。
+
 加分：提"不要对 norm 参数做 weight decay"这种工程细节，以及 QK-Norm 是另一条独立轴线。
+
 **Q5：Pre-Norm 和 Post-Norm 怎么选？**
+
 30 秒：Pre-Norm 的残差路径是纯恒等，梯度里永远有单位项，深层稳定，是现代大模型默认；Post-Norm 表达力上限可能更高，但对 warmup 和学习率极敏感。
+
 追问：Pre-Norm 有什么代价？→ 表达力略弱、需要 final norm、深层残差方差累积，要用残差缩放或零初始化输出投影。
 加分：用"残差流"的视角解释为什么深了以后信息会互相干扰。
+
 **Q6：SwiGLU 为什么中间维度是 8/3 d？**
+
 30 秒：标准 FFN 两个矩阵是 $2dd_{ff}$，取 4d 就是 $8d^2$；SwiGLU 三个矩阵是 $3dd_{ff}$，要参数持平就解出 $d_{ff}=8d/3$。
+
 追问：为什么门控有效？→ 一路信号控制另一路的通过量，提供条件性激活；Swish 比 ReLU 平滑，负区仍有梯度。
+
 加分：给出 d=4096、d_ff=11008 的实例，并说明 11008 是为了对齐 256 的倍数。
+
 **Q7：7B 模型的参数都花在哪了？**
+
 30 秒：d=4096、32 层、d_ff=11008，注意力每层 67M、FFN 每层 135M，32 层合计约 2.15B + 4.33B，加 embedding 0.13B，约 6.6B。
+
 追问：那推理 FLOPs 呢？→ 每 token 约 2N，7B 就是 14 GFLOPs，decode 时受带宽限制，实际吞吐远低于算力上限。
+
 加分：顺手说出 KV Cache 每 token 512 KiB（MHA）或 128 KiB（GQA-8），把第一篇的账接上。
 
 ---

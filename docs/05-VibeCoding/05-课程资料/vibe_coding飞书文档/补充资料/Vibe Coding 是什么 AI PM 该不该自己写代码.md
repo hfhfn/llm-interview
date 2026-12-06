@@ -3,7 +3,9 @@
 ## 一句话解释
 
 <callout emoji="💤">
+
 **Vibe Coding(氛围编程)**
+
 用自然语言向 AI 编程 Agent **描述你想要什么,让它生成、运行、修改代码**,你全程不必读懂每一行,只需要判断"效果对不对"。
 </callout>
 
@@ -14,7 +16,7 @@
 "Vibe Coding" 不是学术术语,也不是哪家公司的产品名,它出自 OpenAI 创始成员、特斯拉前 AI 总监 Andrej Karpathy 在 2025 年 2 月 2 日发的一条推文。原话是:
 
 > **"There's a new kind of coding I call 'vibe coding', where you fully give in to the vibes, embrace exponentials, and forget that the code even exists." ——**
-> 
+>
 > **"有一种新的编程方式,我叫它 vibe coding:你完全沉浸在氛围里,拥抱指数级进步,甚至忘记代码本身的存在。"**
 
 他在同一条推文里描述得更具体:看到报错就把错误信息直接粘贴给 AI,AI 改完基本不看 diff(代码差异)就接受,遇到问题也懒得深究原理,"我基本上就是看看东西、说说话、跑一跑、复制粘贴,大多数时候就是能用"。这是一种相当极端、近乎"完全放手"的工作方式,前提是像 Cursor Composer 配 Claude Sonnet 这类工具已经好到能撑起这种信任。

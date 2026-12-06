@@ -2,25 +2,27 @@
 
 # Agent工程化 · 题库
 
-> 本文件 **47 题**｜多来源命中 47 题｜有成型答案 30 题。  
-> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。  
+> 本文件 **47 题**｜多来源命中 47 题｜有成型答案 30 题。
+> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。
 > 全库题目导航见 题库总览，按主题整理的知识点见各主题目录下的 `知识点/`。
 
 ## 1. 如何理解 Spec Coding 和 Harness？你认为 Harness 为什么能够提升 Agent 完成复杂任务的能力
 
-> 被问 **4** 次｜来源：zero2Agent｜答案 0 字  
+> 被问 **4** 次｜来源：zero2Agent｜答案 0 字
 > 其他问法：如何理解Harness？它为什么能够提升Agent执行复杂任务的能力？
 
 *（该题在原始资料中只有题干、没有现成答案，属于高频「裸题」，需要自己组织回答。可到对应主题的「知识点」与精编文档中检索相关知识点。）
 
 ## 2. Agent 执行 shell 命令怎么保证安全？还有哪些安全问题
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 2662 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 2662 字
 > 来源：蚂蚁集团一面 【小红书 Agent 岗一面追问：危险命令拦截时机与规则引擎】【[百度 - Agent 研发岗（架构方向）](https://www.nowcoder.com/discuss/926273622006665216)追问：Agent 生成代码、执行命令的安全沙箱如何设计？】；本轮追问：数据存在云端会有安全问题吗？（[本轮追问](https://www.nowcoder.com/feed/main/detail/39ba19b7cc204f339ce07a6aced7565b)）；[百度Agent二面，不看简历不问八股](https://www.nowcoder.com/feed/main/detail/c7f00d0e48aa4017911b46ed928d15f3)；本轮追问：怎么保证 agent 不执行“导出所有供应商及员工敏感数据”这类指令？（[智谱ai native builder实习一面](https://www.nowcoder.com/discuss/929419257438302208)）；本轮追问：简历中的“安全执行”具体指什么？如何判断命令是否允许执行？批准、拒绝和后续授权如何处理？ / 如果用户要求读取本地密钥文件，系统如何处理？（[字节剪映AI应用开发一面](https://www.nowcoder.com/feed/main/detail/7211e82c75284d23a89b569cd9dc289d)）
 
 **新手答**：“加个白名单，只允许执行安全的命令。”
 **高手答**：
+
 Agent 执行 shell 命令的安全问题本质上和**代码注入**一样——模型生成的命令可能是恶意的、错误的、或者超出预期范围的。防护需要**多层纵深**：
+
 **第一层：命令生成阶段（预防）**
 
 1. **参数化构建**：不让模型直接生成完整命令字符串，而是生成结构化参数，由系统拼接命令。防止命令注入（如模型输出 `rm -rf /; ls`）
@@ -40,6 +42,7 @@ Agent 执行 shell 命令的安全问题本质上和**代码注入**一样——
 3. **高风险操作人工确认**：写操作（写文件、删文件、修改配置）必须经过用户确认，不能自动执行
 
 本地诊断场景默认只开放只读能力，例如列进程、读取受限指标和采样堆栈。终止进程、修改启动项或提升权限属于另一能力级别，必须重新校验目标进程身份和启动时间，避免 PID 复用或状态变化造成误杀；执行前展示证据与影响范围并要求人工确认，执行后再回读系统状态。即使模型判断“异常”，也不能直接把诊断结论升级成 `kill` 权限。
+
 **第三层：执行环境（隔离）**
 
 1. **沙箱执行**：在容器/虚拟机/chroot 中执行，限制文件系统访问范围
@@ -61,11 +64,11 @@ Agent 执行 shell 命令的安全问题本质上和**代码注入**一样——
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：蚂蚁集团一面 【小红书 Agent 岗一面追问：危险命令拦截时机与规则引擎】【[百度 - Agent 研发岗（架构方向）](https://www.nowcoder.com/discuss/926273622006665216)追问：Agent 生成代码、执行命令的安全沙箱如何设计？】；本轮追问：数据存在云端会有安全问题吗？（[本轮追问](https://www.nowcoder.com/feed/main/detail/39ba19b7cc204f339ce07a6aced7565b)）；[百度Agent二面，不看简历不问八股](https://www.nowcoder.com/feed/main/detail/c7f00d0e48aa4017911b46ed928d15f3)；本轮追问：怎么保证 agent 不执行“导出所有供应商及员工敏感数据”这类指令？（[智谱ai native builder实习一面](https://www.nowcoder.com/discuss/929419257438302208)）；本轮追问：简历中的“安全执行”具体指什么？如何判断命令是否允许执行？批准、拒绝和后续授权如何处理？ / 如果用户要求读取本地密钥文件，系统如何处理？（[字节剪映AI应用开发一面](https://www.nowcoder.com/feed/main/detail/7211e82c75284d23a89b569cd9dc289d)）  
-> **新手答**：“加个白名单，只允许执行安全的命令。”  
-> **高手答**：  
-> Agent 执行 shell 命令的安全问题本质上和**代码注入**一样——模型生成的命令可能是恶意的、错误的、或者超出预期范围的。防护需要**多层纵深**：  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：蚂蚁集团一面 【小红书 Agent 岗一面追问：危险命令拦截时机与规则引擎】【[百度 - Agent 研发岗（架构方向）](https://www.nowcoder.com/discuss/926273622006665216)追问：Agent 生成代码、执行命令的安全沙箱如何设计？】；本轮追问：数据存在云端会有安全问题吗？（[本轮追问](https://www.nowcoder.com/feed/main/detail/39ba19b7cc204f339ce07a6aced7565b)）；[百度Agent二面，不看简历不问八股](https://www.nowcoder.com/feed/main/detail/c7f00d0e48aa4017911b46ed928d15f3)；本轮追问：怎么保证 agent 不执行“导出所有供应商及员工敏感数据”这类指令？（[智谱ai native builder实习一面](https://www.nowcoder.com/discuss/929419257438302208)）；本轮追问：简历中的“安全执行”具体指什么？如何判断命令是否允许执行？批准、拒绝和后续授权如何处理？ / 如果用户要求读取本地密钥文件，系统如何处理？（[字节剪映AI应用开发一面](https://www.nowcoder.com/feed/main/detail/7211e82c75284d23a89b569cd9dc289d)）
+> **新手答**：“加个白名单，只允许执行安全的命令。”
+> **高手答**：
+> Agent 执行 shell 命令的安全问题本质上和**代码注入**一样——模型生成的命令可能是恶意的、错误的、或者超出预期范围的。防护需要**多层纵深**：
 > **第一层：命令生成阶段（预防）**
 
 1. **参数化构建**：不让模型直接生成完整命令字符串，而是生成结构化参数，由系统拼接命令。防止命令注入（如模型输出 `rm -rf /; ls`）
@@ -79,11 +82,12 @@ Agent 执行 shell 命令的安全问题本质上和**代码注入**一样——
 
 ## 3. Agent 项目如何从 Demo 进行企业级落地？从原型到生产需要补全哪些工程能力
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 2452 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 2452 字
 > 来源：哆咔互娱 Agent开发实习一面 【[国际业务 Agent 一面](https://www.nowcoder.com/feed/main/detail/3c305b0c1565458ba05c9906322f5327)追问：无人化业务链路的自治边界】；本轮追问：你的经历主要集中在 Skill 开发，是否具备 Agent 工程落地经验？（[本轮追问](https://www.nowcoder.com/discuss/926528416512315392)）；[本轮来源](https://www.nowcoder.com/feed/main/detail/4dab7dac5d114250a5b8025bb05cf17f)；本轮追问：介绍 Codex Pi 的实现，以及 Agent 如何与业务结合并提效？（[本轮追问](https://www.nowcoder.com/feed/main/detail/9b4cee70522d4e7aa771e222aeb28169)）；本轮追问：Agent项目是用于业务提效的，还是可以复制到全公司维度？（[本轮追问](https://www.nowcoder.com/feed/main/detail/beae35cec366487a918abee5421216f2)）；[滴滴一些面经合集（算法）](https://www.nowcoder.com/feed/main/detail/37cae17c5f2a49ee81375721f53bbf9b)；本轮追问：视频生产是直接调用模型，还是组合素材和工程能力？（[携程 AI 应用开发二面（已oc）](https://www.nowcoder.com/feed/main/detail/781cfc04e3bc4697acf0a5c913543a28)）；本轮追问：简历中的“企业级 RAG”应该如何理解？企业级 RAG 与学习型 Demo 有哪些不同？（[字节 Agent 秋招二面](https://www.nowcoder.com/discuss/932657562825027584)）
 
 **新手答**：“把 Demo 代码优化一下，加个前端界面，部署到服务器上就行了。”
 **高手答**：
+
 Demo 到生产的鸿沟不在于功能实现，而在于**可靠性、可观测性、可维护性**三个维度的系统性补全：
 
 ```Plaintext
@@ -111,6 +115,7 @@ graph LR
 ```
 
 具体需要补全的工程能力：
+
 **1. 容错与稳定性**
 
 - Demo 里工具调用失败直接报错；生产需要重试策略、超时熔断、降级路径
@@ -134,16 +139,17 @@ graph LR
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/12-business-ai-engineering.md`  
+> 来源 `zero2Agent/publish-pdf/staging/12-business-ai-engineering.md`
 > …（答案因过长被截断）
 
 ## 4. Agent 失败通常有哪些原因？如何快速定位责任层
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 2415 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 2415 字
 > 来源：点点互动/Agent开发秋招一面【阿里 Agent Infra 一面题库同题：模型与 Infra 故障归因】【[8.26百度二面](https://www.nowcoder.com/feed/main/detail/190c6c68414b491d856091e42aef2386)追问：根因定位的 Agent 能详细讲一下吗？】；本轮追问：模型和Agent工具调用中间的过程终止，可能会有哪些原因？（[本轮追问](https://www.nowcoder.com/feed/main/detail/89e9597f580840f5a6e9f740cc6b0b97)）；[本轮来源](https://www.nowcoder.com/feed/main/detail/bb8c28105f364770b57ff5eb5649cc60)；[本轮来源](https://www.nowcoder.com/feed/main/detail/c366afaed5b84de2b05d70bc6f2b81f2)；本轮追问：讲一下你在这个项目里遇到最难定位的一个 Bad Case 是什么？（[本轮追问](https://www.nowcoder.com/feed/main/detail/ed25d2f60ddc4436b0139a7c52e62a61)）；[字节 aime 一面 9.10](https://www.nowcoder.com/feed/main/detail/ed5e9d17f26e489da94afbf1241b885e)；本轮追问：你这个系统的订单量是不是很少？并发、服务运维、任务失败归因怎么做？（[Agent 开发面经](https://www.nowcoder.com/discuss/930572525178748928)）；本轮追问：对失败的任务怎么进行分析并且反过来迭代优化？（[华为AI开发二面](https://www.nowcoder.com/feed/main/detail/3b0187e22236408f90cc63dd6f9fad06)）；本轮追问：混合云故障排查如何确保 Agent 定位正确？（[中兴未来领军计划AI算法一面](https://www.nowcoder.com/discuss/932316204088180736)）；本轮追问：请介绍故障定位的整体工作链路，中间哪些部分是你具体负责、投入比较多的？（[度小满 AI 全栈二面](https://www.nowcoder.com/discuss/931952631340077056)）；本轮追问：如何排查锁定根因是流程设计问题，而不是 prompt 写法、模型版本等其他因素？（[恒生电子技术岗ai面](https://www.nowcoder.com/feed/main/detail/49a60657cf63400897542e731c3feae4)）；[快手二面](https://www.nowcoder.com/feed/main/detail/2e044b336930429a9667909a27026382)；[同花顺一面 10.9](https://www.nowcoder.com/feed/main/detail/9bcb709926ff4fbdb522179049d5b6da)
 
 **新手答**：“可能是模型幻觉、工具报错或者网络超时，失败了就重试。”
 **高手答**：
+
 先按执行链路分层，而不是看到失败就重试：
 
 | 层级 | 常见失败 | 关键证据 | 处理方式 |
@@ -158,17 +164,19 @@ graph LR
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
 > …（答案因过长被截断）
 
 ## 5. 高风险在线环境中，Agent 的异常管控方案怎么设计
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 2203 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 2203 字
 > 来源：淘宝闪购一面【[中国电信风控 Agent 二面](https://www.nowcoder.com/feed/main/detail/22e18a3d20734429aec41b37744beadc)追问：央国企高安全水位、端侧配置与私钥保护】【[快手 AI 全栈一面](https://www.nowcoder.com/feed/main/detail/a30242712e8d456c839ff4223470f491)追问：模型不遵循 Skill 时如何防越权】；本轮追问：你在美团实习中负责的“上线前风险检测”方案是怎么设计的？最终形成的方案是什么样的？（[本轮追问](https://www.nowcoder.com/feed/main/detail/26eac83de56c4e6daf6fa79a5addb01a)）；[本轮来源](https://www.nowcoder.com/feed/main/detail/612a1c20eea744a288b142f5b43f57e1)；本轮追问：把解析错误返回给大模型重生成的纠错方案，在生产环境会带来哪些额外问题？如何应对？（[恒生电子技术岗ai面](https://www.nowcoder.com/feed/main/detail/49a60657cf63400897542e731c3feae4)）
 
 **新手答**：“加个 try-catch 兜底，出错就重试。”
 **高手答**：
+
 高风险环境下的异常管控不是单点防护，是**四层纵深防御体系**：
+
 **第一层：操作分级与审批链路**
 
 | 操作类型 | 示例 | 管控策略 |
@@ -178,7 +186,9 @@ graph LR
 | 不可逆操作 | 删除数据、发起支付、发布上线 | 必须人工确认，双人复核 |
 
 不同级别走不同审批链路——Agent 在 plan 阶段就判断操作级别，不是等到执行时才检查。
+
 Skill 文档和 Prompt 只能指导模型，不能承担授权。即使模型跳过 Skill 步骤，运行时仍要在工具分发前做身份、scope、参数和资源状态校验；高风险动作通过确定性 Hook、状态机前置条件和人工审批强制执行。模型输出“已获授权”不构成授权证据。
+
 **第二层：熔断与降级机制**
 
 - **连续失败熔断**：同一工具连续 N 次（通常 3 次）调用失败，自动终止该工具的调用权限，转人工处理
@@ -192,18 +202,20 @@ Skill 文档和 Prompt 只能指导模型，不能承担授权。即使模型跳
 - 网络请求限制在白名单域名，防止数据外泄
 
 高安全场景还要把身份、Secret 和供应链纳入这一层。用户信息与端侧配置先分级，私钥、长期 Token 不进入 Prompt、镜像或普通日志；Worker 只在执行时获取绑定任务和资源的短期凭证。容器采用非特权、只读根文件系统、受限网络和最小挂载；Kubernetes 官方的 [Secret 使用建议](https://kubernetes.io/docs/concepts/security/secrets-good-practices/)强调静态加密、最小权限和读取后的数据保护，[Restricted Pod Security Standard](https://kubernetes.io/docs/concepts/security/pod-security-standards/)可作为容器基线，但具体策略仍要结合运行时和业务威胁模型。镜像、依赖和策略版本进入发布扫描与签名校验，发现泄露时能立即吊销凭证并冻结相关任务。
+
 **第四层：结构化审计日志**
+
 …（答案因过长被截断）
 
 > ⚠️ 答案较长（2203 字），此处截断，完整原文见 zero2Agent/learn-agent-interview/03-fault-tolerance/index.md
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：淘宝闪购一面【[中国电信风控 Agent 二面](https://www.nowcoder.com/feed/main/detail/22e18a3d20734429aec41b37744beadc)追问：央国企高安全水位、端侧配置与私钥保护】【[快手 AI 全栈一面](https://www.nowcoder.com/feed/main/detail/a30242712e8d456c839ff4223470f491)追问：模型不遵循 Skill 时如何防越权】；本轮追问：你在美团实习中负责的“上线前风险检测”方案是怎么设计的？最终形成的方案是什么样的？（[本轮追问](https://www.nowcoder.com/feed/main/detail/26eac83de56c4e6daf6fa79a5addb01a)）；[本轮来源](https://www.nowcoder.com/feed/main/detail/612a1c20eea744a288b142f5b43f57e1)；本轮追问：把解析错误返回给大模型重生成的纠错方案，在生产环境会带来哪些额外问题？如何应对？（[恒生电子技术岗ai面](https://www.nowcoder.com/feed/main/detail/49a60657cf63400897542e731c3feae4)）  
-> **新手答**：“加个 try-catch 兜底，出错就重试。”  
-> **高手答**：  
-> 高风险环境下的异常管控不是单点防护，是**四层纵深防御体系**：  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：淘宝闪购一面【[中国电信风控 Agent 二面](https://www.nowcoder.com/feed/main/detail/22e18a3d20734429aec41b37744beadc)追问：央国企高安全水位、端侧配置与私钥保护】【[快手 AI 全栈一面](https://www.nowcoder.com/feed/main/detail/a30242712e8d456c839ff4223470f491)追问：模型不遵循 Skill 时如何防越权】；本轮追问：你在美团实习中负责的“上线前风险检测”方案是怎么设计的？最终形成的方案是什么样的？（[本轮追问](https://www.nowcoder.com/feed/main/detail/26eac83de56c4e6daf6fa79a5addb01a)）；[本轮来源](https://www.nowcoder.com/feed/main/detail/612a1c20eea744a288b142f5b43f57e1)；本轮追问：把解析错误返回给大模型重生成的纠错方案，在生产环境会带来哪些额外问题？如何应对？（[恒生电子技术岗ai面](https://www.nowcoder.com/feed/main/detail/49a60657cf63400897542e731c3feae4)）
+> **新手答**：“加个 try-catch 兜底，出错就重试。”
+> **高手答**：
+> 高风险环境下的异常管控不是单点防护，是**四层纵深防御体系**：
 > **第一层：操作分级与审批链路**
 
 | 操作类型 | 示例 | 管控策略 |
@@ -212,12 +224,12 @@ Skill 文档和 Prompt 只能指导模型，不能承担授权。即使模型跳
 | 可逆写入 | 创建草稿、修改配置 | 执行后可回滚，异步审计 |
 | 不可逆操作 | 删除数据、发起支付、发布上线 | 必须人工确认，双人复核 |
 
-> 不同级别走不同审批链路——Agent 在 plan 阶段就判断操作级别，不是等到执行时才检查。  
+> 不同级别走不同审批链路——Agent 在 plan 阶段就判断操作级别，不是等到执行时才检查。
 > …（答案因过长被截断）
 
 ## 6. 如何集成到 CI/CD
 
-> 被问 **2** 次｜来源：AgentGuide｜答案 2127 字  
+> 被问 **2** 次｜来源：AgentGuide｜答案 2127 字
 > 其他问法：如何将评估集成到 CI/CD？
 
 评估不应该只是"想起来才跑一下"的东西，而应该集成到 CI/CD 流程中，每次代码变更都自动运行。
@@ -298,11 +310,12 @@ def check_thresholds(results_file, min_accuracy, min_safety):
 
 ## 7. 幻觉的各种治理手段，优缺点分别是什么？行为限制在什么阶段做
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 2072 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 2072 字
 > 来源：蚂蚁集团智能体与大模型应用一面 / [去哪儿 AI 全栈 AI 面](https://www.nowcoder.com/feed/main/detail/9cf516b3c2404100baeac52564e40709)；[接受加班吗....](https://www.nowcoder.com/discuss/930502345694203904)；本轮追问：大模型幻觉的原因是什么？如何解决？（[滴滴一些面经合集（算法）](https://www.nowcoder.com/feed/main/detail/37cae17c5f2a49ee81375721f53bbf9b)）；本轮追问：多模态模型产生幻觉的主要原因是什么？怎么通过后训练、RAG、规则缓解？（[小红书多模态秋招二面](https://www.nowcoder.com/discuss/930755993066041344)）；[(秋招) 9.16 字节中交广 - 交易与广告业务 - AI全栈开发工程师](https://www.nowcoder.com/discuss/932587389027962880)；本轮追问：如何解决幻觉、复读机问题（[字节多模态大模型面经一面](https://www.nowcoder.com/discuss/932594519835443200)）；[度小满 - AI 全栈研发 - 一面](https://www.nowcoder.com/feed/main/detail/f9c29fa841664294b8ab7e9921072afd)
 
 **新手答**：“RAG 最好用，其他的都是辅助。”
 **高手答**：
+
 幻觉治理没有银弹，每种手段都有明确的**适用场景和代价**：
 
 | 治理手段 | 优点 | 缺点 | 适用场景 |
@@ -316,6 +329,7 @@ def check_thresholds(results_file, min_accuracy, min_safety):
 | SFT/RLHF 对齐训练 | 从根源降低幻觉倾向 | 需要大量标注数据、训练成本高 | 有自研模型能力的团队 |
 
 **行为限制（Behavioral Constraints）在什么阶段做**：
+
 行为限制的目标是让模型**知道什么不该做**——不该编造、不该超出知识范围、不该执行危险操作。这不是单一阶段的事，而是贯穿全链路：
 
 ```Plaintext
@@ -346,10 +360,10 @@ flowchart LR
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：蚂蚁集团智能体与大模型应用一面 / [去哪儿 AI 全栈 AI 面](https://www.nowcoder.com/feed/main/detail/9cf516b3c2404100baeac52564e40709)；[接受加班吗....](https://www.nowcoder.com/discuss/930502345694203904)；本轮追问：大模型幻觉的原因是什么？如何解决？（[滴滴一些面经合集（算法）](https://www.nowcoder.com/feed/main/detail/37cae17c5f2a49ee81375721f53bbf9b)）；本轮追问：多模态模型产生幻觉的主要原因是什么？怎么通过后训练、RAG、规则缓解？（[小红书多模态秋招二面](https://www.nowcoder.com/discuss/930755993066041344)）；[(秋招) 9.16 字节中交广 - 交易与广告业务 - AI全栈开发工程师](https://www.nowcoder.com/discuss/932587389027962880)；本轮追问：如何解决幻觉、复读机问题（[字节多模态大模型面经一面](https://www.nowcoder.com/discuss/932594519835443200)）；[度小满 - AI 全栈研发 - 一面](https://www.nowcoder.com/feed/main/detail/f9c29fa841664294b8ab7e9921072afd)  
-> **新手答**：“RAG 最好用，其他的都是辅助。”  
-> **高手答**：  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：蚂蚁集团智能体与大模型应用一面 / [去哪儿 AI 全栈 AI 面](https://www.nowcoder.com/feed/main/detail/9cf516b3c2404100baeac52564e40709)；[接受加班吗....](https://www.nowcoder.com/discuss/930502345694203904)；本轮追问：大模型幻觉的原因是什么？如何解决？（[滴滴一些面经合集（算法）](https://www.nowcoder.com/feed/main/detail/37cae17c5f2a49ee81375721f53bbf9b)）；本轮追问：多模态模型产生幻觉的主要原因是什么？怎么通过后训练、RAG、规则缓解？（[小红书多模态秋招二面](https://www.nowcoder.com/discuss/930755993066041344)）；[(秋招) 9.16 字节中交广 - 交易与广告业务 - AI全栈开发工程师](https://www.nowcoder.com/discuss/932587389027962880)；本轮追问：如何解决幻觉、复读机问题（[字节多模态大模型面经一面](https://www.nowcoder.com/discuss/932594519835443200)）；[度小满 - AI 全栈研发 - 一面](https://www.nowcoder.com/feed/main/detail/f9c29fa841664294b8ab7e9921072afd)
+> **新手答**：“RAG 最好用，其他的都是辅助。”
+> **高手答**：
 > 幻觉治理没有银弹，每种手段都有明确的**适用场景和代价**：
 
 | 治理手段 | 优点 | 缺点 | 适用场景 |
@@ -359,12 +373,14 @@ flowchart LR
 
 ## 8. Agent 如何减少幻觉？在工业场景下怎么做
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 1975 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 1975 字
 > 来源：字节后端开发 Agent 一面 【字节实习Agent开发一面追问：任务幻觉（Agent编造未请求的执行步骤）】 / [淘宝闪购 AI 应用研发二面](https://www.nowcoder.com/feed/main/detail/09ec7c36a2774223a93044a02b2c3ec0)；本轮追问：涉及财务数据时怎么降低大模型幻觉？（[本轮追问](https://www.nowcoder.com/feed/main/detail/14fe3975c0464b02bb58b24be1b63a21)）；本轮追问：有没有遇到一些幻觉严重、指令跟预期不达标的场景？（[本轮追问](https://www.nowcoder.com/feed/main/detail/4dab7dac5d114250a5b8025bb05cf17f)）；[本轮来源](https://www.nowcoder.com/feed/main/detail/a11a3a9e0d824969b44db5bb2149ef9f)；本轮追问：Agent 动态调用工具，如何解决模型幻觉问题？哪些部分做固定流程，哪些交给模型决策？（[千问AI研发一面凉经](https://www.nowcoder.com/feed/main/detail/ebf0ec03e5ee4fa8a140cc8d247b1e20)）；[滴滴一些面经合集（算法）](https://www.nowcoder.com/feed/main/detail/37cae17c5f2a49ee81375721f53bbf9b)；[阿里云 ai应用开发 一面](https://www.nowcoder.com/feed/main/detail/7e27cf4dedb142d9b643471ba31276ed)；[美团AI Agent一面](https://www.nowcoder.com/feed/main/detail/50bcdc47e7754aa7be59b6318fea514b)；[经纬恒润ai应用开发一面面经](https://www.nowcoder.com/feed/main/detail/32d60ac358504e86aab2d634a15b996b)；[秋招-字节跳动-抖音电商-Agent开发一/二/三面](https://www.nowcoder.com/discuss/937314680270311424)
 
 **新手答**：“用 RAG 给模型提供事实依据。”
 **高手答**：
+
 RAG 是一层，但远远不够。工业场景下减少幻觉要**多层防线**：
+
 **生成前——约束输入**：
 
 1. **Prompt 约束**：在 System Prompt 里明确要求“只基于提供的信息回答，不确定时说不知道”。这是最弱但成本最低的防线
@@ -394,16 +410,17 @@ RAG 是一层，但远远不够。工业场景下减少幻觉要**多层防线**
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
 > …（答案因过长被截断）
 
 ## 9. Agent 系统的安全护栏怎么设计？敏感词拦截的工程方案有哪些
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 1781 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 1781 字
 > 来源：小红书AI应用开发一面【[腾讯/csig/元宝/内容安全/日常实习/三轮技术面试](https://www.nowcoder.com/feed/main/detail/60f381f558a848ceac18c666268dc7da)追问：我现在需要对云端 Agent 的输出做安全校验，你会怎么设计校验方案？】；本轮追问：如果从架构层面改造，你会怎样设计敏感内容的读取和输出流程？（[本轮追问](https://www.nowcoder.com/discuss/926528416512315392)）；本轮追问：一个长视频，怎么做安全审查？（[Agent 开发面经](https://www.nowcoder.com/discuss/930572525178748928)）；[绿盟科技一晚速通三面已offer](https://www.nowcoder.com/feed/main/detail/39776141d05c462aa212a9adc229052d)；本轮追问：系统既要灵活处理，又要求所有动作符合合规、不能越权，你会怎么选择技术方案？（[恒生电子技术岗ai面](https://www.nowcoder.com/feed/main/detail/49a60657cf63400897542e731c3feae4)）；[小鹏AI安全一面（10.8）](https://www.nowcoder.com/feed/main/detail/b370dc556c924fa6a2dedc5e1128085d)
 
 **新手答**：“用正则表达式匹配敏感词，匹配到就拒绝回答。”
 **高手答**：
+
 Agent 安全护栏不是一道过滤器，是一个**三层纵深防御体系**——输入侧拦截、推理侧约束、输出侧审计：
 
 ```Plaintext
@@ -428,9 +445,13 @@ flowchart LR
 
 **生产环境组合方案**：Aho-Corasick 做第一道快筛（拦截明确敏感词）→ 语义分类器做第二道深筛（识别绕过和隐晦攻击）。两层串行，第一层通过才进第二层。
 **第二层：推理侧约束**
+
 在 System Prompt 中注入硬性规则（“绝不输出暴力、色情、政治内容”），配合模型自身的 RLHF 安全训练。但不能完全依赖——模型约束可以被 jailbreak 绕过，所以必须有第三层。
+
 **第三层：输出侧审计**
+
 模型生成完毕后，对输出再跑一次敏感检测。这层是最后防线——即使输入侧漏了、模型被绕过了，输出侧也能兜住。
+
 **工程细节**：
 
 - 敏感词表需要分级（禁止词 vs 警告词），不同级别不同处理策略
@@ -438,6 +459,7 @@ flowchart LR
 - 所有拦截事件必须记日志，用于后续分析绕过模式和更新词表
 
 长视频应先按时间切片并行抽帧、ASR 转写和 OCR，分别检测画面、语音、字幕及音视频一致性，再按时间戳聚合风险片段。关键片段提高采样率或交人工复核，最终输出命中类型、时间范围和证据，避免只抽首尾帧漏检。
+
 采用“策略决策、权限执行”分离：模型只能提出结构化意图，由策略引擎按用户身份、资源范围、风险等级和当前状态做白名单授权；高风险或不可逆动作强制确认，工具侧再次校验参数并记录审计，越权即拒绝而非依赖提示词。
 …（答案因过长被截断）
 
@@ -445,11 +467,11 @@ flowchart LR
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：小红书AI应用开发一面【[腾讯/csig/元宝/内容安全/日常实习/三轮技术面试](https://www.nowcoder.com/feed/main/detail/60f381f558a848ceac18c666268dc7da)追问：我现在需要对云端 Agent 的输出做安全校验，你会怎么设计校验方案？】；本轮追问：如果从架构层面改造，你会怎样设计敏感内容的读取和输出流程？（[本轮追问](https://www.nowcoder.com/discuss/926528416512315392)）；本轮追问：一个长视频，怎么做安全审查？（[Agent 开发面经](https://www.nowcoder.com/discuss/930572525178748928)）；[绿盟科技一晚速通三面已offer](https://www.nowcoder.com/feed/main/detail/39776141d05c462aa212a9adc229052d)；本轮追问：系统既要灵活处理，又要求所有动作符合合规、不能越权，你会怎么选择技术方案？（[恒生电子技术岗ai面](https://www.nowcoder.com/feed/main/detail/49a60657cf63400897542e731c3feae4)）；[小鹏AI安全一面（10.8）](https://www.nowcoder.com/feed/main/detail/b370dc556c924fa6a2dedc5e1128085d)  
-> **新手答**：“用正则表达式匹配敏感词，匹配到就拒绝回答。”  
-> **高手答**：  
-> Agent 安全护栏不是一道过滤器，是一个**三层纵深防御体系**——输入侧拦截、推理侧约束、输出侧审计：  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：小红书AI应用开发一面【[腾讯/csig/元宝/内容安全/日常实习/三轮技术面试](https://www.nowcoder.com/feed/main/detail/60f381f558a848ceac18c666268dc7da)追问：我现在需要对云端 Agent 的输出做安全校验，你会怎么设计校验方案？】；本轮追问：如果从架构层面改造，你会怎样设计敏感内容的读取和输出流程？（[本轮追问](https://www.nowcoder.com/discuss/926528416512315392)）；本轮追问：一个长视频，怎么做安全审查？（[Agent 开发面经](https://www.nowcoder.com/discuss/930572525178748928)）；[绿盟科技一晚速通三面已offer](https://www.nowcoder.com/feed/main/detail/39776141d05c462aa212a9adc229052d)；本轮追问：系统既要灵活处理，又要求所有动作符合合规、不能越权，你会怎么选择技术方案？（[恒生电子技术岗ai面](https://www.nowcoder.com/feed/main/detail/49a60657cf63400897542e731c3feae4)）；[小鹏AI安全一面（10.8）](https://www.nowcoder.com/feed/main/detail/b370dc556c924fa6a2dedc5e1128085d)
+> **新手答**：“用正则表达式匹配敏感词，匹配到就拒绝回答。”
+> **高手答**：
+> Agent 安全护栏不是一道过滤器，是一个**三层纵深防御体系**——输入侧拦截、推理侧约束、输出侧审计：
 > **第一层：输入侧拦截**
 
 | 方案 | 原理 | 优劣 |
@@ -458,12 +480,14 @@ flowchart LR
 
 ## 10. 所有模型超时或故障时怎么兜底？什么时候用规则引擎，什么时候转人工，服务恢复后怎么回切
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 1662 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 1662 字
 > 来源：商汤/大模型算法应用实习二面；拼多多 AI Agent 提前批二面（API Provider 故障切换、自动恢复与回切）；本轮追问：你说的工具层“兜底”具体是做什么？（[本轮追问](https://www.nowcoder.com/feed/main/detail/bb8c28105f364770b57ff5eb5649cc60)）；[本轮来源](https://www.nowcoder.com/feed/main/detail/cd9443129c2a4b05ad4e6b630bf46ad6)；本轮追问：模型熔断切换怎么保证上下文一致？（[9.17 润科通用一面](https://www.nowcoder.com/feed/main/detail/f426a93495c34fd7a66a91d1e59bf2e7)）
 
 **新手答**：“超时就重试，重试失败就报错给用户。”
 **高手答**：
+
 “重试”只能应对偶发超时。当所有模型都不可用时（如 GPU 集群故障、API 全面限流），需要一套完整的**降级链路**：
+
 **降级策略（优雅退化）**：
 
 ```Plaintext
@@ -518,12 +542,12 @@ flowchart LR
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：商汤/大模型算法应用实习二面；拼多多 AI Agent 提前批二面（API Provider 故障切换、自动恢复与回切）；本轮追问：你说的工具层“兜底”具体是做什么？（[本轮追问](https://www.nowcoder.com/feed/main/detail/bb8c28105f364770b57ff5eb5649cc60)）；[本轮来源](https://www.nowcoder.com/feed/main/detail/cd9443129c2a4b05ad4e6b630bf46ad6)；本轮追问：模型熔断切换怎么保证上下文一致？（[9.17 润科通用一面](https://www.nowcoder.com/feed/main/detail/f426a93495c34fd7a66a91d1e59bf2e7)）  
-> **新手答**：“超时就重试，重试失败就报错给用户。”  
-> **高手答**：  
-> “重试”只能应对偶发超时。当所有模型都不可用时（如 GPU 集群故障、API 全面限流），需要一套完整的**降级链路**：  
-> **降级策略（优雅退化）**：  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：商汤/大模型算法应用实习二面；拼多多 AI Agent 提前批二面（API Provider 故障切换、自动恢复与回切）；本轮追问：你说的工具层“兜底”具体是做什么？（[本轮追问](https://www.nowcoder.com/feed/main/detail/bb8c28105f364770b57ff5eb5649cc60)）；[本轮来源](https://www.nowcoder.com/feed/main/detail/cd9443129c2a4b05ad4e6b630bf46ad6)；本轮追问：模型熔断切换怎么保证上下文一致？（[9.17 润科通用一面](https://www.nowcoder.com/feed/main/detail/f426a93495c34fd7a66a91d1e59bf2e7)）
+> **新手答**：“超时就重试，重试失败就报错给用户。”
+> **高手答**：
+> “重试”只能应对偶发超时。当所有模型都不可用时（如 GPU 集群故障、API 全面限流），需要一套完整的**降级链路**：
+> **降级策略（优雅退化）**：
 > **何时用规则引擎**：
 
 | 条件 | 原因 | 示例 |
@@ -540,18 +564,20 @@ flowchart LR
 3. 用户主动要求——尊重用户选择
 4. 置信度低于阈值的模糊决策——模型和规则都不确定时
 
-> **服务恢复后的回切策略**：  
-> **三步回切**：  
+> **服务恢复后的回切策略**：
+> **三步回切**：
 > …（答案因过长被截断）
 
 ## 11. 资源紧张怎么处理？资源紧张时候的用户排队机制怎么实现
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 1338 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 1338 字
 > 来源：蚂蚁集团一面；本轮追问：为什么不为每个用户单独启动一个 Docker？当前方案如何处理资源和并发问题？（[9.22 阿里千问二面](https://www.nowcoder.com/feed/main/detail/5ff7b7fde8bc49eb960d5badde3ac623)）
 
 **新手答**：“加服务器，或者限制用户访问。”
 **高手答**：
+
 Agent 系统的资源紧张和传统 Web 服务不一样——瓶颈通常不是 CPU/内存，而是**模型推理算力（GPU）和 API 调用配额（TPM/RPM）**。一个复杂任务可能消耗几万 token，占用 GPU 几十秒，所以资源紧张时的处理策略也不同。
+
 **资源紧张时的分层处理**：
 
 ```Plaintext
@@ -607,12 +633,12 @@ flowchart TB
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：蚂蚁集团一面；本轮追问：为什么不为每个用户单独启动一个 Docker？当前方案如何处理资源和并发问题？（[9.22 阿里千问二面](https://www.nowcoder.com/feed/main/detail/5ff7b7fde8bc49eb960d5badde3ac623)）  
-> **新手答**：“加服务器，或者限制用户访问。”  
-> **高手答**：  
-> Agent 系统的资源紧张和传统 Web 服务不一样——瓶颈通常不是 CPU/内存，而是**模型推理算力（GPU）和 API 调用配额（TPM/RPM）**。一个复杂任务可能消耗几万 token，占用 GPU 几十秒，所以资源紧张时的处理策略也不同。  
-> **资源紧张时的分层处理**：  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：蚂蚁集团一面；本轮追问：为什么不为每个用户单独启动一个 Docker？当前方案如何处理资源和并发问题？（[9.22 阿里千问二面](https://www.nowcoder.com/feed/main/detail/5ff7b7fde8bc49eb960d5badde3ac623)）
+> **新手答**：“加服务器，或者限制用户访问。”
+> **高手答**：
+> Agent 系统的资源紧张和传统 Web 服务不一样——瓶颈通常不是 CPU/内存，而是**模型推理算力（GPU）和 API 调用配额（TPM/RPM）**。一个复杂任务可能消耗几万 token，占用 GPU 几十秒，所以资源紧张时的处理策略也不同。
+> **资源紧张时的分层处理**：
 > **排队机制的具体实现**：
 
 1. **优先级队列**：不是简单的 FIFO，而是按优先级分级
@@ -643,14 +669,18 @@ flowchart TB
 
 ## 12. Agent 的 Self-Reflection 机制怎么识别输出中的逻辑错误
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 1207 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 1207 字
 > 来源：蚂蚁 AI应用开发 二面
 
 **新手答**：“让模型自己重新检查一遍输出。”
 **高手答**：
+
 Self-Reflection 识别逻辑错误的核心是**把开放的生成任务转化为约束更强的判断任务**。
+
 **为什么评估比生成更准？**
+
 生成一个正确答案需要模型在巨大的输出空间中找到唯一正确路径。而判断一个答案是否正确，只需要检查它是否满足一组已知约束——这是一个小得多的搜索空间。类比：写出一篇好文章很难，但挑出一篇文章里的逻辑错误相对容易。
+
 **识别逻辑错误的三种策略**：
 
 1. **对比验证**：让模型用不同的推理路径重新解决同一个问题，对比两次结果。如果结论一致，可信度高；如果矛盾，说明至少有一个推理链存在逻辑错误，需要人工或进一步分析定位
@@ -698,13 +728,13 @@ flowchart TD
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：蚂蚁 AI应用开发 二面  
-> **新手答**：“让模型自己重新检查一遍输出。”  
-> **高手答**：  
-> Self-Reflection 识别逻辑错误的核心是**把开放的生成任务转化为约束更强的判断任务**。  
-> **为什么评估比生成更准？**  
-> 生成一个正确答案需要模型在巨大的输出空间中找到唯一正确路径。而判断一个答案是否正确，只需要检查它是否满足一组已知约束——这是一个小得多的搜索空间。类比：写出一篇好文章很难，但挑出一篇文章里的逻辑错误相对容易。  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：蚂蚁 AI应用开发 二面
+> **新手答**：“让模型自己重新检查一遍输出。”
+> **高手答**：
+> Self-Reflection 识别逻辑错误的核心是**把开放的生成任务转化为约束更强的判断任务**。
+> **为什么评估比生成更准？**
+> 生成一个正确答案需要模型在巨大的输出空间中找到唯一正确路径。而判断一个答案是否正确，只需要检查它是否满足一组已知约束——这是一个小得多的搜索空间。类比：写出一篇好文章很难，但挑出一篇文章里的逻辑错误相对容易。
 > **识别逻辑错误的三种策略**：
 
 1. **对比验证**：让模型用不同的推理路径重新解决同一个问题，对比两次结果。如果结论一致，可信度高；如果矛盾，说明至少有一个推理链存在逻辑错误，需要人工或进一步分析定位
@@ -716,10 +746,10 @@ flowchart TD
 
 3. **规则约束检查**：用硬编码规则检查输出的形式化属性——数值范围、格式合规、必要字段是否齐全。这不需要模型能力，但能捕获大量低级逻辑错误
 
-> **差距在哪**：新手的“自检”没有方法论。高手解释了 Self-Reflection 有效的底层原理（评估空间 < 生成空间），并给出了三种具体的逻辑错误识别策略。面试官考的是你对这个机制的理解是“知道名字”还是“理解原理”。  
-> **追问：Reflection 连续失败 3 次后，系统怎么降级？**  
-> 来源：字节 AI 一面  
-> Reflection 不是万能的——如果模型的推理链本身就有系统性偏差，再怎么 reflect 也修不回来。连续失败后的处理必须是**阶梯式降级**，而不是无限重试：  
+> **差距在哪**：新手的“自检”没有方法论。高手解释了 Self-Reflection 有效的底层原理（评估空间 < 生成空间），并给出了三种具体的逻辑错误识别策略。面试官考的是你对这个机制的理解是“知道名字”还是“理解原理”。
+> **追问：Reflection 连续失败 3 次后，系统怎么降级？**
+> 来源：字节 AI 一面
+> Reflection 不是万能的——如果模型的推理链本身就有系统性偏差，再怎么 reflect 也修不回来。连续失败后的处理必须是**阶梯式降级**，而不是无限重试：
 > **三次重试的策略必须不同**——用同样的方式重试 3 次毫无意义：
 
 | 次数 | 策略 | 原理 |
@@ -728,12 +758,13 @@ flowchart TD
 
 ## 13. Agent 无法处理任务时，“求助 / 升级”状态机应该如何设计
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 1107 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 1107 字
 > 来源：[百度 Agent 研发岗一面](https://www.nowcoder.com/discuss/926273622006665216)；本轮追问：如果使用了拒绝策略，但是仍然想执行被拒绝的任务，应该怎么办？（[本轮追问](https://www.nowcoder.com/discuss/927381090602348544)）；[本轮来源](https://www.nowcoder.com/feed/main/detail/11e40634018b47a7974bf5c96605024c)；本轮追问：你给自己的子任务会分哪些状态？（[本轮追问](https://www.nowcoder.com/feed/main/detail/89e9597f580840f5a6e9f740cc6b0b97)）；[9.30 binance AI全栈开发实习一面](https://www.nowcoder.com/feed/main/detail/e2194645f6a44f68ab131372025297c1)
 
 **新手答**：“连续失败几次就转人工，并把聊天记录发给人工。”
 **高手答**：先区分失败类型：缺信息进入 `NEED_INPUT`，能力缺失进入 `NEED_SPECIALIST`，工具暂时故障进入 `RETRY_WAIT`，权限或高风险动作进入 `NEED_APPROVAL`，不可恢复错误才进入 `ESCALATED`。每个状态必须定义进入条件、允许动作、超时和终态，不能用一个模糊的 `failed` 覆盖所有情况。
 升级包应包含用户目标、已确认约束、已执行步骤、工具证据、失败分类、剩余预算和明确的下一步请求；原始长对话只作为可追溯附件。接管者返回 `accepted / need_more_context / rejected`，编排器用版本号和 lease 确保同一任务只有一个 owner。人工或专门 Agent 接管后，旧 Worker 的迟到结果不能覆盖新状态。
+
 还要设置防振荡策略：同一路径连续升级失败时不能在主 Agent 与兜底 Agent 间循环；使用最大升级深度、冷却时间和已尝试能力集合。指标至少包括升级率、误升级率、接管后成功率、上下文补问次数、等待时间和重复副作用。
 **追问补充**：质量检查应设置最大修订轮次、总耗时和成本预算；每轮返回结构化失败原因及证据，修复 Agent 只处理对应问题，避免无效重试。达到上限仍不通过时，降级为可接受结果并标注风险，或转人工审批；通过标准和终止原因需写入审计记录。
 **差距在哪**：新手把升级当转发聊天记录，高手把失败类型、所有权转移、上下文交接和防循环写成可验证状态机。
@@ -744,20 +775,21 @@ flowchart TD
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：[百度 Agent 研发岗一面](https://www.nowcoder.com/discuss/926273622006665216)；本轮追问：如果使用了拒绝策略，但是仍然想执行被拒绝的任务，应该怎么办？（[本轮追问](https://www.nowcoder.com/discuss/927381090602348544)）；[本轮来源](https://www.nowcoder.com/feed/main/detail/11e40634018b47a7974bf5c96605024c)；本轮追问：你给自己的子任务会分哪些状态？（[本轮追问](https://www.nowcoder.com/feed/main/detail/89e9597f580840f5a6e9f740cc6b0b97)）；[9.30 binance AI全栈开发实习一面](https://www.nowcoder.com/feed/main/detail/e2194645f6a44f68ab131372025297c1)  
-> **新手答**：“连续失败几次就转人工，并把聊天记录发给人工。”  
-> **高手答**：先区分失败类型：缺信息进入 `NEED_INPUT`，能力缺失进入 `NEED_SPECIALIST`，工具暂时故障进入 `RETRY_WAIT`，权限或高风险动作进入 `NEED_APPROVAL`，不可恢复错误才进入 `ESCALATED`。每个状态必须定义进入条件、允许动作、超时和终态，不能用一个模糊的 `failed` 覆盖所有情况。  
-> 升级包应包含用户目标、已确认约束、已执行步骤、工具证据、失败分类、剩余预算和明确的下一步请求；原始长对话只作为可追溯附件。接管者返回 `accepted / need_more_context / rejected`，编排器用版本号和 lease 确保同一任务只有一个 owner。人工或专门 Agent 接管后，旧 Worker 的迟到结果不能覆盖新状态。  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：[百度 Agent 研发岗一面](https://www.nowcoder.com/discuss/926273622006665216)；本轮追问：如果使用了拒绝策略，但是仍然想执行被拒绝的任务，应该怎么办？（[本轮追问](https://www.nowcoder.com/discuss/927381090602348544)）；[本轮来源](https://www.nowcoder.com/feed/main/detail/11e40634018b47a7974bf5c96605024c)；本轮追问：你给自己的子任务会分哪些状态？（[本轮追问](https://www.nowcoder.com/feed/main/detail/89e9597f580840f5a6e9f740cc6b0b97)）；[9.30 binance AI全栈开发实习一面](https://www.nowcoder.com/feed/main/detail/e2194645f6a44f68ab131372025297c1)
+> **新手答**：“连续失败几次就转人工，并把聊天记录发给人工。”
+> **高手答**：先区分失败类型：缺信息进入 `NEED_INPUT`，能力缺失进入 `NEED_SPECIALIST`，工具暂时故障进入 `RETRY_WAIT`，权限或高风险动作进入 `NEED_APPROVAL`，不可恢复错误才进入 `ESCALATED`。每个状态必须定义进入条件、允许动作、超时和终态，不能用一个模糊的 `failed` 覆盖所有情况。
+> 升级包应包含用户目标、已确认约束、已执行步骤、工具证据、失败分类、剩余预算和明确的下一步请求；原始长对话只作为可追溯附件。接管者返回 `accepted / need_more_context / rejected`，编排器用版本号和 lease 确保同一任务只有一个 owner。人工或专门 Agent 接管后，旧 Worker 的迟到结果不能覆盖新状态。
 > …（答案因过长被截断）
 
 ## 14. 如何沉淀部门级 Agent 记忆，既避免经验随人流失，又控制错误、过期和权限风险
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 1098 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 1098 字
 > 来源：[电商 Agent 三面](https://www.nowcoder.com/feed/main/detail/b6b453976c2d4e43a872054d695c2fe2) / [阿里千问 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/463438ee0d9e403b98e8578a05ba4e3f)
 
 **新手答**：“把团队文档和优秀对话都放进向量库，所有人都可以检索。”
 **高手答**：
+
 部门级记忆不是个人聊天记录的简单汇总，而是有 owner、证据和生命周期的**共享知识资产**。先区分四类内容：
 
 | 类型 | 示例 | 写入门槛 |
@@ -768,8 +800,11 @@ flowchart TD
 | 失败教训 | Badcase、错误假设、不可重复操作 | 保留失败原因和禁止复用边界 |
 
 写入走独立管线：候选提取 → 去重/冲突检测 → 脱敏与权限检查 → owner 审核 → 结构化发布。每条记忆至少带 `source_ref、owner、scope、confidence、valid_from/to、system_version、review_status`；模型总结只能产生候选，不能直接把推断升级为团队事实。员工离开时转移 owner 和审核责任，不删除仍有效的知识，也不把个人私有对话自动变成部门资产。
+
 检索时按租户、项目、角色和任务过滤，再综合相关性、时效、证据质量和适用版本排序。新证据与旧结论冲突时保留版本和来源，先降权或标记 `disputed`，由 owner 复核后再切换当前版本。涉及凭证、个人信息和客户数据的内容默认不进入共享记忆；高风险操作只保存操作模板和受权引用，不保存可直接复用的秘密。
+
 部门跨团队共享时，还要把“谁能看”与“谁能修改”分开：条目继承源系统的 ACL，召回在检索前做权限过滤，修改和发布由明确 owner 审批。owner 离岗或组织调整时要触发责任转移和重新审核，不能让“所有人可见”隐式变成“所有人可改”。
+
 治理指标不能只看“记忆数量”，而要看复用成功率、过期命中率、冲突率、无 owner 条目、用户纠正和由错误记忆导致的失败率。长期无人命中、无法验证或权限责任不清的条目应先停止召回，再归档或删除。
 **差距在哪**：新手把部门记忆当公共向量库。高手建立了分类、证据、owner、版本、ACL、审核和退役机制，让经验不会随人消失，也不会把个人猜测和过期操作放大成组织事实。
 
@@ -779,10 +814,10 @@ flowchart TD
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/04-memory-context.md`  
-> 来源：[电商 Agent 三面](https://www.nowcoder.com/feed/main/detail/b6b453976c2d4e43a872054d695c2fe2) / [阿里千问 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/463438ee0d9e403b98e8578a05ba4e3f)  
-> **新手答**：“把团队文档和优秀对话都放进向量库，所有人都可以检索。”  
-> **高手答**：  
+> 来源 `zero2Agent/publish-pdf/staging/04-memory-context.md`
+> 来源：[电商 Agent 三面](https://www.nowcoder.com/feed/main/detail/b6b453976c2d4e43a872054d695c2fe2) / [阿里千问 Agent 开发一面](https://www.nowcoder.com/feed/main/detail/463438ee0d9e403b98e8578a05ba4e3f)
+> **新手答**：“把团队文档和优秀对话都放进向量库，所有人都可以检索。”
+> **高手答**：
 > 部门级记忆不是个人聊天记录的简单汇总，而是有 owner、证据和生命周期的**共享知识资产**。先区分四类内容：
 
 | 类型 | 示例 | 写入门槛 |
@@ -792,17 +827,18 @@ flowchart TD
 | 经验 | 某类故障的定位路径、成功操作步骤 | 需要可复现证据和适用条件 |
 | 失败教训 | Badcase、错误假设、不可重复操作 | 保留失败原因和禁止复用边界 |
 
-> 写入走独立管线：候选提取 → 去重/冲突检测 → 脱敏与权限检查 → owner 审核 → 结构化发布。每条记忆至少带 `source_ref、owner、scope、confidence、valid_from/to、system_version、review_status`；模型总结只能产生候选，不能直接把推断升级为团队事实。员工离开时转移 owner 和审核责任，不删除仍有效的知识，也不把个人私有对话自动变成部门资产。  
-> 检索时按租户、项目、角色和任务过滤，再综合相关性、时效、证据质量和适用版本排序。新证据与旧结论冲突时保留版本和来源，先降权或标记 `disputed`，由 owner 复核后再切换当前版本。涉及凭证、个人信息和客户数据的内容默认不进入共享记忆；高风险操作只保存操作模板和受权引用，不保存可直接复用的秘密。  
+> 写入走独立管线：候选提取 → 去重/冲突检测 → 脱敏与权限检查 → owner 审核 → 结构化发布。每条记忆至少带 `source_ref、owner、scope、confidence、valid_from/to、system_version、review_status`；模型总结只能产生候选，不能直接把推断升级为团队事实。员工离开时转移 owner 和审核责任，不删除仍有效的知识，也不把个人私有对话自动变成部门资产。
+> 检索时按租户、项目、角色和任务过滤，再综合相关性、时效、证据质量和适用版本排序。新证据与旧结论冲突时保留版本和来源，先降权或标记 `disputed`，由 owner 复核后再切换当前版本。涉及凭证、个人信息和客户数据的内容默认不进入共享记忆；高风险操作只保存操作模板和受权引用，不保存可直接复用的秘密。
 > …（答案因过长被截断）
 
 ## 15. Agent 用状态机编排时，状态机卡死悬停、死循环怎么排查和熔断
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 1090 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 1090 字
 > 来源：百度 AI Agent前端研发实习生一面【阿里 Agent Infra 一面题库追问：Circuit Breaker】【[百度 - Agent 研发岗（架构方向）](https://www.nowcoder.com/discuss/926273622006665216)追问：Agent 死循环的熔断机制如何设计？】【[月之暗面（Moonshot）- Agent 应用开发岗](https://www.nowcoder.com/discuss/926274239747952640)追问：如何设计 Agent 死循环的熔断机制？】；[字节业务中台AI全栈面经——日常实习](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447)
 
 **新手答**：“加个超时就行了。”
 **高手答**：
+
 状态机卡死有三种典型模式，排查和熔断策略不同：
 
 | 卡死模式 | 现象 | 根因 | 熔断策略 |
@@ -837,10 +873,10 @@ flowchart TD
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：百度 AI Agent前端研发实习生一面【阿里 Agent Infra 一面题库追问：Circuit Breaker】【[百度 - Agent 研发岗（架构方向）](https://www.nowcoder.com/discuss/926273622006665216)追问：Agent 死循环的熔断机制如何设计？】【[月之暗面（Moonshot）- Agent 应用开发岗](https://www.nowcoder.com/discuss/926274239747952640)追问：如何设计 Agent 死循环的熔断机制？】；[字节业务中台AI全栈面经——日常实习](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447)  
-> **新手答**：“加个超时就行了。”  
-> **高手答**：  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：百度 AI Agent前端研发实习生一面【阿里 Agent Infra 一面题库追问：Circuit Breaker】【[百度 - Agent 研发岗（架构方向）](https://www.nowcoder.com/discuss/926273622006665216)追问：Agent 死循环的熔断机制如何设计？】【[月之暗面（Moonshot）- Agent 应用开发岗](https://www.nowcoder.com/discuss/926274239747952640)追问：如何设计 Agent 死循环的熔断机制？】；[字节业务中台AI全栈面经——日常实习](https://www.nowcoder.com/feed/main/detail/6ac5ba31705a4b64a407b087f39d5447)
+> **新手答**：“加个超时就行了。”
+> **高手答**：
 > 状态机卡死有三种典型模式，排查和熔断策略不同：
 
 | 卡死模式 | 现象 | 根因 | 熔断策略 |
@@ -855,16 +891,17 @@ flowchart TD
 2. **状态停留时长监控**：每个状态设置预期最大停留时间，超时即告警
 3. **转移热力图**：统计各状态对之间的转移频率，异常高频的路径就是循环点
 
-> **熔断设计：**  
+> **熔断设计：**
 > …（代码块因答案过长被截断）
 
 ## 16. 你怎么设计 Agent 的失败恢复机制
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 1068 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 1068 字
 > 来源：腾讯大模型应用开发二面 / [中兴软开一面](https://www.nowcoder.com/feed/main/detail/0b39815babfb47108464ffabdf929eba)；[智谱ai native builder实习一面](https://www.nowcoder.com/discuss/929419257438302208)
 
 **新手答**：“报错后重试。”
 **高手答**：
+
 失败恢复不能只理解成“报错后重试”。Agent 的失败通常分成好几类，**不同类型的恢复方式不一样**：
 
 | 失败类型 | 恢复策略 |
@@ -907,10 +944,10 @@ System Prompt 中的重试引导：
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：腾讯大模型应用开发二面 / [中兴软开一面](https://www.nowcoder.com/feed/main/detail/0b39815babfb47108464ffabdf929eba)；[智谱ai native builder实习一面](https://www.nowcoder.com/discuss/929419257438302208)  
-> **新手答**：“报错后重试。”  
-> **高手答**：  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：腾讯大模型应用开发二面 / [中兴软开一面](https://www.nowcoder.com/feed/main/detail/0b39815babfb47108464ffabdf929eba)；[智谱ai native builder实习一面](https://www.nowcoder.com/discuss/929419257438302208)
+> **新手答**：“报错后重试。”
+> **高手答**：
 > 失败恢复不能只理解成“报错后重试”。Agent 的失败通常分成好几类，**不同类型的恢复方式不一样**：
 
 | 失败类型 | 恢复策略 |
@@ -921,10 +958,10 @@ System Prompt 中的重试引导：
 | 外部系统不可用 | 及时终止并返回清晰失败原因 |
 | 依赖数据缺失 | 走备选数据源或降级到有限回答 |
 
-> 关键原则：恢复机制**一定要和状态绑定**，不能让模型自己“觉得应该再试一下”，不然很容易进入无穷重试。每种失败类型对应一个明确的恢复路径，由编排层控制，而不是靠模型自主判断。  
-> **差距在哪**：新手的“重试”是一种恢复策略，但只适用于临时性错误。高手先对失败做了五类划分，每类有不同的恢复路径，且强调恢复机制要和状态机绑定。面试官考的是你能不能做系统性的错误处理设计，而不是一刀切的重试。  
-> **追问：工具报错时，怎么用提示词引导模型利用报错信息自主重试，而不是直接把错误返回给用户？**  
-> 来源：阿里淘天 AI应用开发一面  
+> 关键原则：恢复机制**一定要和状态绑定**，不能让模型自己“觉得应该再试一下”，不然很容易进入无穷重试。每种失败类型对应一个明确的恢复路径，由编排层控制，而不是靠模型自主判断。
+> **差距在哪**：新手的“重试”是一种恢复策略，但只适用于临时性错误。高手先对失败做了五类划分，每类有不同的恢复路径，且强调恢复机制要和状态机绑定。面试官考的是你能不能做系统性的错误处理设计，而不是一刀切的重试。
+> **追问：工具报错时，怎么用提示词引导模型利用报错信息自主重试，而不是直接把错误返回给用户？**
+> 来源：阿里淘天 AI应用开发一面
 > 关键在于**把错误信息结构化后回喂给模型**，让模型基于错误原因调整参数重试：
 
 ```Plaintext
@@ -941,12 +978,14 @@ System Prompt 中的重试引导：
 
 ## 17. 金融系统不能让 Agent 真实操作（钱放出去就是大问题），怎么设计
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 1036 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 1036 字
 > 来源：京东后端 Agent 开发一面
 
 **新手答**：「加个审批流程，操作前让人确认。」
 **高手答**：
+
 金融场景的核心约束是**操作不可逆且代价极高**——一笔转账出去就收不回来。这不是加个确认按钮能解决的，需要从架构层面把 Agent 的「决策权」和「执行权」彻底分离。
+
 **三层架构：Agent 只建议，不操作**：
 
 ```Plaintext
@@ -989,12 +1028,12 @@ flowchart LR
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：京东后端 Agent 开发一面  
-> **新手答**：「加个审批流程，操作前让人确认。」  
-> **高手答**：  
-> 金融场景的核心约束是**操作不可逆且代价极高**——一笔转账出去就收不回来。这不是加个确认按钮能解决的，需要从架构层面把 Agent 的「决策权」和「执行权」彻底分离。  
-> **三层架构：Agent 只建议，不操作**：  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：京东后端 Agent 开发一面
+> **新手答**：「加个审批流程，操作前让人确认。」
+> **高手答**：
+> 金融场景的核心约束是**操作不可逆且代价极高**——一笔转账出去就收不回来。这不是加个确认按钮能解决的，需要从架构层面把 Agent 的「决策权」和「执行权」彻底分离。
+> **三层架构：Agent 只建议，不操作**：
 > **关键设计原则**：
 
 | 原则 | 实现方式 | 目的 |
@@ -1015,17 +1054,19 @@ flowchart LR
 
 ```
 
-> 每个阶段都需要达到量化指标（准确率 > 99.9%、误操作率 < 0.01%）才能进入下一阶段。  
+> 每个阶段都需要达到量化指标（准确率 > 99.9%、误操作率 < 0.01%）才能进入下一阶段。
 > …（答案因过长被截断）
 
 ## 18. 如果上下文爆炸或工具循环调用，你是怎么解决的
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 1035 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 1035 字
 > 来源：慧疗互联网医院 Agent开发一面 【字节Agent开发实习生一面同题：“压缩方案是啥（三级压缩）”】【[格物致信（一面过，二面线下拒）](https://www.nowcoder.com/feed/main/detail/f68f0d54184944c391e0d7b6d1bb82c8)追问：Agent上下文窗口膨胀你是怎么解决的？难点是什么？】；[面完字节Agent，我人都傻了](https://www.nowcoder.com/discuss/929492609167290368)；[多益网络面试](https://www.nowcoder.com/discuss/935573069089820672)
 
 **新手答**：“设个最大轮次就行了，超过就停。”
 **高手答**：
+
 这两个问题经常同时出现，因为工具循环调用本身就是上下文爆炸的主要原因之一。要分别设计防线。
+
 **上下文爆炸的三级防御：**
 
 ```Plaintext
@@ -1057,11 +1098,11 @@ flowchart LR
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：慧疗互联网医院 Agent开发一面 【字节Agent开发实习生一面同题：“压缩方案是啥（三级压缩）”】【[格物致信（一面过，二面线下拒）](https://www.nowcoder.com/feed/main/detail/f68f0d54184944c391e0d7b6d1bb82c8)追问：Agent上下文窗口膨胀你是怎么解决的？难点是什么？】；[面完字节Agent，我人都傻了](https://www.nowcoder.com/discuss/929492609167290368)；[多益网络面试](https://www.nowcoder.com/discuss/935573069089820672)  
-> **新手答**：“设个最大轮次就行了，超过就停。”  
-> **高手答**：  
-> 这两个问题经常同时出现，因为工具循环调用本身就是上下文爆炸的主要原因之一。要分别设计防线。  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：慧疗互联网医院 Agent开发一面 【字节Agent开发实习生一面同题：“压缩方案是啥（三级压缩）”】【[格物致信（一面过，二面线下拒）](https://www.nowcoder.com/feed/main/detail/f68f0d54184944c391e0d7b6d1bb82c8)追问：Agent上下文窗口膨胀你是怎么解决的？难点是什么？】；[面完字节Agent，我人都傻了](https://www.nowcoder.com/discuss/929492609167290368)；[多益网络面试](https://www.nowcoder.com/discuss/935573069089820672)
+> **新手答**：“设个最大轮次就行了，超过就停。”
+> **高手答**：
+> 这两个问题经常同时出现，因为工具循环调用本身就是上下文爆炸的主要原因之一。要分别设计防线。
 > **上下文爆炸的三级防御：**
 
 1. **一级——渐进压缩**：对超过 N 轮的历史做 LLM 摘要，保留关键决策和工具调用结果的 key-value，丢弃中间推理过程
@@ -1079,12 +1120,14 @@ flowchart LR
 
 ## 19. 支付等高敏感操作场景下，Human-in-the-Loop 流程怎么设计
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 1009 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 1009 字
 > 来源：蚂蚁 AI应用开发 二面 【淘宝闪购一面同题：人工强制中断 Agent 执行与 HiL 处理】；本轮追问：Agent 的读操作和写操作分别如何鉴权与控制风险？为什么写操作最终仍要跳转工单由用户确认？（[9.21 蚂蚁二面](https://www.nowcoder.com/feed/main/detail/52b419448b854e24bbdf41ca9e6ffe06)）；[字节AI全栈二面](https://www.nowcoder.com/discuss/938145178114592768)
 
 **新手答**：“敏感操作前弹个确认框让用户点确认。”
 **高手答**：
+
 高敏感操作的 Human-in-the-Loop 不是简单的“确认框”，而是一套分层的审批和风控体系：
+
 **1. 操作分级**
 
 | 风险等级 | 示例 | 审批策略 |
@@ -1094,15 +1137,20 @@ flowchart LR
 | 高风险 | 支付、转账、删除账户 | 完整参数展示 + 显式确认 + 二次验证 |
 
 **2. 信息展示原则**
+
 确认环节必须展示**完整的操作参数和不可逆后果**，而非模糊描述。对比：
 
 - 差：“确认支付吗？” → 用户不知道付多少、付给谁
 - 好：“确认向 XX 店铺支付 299.00 元购买 YY 商品？此操作不可撤销。” → 所有关键参数透明
 
 **3. 超时与兜底**
+
 用户不响应时，Agent 不能无限等待，也不能自动执行。设计超时机制：超过 N 分钟未确认 → 取消操作 + 通知用户。默认行为永远是“不执行”而非“自动执行”。
+
 **4. 审计日志**
+
 每次高风险操作记录完整的审计链：谁触发的、Agent 的推理过程、展示了什么信息、用户是否确认、最终执行结果。这既是合规要求，也是出问题时的回溯依据。
+
 读操作也要按用户身份、资源归属和最小权限鉴权，并限制查询范围、频率及敏感字段；写操作除鉴权外还需校验参数、幂等性和风控策略。最终跳转工单并由用户确认，是为了让执行主体、目标和不可逆影响形成可审计的明确授权，避免模型误解、越权或被篡改参数后直接落地。
 **差距在哪**：新手把 HITL 简化为“弹确认框”。高手设计了操作分级、信息展示规范、超时兜底、审计日志四层机制——这不是 UX 问题，是**安全工程问题**。面试官考的是你对 Agent 安全性的理解深度——高敏感场景下，默认行为必须是“不执行”。
 
@@ -1112,11 +1160,11 @@ flowchart LR
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：蚂蚁 AI应用开发 二面 【淘宝闪购一面同题：人工强制中断 Agent 执行与 HiL 处理】；本轮追问：Agent 的读操作和写操作分别如何鉴权与控制风险？为什么写操作最终仍要跳转工单由用户确认？（[9.21 蚂蚁二面](https://www.nowcoder.com/feed/main/detail/52b419448b854e24bbdf41ca9e6ffe06)）；[字节AI全栈二面](https://www.nowcoder.com/discuss/938145178114592768)  
-> **新手答**：“敏感操作前弹个确认框让用户点确认。”  
-> **高手答**：  
-> 高敏感操作的 Human-in-the-Loop 不是简单的“确认框”，而是一套分层的审批和风控体系：  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：蚂蚁 AI应用开发 二面 【淘宝闪购一面同题：人工强制中断 Agent 执行与 HiL 处理】；本轮追问：Agent 的读操作和写操作分别如何鉴权与控制风险？为什么写操作最终仍要跳转工单由用户确认？（[9.21 蚂蚁二面](https://www.nowcoder.com/feed/main/detail/52b419448b854e24bbdf41ca9e6ffe06)）；[字节AI全栈二面](https://www.nowcoder.com/discuss/938145178114592768)
+> **新手答**：“敏感操作前弹个确认框让用户点确认。”
+> **高手答**：
+> 高敏感操作的 Human-in-the-Loop 不是简单的“确认框”，而是一套分层的审批和风控体系：
 > **1. 操作分级**
 
 | 风险等级 | 示例 | 审批策略 |
@@ -1125,25 +1173,26 @@ flowchart LR
 | 中风险 | 修改收货地址、取消订单 | Agent 复述操作内容 + 用户确认 |
 | 高风险 | 支付、转账、删除账户 | 完整参数展示 + 显式确认 + 二次验证 |
 
-> **2. 信息展示原则**  
+> **2. 信息展示原则**
 > 确认环节必须展示**完整的操作参数和不可逆后果**，而非模糊描述。对比：
 
 - 差：“确认支付吗？” → 用户不知道付多少、付给谁
 - 好：“确认向 XX 店铺支付 299.00 元购买 YY 商品？此操作不可撤销。” → 所有关键参数透明
 
-> **3. 超时与兜底**  
-> 用户不响应时，Agent 不能无限等待，也不能自动执行。设计超时机制：超过 N 分钟未确认 → 取消操作 + 通知用户。默认行为永远是“不执行”而非“自动执行”。  
-> **4. 审计日志**  
-> 每次高风险操作记录完整的审计链：谁触发的、Agent 的推理过程、展示了什么信息、用户是否确认、最终执行结果。这既是合规要求，也是出问题时的回溯依据。  
+> **3. 超时与兜底**
+> 用户不响应时，Agent 不能无限等待，也不能自动执行。设计超时机制：超过 N 分钟未确认 → 取消操作 + 通知用户。默认行为永远是“不执行”而非“自动执行”。
+> **4. 审计日志**
+> 每次高风险操作记录完整的审计链：谁触发的、Agent 的推理过程、展示了什么信息、用户是否确认、最终执行结果。这既是合规要求，也是出问题时的回溯依据。
 > …（答案因过长被截断）
 
 ## 20. 什么是记忆的 Reflection 机制？它与简单的 Summarization 有何不同
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 980 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 980 字
 > 来源：后端 AI 八股 / Memory 系统；[滴滴一些面经合集（算法）](https://www.nowcoder.com/feed/main/detail/37cae17c5f2a49ee81375721f53bbf9b)
 
 **新手答**：“Reflection 就是对记忆做总结。”
 **高手答**：
+
 Summarization 是**压缩**——把 10 段对话压成 1 段摘要，信息量减少但核心保留。Reflection 是**提炼 + 推理**——不只压缩，还要从记忆中**抽象出更高层次的认知**。这个概念最早在 Stanford 的 Generative Agents 论文中被系统化提出。
 
 ```Plaintext
@@ -1164,6 +1213,7 @@ Reflection 输出：
 ```
 
 Reflection 的价值在于它产生了**原始记忆中不存在的新知识**——“正在学习 Python”“可以用 Java 类比”这些推断不是任何一条原始记忆直接包含的。本质上，Reflection 做了三件 Summarization 做不到的事：**归纳**（从多条记忆中提取共性）、**抽象**（从具体事件上升到模式识别）、**策略推导**（基于认知产出行动建议）。
+
 实现上，Reflection 通常是定期运行的后台任务：积累一批记忆后，让模型做一次反思性分析，产出高级认知，存入独立的“反思记忆层”。Generative Agents 的做法是设置一个“重要性累计阈值”——当最近记忆的重要性总分超过阈值时触发一次 Reflection，而不是简单按时间间隔。
 **差距在哪**：新手把 Reflection 等同于 Summarization。高手用具体例子展示了本质区别——Summarization 压缩信息，Reflection 通过归纳、抽象、策略推导产生新认知，并引用了 Generative Agents 的触发机制。面试官考的是你对记忆系统“知识蒸馏”能力的理解。
 
@@ -1173,10 +1223,10 @@ Reflection 的价值在于它产生了**原始记忆中不存在的新知识**�
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/04-memory-context.md`  
-> 来源：后端 AI 八股 / Memory 系统；[滴滴一些面经合集（算法）](https://www.nowcoder.com/feed/main/detail/37cae17c5f2a49ee81375721f53bbf9b)  
-> **新手答**：“Reflection 就是对记忆做总结。”  
-> **高手答**：  
+> 来源 `zero2Agent/publish-pdf/staging/04-memory-context.md`
+> 来源：后端 AI 八股 / Memory 系统；[滴滴一些面经合集（算法）](https://www.nowcoder.com/feed/main/detail/37cae17c5f2a49ee81375721f53bbf9b)
+> **新手答**：“Reflection 就是对记忆做总结。”
+> **高手答**：
 > Summarization 是**压缩**——把 10 段对话压成 1 段摘要，信息量减少但核心保留。Reflection 是**提炼 + 推理**——不只压缩，还要从记忆中**抽象出更高层次的认知**。这个概念最早在 Stanford 的 Generative Agents 论文中被系统化提出。
 
 ```Plaintext
@@ -1196,12 +1246,12 @@ Reflection 输出：
 
 ```
 
-> Reflection 的价值在于它产生了**原始记忆中不存在的新知识**——“正在学习 Python”“可以用 Java 类比”这些推断不是任何一条原始记忆直接包含的。本质上，Reflection 做了三件 Summarization 做不到的事：**归纳**（从多条记忆中提取共性）、**抽象**（从具体事件上升到模式识别）、**策略推导**（基于认知产出行动建议）。  
+> Reflection 的价值在于它产生了**原始记忆中不存在的新知识**——“正在学习 Python”“可以用 Java 类比”这些推断不是任何一条原始记忆直接包含的。本质上，Reflection 做了三件 Summarization 做不到的事：**归纳**（从多条记忆中提取共性）、**抽象**（从具体事件上升到模式识别）、**策略推导**（基于认知产出行动建议）。
 > …（答案因过长被截断）
 
 ## 21. 什么是 Evaluation Harness
 
-> 被问 **2** 次｜来源：AgentGuide｜答案 901 字  
+> 被问 **2** 次｜来源：AgentGuide｜答案 901 字
 > 其他问法：概念解析：到底什么是 Evaluation Harness？
 
 先讲个故事。
@@ -1211,7 +1261,9 @@ Reflection 输出：
 第二天，产品经理发现 Agent 在一个你没测过的场景下开始胡说八道。
 第三天，老板问你："你这个 Agent 到底行不行？有没有量化指标？"
 你：......（沉默是今晚的康桥）
+
 **这就是没有 Evaluation Harness 的下场。**
+
 Evaluation Harness，翻译过来就是"评估套具"或者"评估框架"。它不是一个单一的工具，而是一套**系统化的评估基础设施**，用来：
 
 1. **定义你要测什么**（任务、场景、边界条件）
@@ -1253,11 +1305,12 @@ def harness_eval():
 
 ## 22. 执行到一半，比如调支付接口超时了，Agent 怎么处理
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 874 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 874 字
 > 来源：腾讯 Agent 岗终面【[拼多多 - Agent 开发岗（工程化 + 数据库）](https://www.nowcoder.com/discuss/926273867092430848)追问：外部 API 超时的重试策略及防重试风暴？】；本轮追问：如果线上支付失败了，用你的系统排查，整个执行链路是怎样的？（[阳光电源 AI应用开发工程师 一面](https://www.nowcoder.com/feed/main/detail/122fd928ee824ed99c8f834233d1ac23)）；[乐堡AI应用开发岗四面面经，面试官非常nice！](https://www.nowcoder.com/discuss/939480702876123136)；[同花顺一面 10.9](https://www.nowcoder.com/feed/main/detail/9bcb709926ff4fbdb522179049d5b6da)
 
 **新手答**：“重试，或者报错给用户。”
 **高手答**：
+
 我们有标准的错误处理工作流：
 
 1. **错误分类**：网络超时 / 5xx 错误，走指数退避重试，最多 2 次。4xx 错误（如参数错），触发“参数诊断”子流程——用小模型分析错误信息，调整参数后重试。
@@ -1274,27 +1327,28 @@ def harness_eval():
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：腾讯 Agent 岗终面【[拼多多 - Agent 开发岗（工程化 + 数据库）](https://www.nowcoder.com/discuss/926273867092430848)追问：外部 API 超时的重试策略及防重试风暴？】；本轮追问：如果线上支付失败了，用你的系统排查，整个执行链路是怎样的？（[阳光电源 AI应用开发工程师 一面](https://www.nowcoder.com/feed/main/detail/122fd928ee824ed99c8f834233d1ac23)）；[乐堡AI应用开发岗四面面经，面试官非常nice！](https://www.nowcoder.com/discuss/939480702876123136)；[同花顺一面 10.9](https://www.nowcoder.com/feed/main/detail/9bcb709926ff4fbdb522179049d5b6da)  
-> **新手答**：“重试，或者报错给用户。”  
-> **高手答**：  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：腾讯 Agent 岗终面【[拼多多 - Agent 开发岗（工程化 + 数据库）](https://www.nowcoder.com/discuss/926273867092430848)追问：外部 API 超时的重试策略及防重试风暴？】；本轮追问：如果线上支付失败了，用你的系统排查，整个执行链路是怎样的？（[阳光电源 AI应用开发工程师 一面](https://www.nowcoder.com/feed/main/detail/122fd928ee824ed99c8f834233d1ac23)）；[乐堡AI应用开发岗四面面经，面试官非常nice！](https://www.nowcoder.com/discuss/939480702876123136)；[同花顺一面 10.9](https://www.nowcoder.com/feed/main/detail/9bcb709926ff4fbdb522179049d5b6da)
+> **新手答**：“重试，或者报错给用户。”
+> **高手答**：
 > 我们有标准的错误处理工作流：
 
 1. **错误分类**：网络超时 / 5xx 错误，走指数退避重试，最多 2 次。4xx 错误（如参数错），触发“参数诊断”子流程——用小模型分析错误信息，调整参数后重试。
 2. **备选方案**：如果还不行，且这个工具是核心路径（如支付），就启动备选方案。比如主支付通道挂了，自动切换到备用通道。
 3. **完整记录**：所有状态和决策日志完整记录，方便事后复盘。
 
-> 目标是**任务尽可能完成**，而非一遇错就崩。  
-> 线上排查先用 trace_id 串起 Agent 决策、工具请求、支付订单、渠道响应和回调日志，区分“未发出、处理中、明确失败、结果未知”。对结果未知先查询订单或渠道状态并做对账补偿，所有重试带幂等键，确认最终状态后再向用户反馈。  
+> 目标是**任务尽可能完成**，而非一遇错就崩。
+> 线上排查先用 trace_id 串起 Agent 决策、工具请求、支付订单、渠道响应和回调日志，区分“未发出、处理中、明确失败、结果未知”。对结果未知先查询订单或渠道状态并做对账补偿，所有重试带幂等键，确认最终状态后再向用户反馈。
 > …（答案因过长被截断）
 
 ## 23. Agent Workflow 如何保证节点原子性，并在部分成功后安全回滚
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 862 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 862 字
 > 来源：字节剪映/Agent 一面【[美团 - Agent 开发岗（场景设计方向）](https://www.nowcoder.com/discuss/926273749555376128)追问：Agent 回滚机制（修改异常时恢复）？】；本轮追问：你所说的受控 Agent Workflow 具体受控在哪里？（[本轮追问](https://www.nowcoder.com/feed/main/detail/ed25d2f60ddc4436b0139a7c52e62a61)）；本轮追问：本地Agent工作流遇到异常、边界场景，有没有专门设计处理机制？（[美团AI Agent一面](https://www.nowcoder.com/feed/main/detail/50bcdc47e7754aa7be59b6318fea514b)）
 
 **新手答**：“每个节点只做一件事，失败时把数据库事务回滚。”
 **高手答**：
+
 节点原子性首先是职责与提交边界清晰：输入、输出、幂等键和副作用必须显式定义。但跨 LLM、对象存储、第三方 API 的工作流无法依靠一个数据库事务覆盖，因此要采用 Saga 式补偿：
 
 ```Plaintext
@@ -1317,23 +1371,24 @@ flowchart LR
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：字节剪映/Agent 一面【[美团 - Agent 开发岗（场景设计方向）](https://www.nowcoder.com/discuss/926273749555376128)追问：Agent 回滚机制（修改异常时恢复）？】；本轮追问：你所说的受控 Agent Workflow 具体受控在哪里？（[本轮追问](https://www.nowcoder.com/feed/main/detail/ed25d2f60ddc4436b0139a7c52e62a61)）；本轮追问：本地Agent工作流遇到异常、边界场景，有没有专门设计处理机制？（[美团AI Agent一面](https://www.nowcoder.com/feed/main/detail/50bcdc47e7754aa7be59b6318fea514b)）  
-> **新手答**：“每个节点只做一件事，失败时把数据库事务回滚。”  
-> **高手答**：  
-> 节点原子性首先是职责与提交边界清晰：输入、输出、幂等键和副作用必须显式定义。但跨 LLM、对象存储、第三方 API 的工作流无法依靠一个数据库事务覆盖，因此要采用 Saga 式补偿：  
-> 每个有副作用的节点都定义 `execute`、`compensate` 和幂等键；先记录意图再执行外部操作，成功后落 checkpoint。恢复时根据持久状态判断是继续、补偿还是人工介入，不能仅凭模型记忆。补偿也可能失败，因此需要重试上限、死信队列和人工修复入口。对于支付、发信等不可真正撤销的操作，应使用预授权、延迟提交或人工确认，而不是伪装成可回滚。  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：字节剪映/Agent 一面【[美团 - Agent 开发岗（场景设计方向）](https://www.nowcoder.com/discuss/926273749555376128)追问：Agent 回滚机制（修改异常时恢复）？】；本轮追问：你所说的受控 Agent Workflow 具体受控在哪里？（[本轮追问](https://www.nowcoder.com/feed/main/detail/ed25d2f60ddc4436b0139a7c52e62a61)）；本轮追问：本地Agent工作流遇到异常、边界场景，有没有专门设计处理机制？（[美团AI Agent一面](https://www.nowcoder.com/feed/main/detail/50bcdc47e7754aa7be59b6318fea514b)）
+> **新手答**：“每个节点只做一件事，失败时把数据库事务回滚。”
+> **高手答**：
+> 节点原子性首先是职责与提交边界清晰：输入、输出、幂等键和副作用必须显式定义。但跨 LLM、对象存储、第三方 API 的工作流无法依靠一个数据库事务覆盖，因此要采用 Saga 式补偿：
+> 每个有副作用的节点都定义 `execute`、`compensate` 和幂等键；先记录意图再执行外部操作，成功后落 checkpoint。恢复时根据持久状态判断是继续、补偿还是人工介入，不能仅凭模型记忆。补偿也可能失败，因此需要重试上限、死信队列和人工修复入口。对于支付、发信等不可真正撤销的操作，应使用预授权、延迟提交或人工确认，而不是伪装成可回滚。
 > **差距在哪**：新手把原子性等同数据库事务，高手理解分布式副作用只能靠幂等、checkpoint、Saga 补偿和人工兜底实现。面试官考的是 Agent 工作流的一致性设计。
 
 ---
 
 ## 24. 什么是“工具态记忆”（Tool-state Memory）？它在 Agent 工作流中如何发挥作用
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 759 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 759 字
 > 来源：后端 AI 八股 / Memory 系统
 
 **新手答**：“就是记住工具的使用方法。”
 **高手答**：
+
 工具态记忆（也叫 **Procedural Memory**，程序性记忆）是指 Agent 在调用工具过程中产生的**中间状态和执行上下文**，包括四类：
 
 1. **工具调用历史**：哪些工具被调用过、参数是什么、返回了什么——避免重复调用
@@ -1357,10 +1412,10 @@ flowchart LR
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/04-memory-context.md`  
-> 来源：后端 AI 八股 / Memory 系统  
-> **新手答**：“就是记住工具的使用方法。”  
-> **高手答**：  
+> 来源 `zero2Agent/publish-pdf/staging/04-memory-context.md`
+> 来源：后端 AI 八股 / Memory 系统
+> **新手答**：“就是记住工具的使用方法。”
+> **高手答**：
 > 工具态记忆（也叫 **Procedural Memory**，程序性记忆）是指 Agent 在调用工具过程中产生的**中间状态和执行上下文**，包括四类：
 
 1. **工具调用历史**：哪些工具被调用过、参数是什么、返回了什么——避免重复调用
@@ -1375,21 +1430,24 @@ flowchart LR
 - **动态工具选型**：根据历史失败记忆，自动跳过当前不可用的工具，选择备选方案
 - **执行状态追踪**：编排层通过工具执行状态判断当前步骤是否完成、是否需要超时干预，这是实现可靠多步工作流的基础
 
-> 和对话记忆的区别：对话记忆是“用户说了什么”，工具态记忆是“系统做了什么”。很多 Agent 只维护对话记忆，丢失了工具态——导致重复调用、参数丢失、无法从失败中学习。  
+> 和对话记忆的区别：对话记忆是“用户说了什么”，工具态记忆是“系统做了什么”。很多 Agent 只维护对话记忆，丢失了工具态——导致重复调用、参数丢失、无法从失败中学习。
 > **差距在哪**：新手把工具态记忆理解成“记住工具说明书”。高手用 Procedural Memory 概念框架，区分了四类工具态记忆（调用历史、执行状态、能力记忆、失败记忆），且说清了它在避免重复、上下文传递、动态选型、状态追踪四个场景的作用。面试官考的是你对 Agent 工作流中“执行态信息”管理的理解。
 
 ---
 
 ## 25. 如果 Agent 在中间步骤已经偏了，但表面上还能继续执行，你怎么尽早发现
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 726 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 726 字
 > 来源：Agent 开发面试 30 题
 
 **新手答**：“看最终结果对不对。”
 **高手答**：
+
 等到最终结果才发现偏了，意味着前面所有步骤的 token 和时间都浪费了。**越早发现偏离，成本越低**。
 检测 Agent 中途偏离的三种方法：
+
 **1. 目标锚定检查（每 N 步做一次）**：
+
 每执行 3-5 步，插入一个“自检节点”——用一个轻量 Prompt 让模型回答：“当前执行的内容和原始目标是否一致？”
 
 ```Plaintext
@@ -1402,6 +1460,7 @@ flowchart LR
 ```
 
 成本很低（一次轻量模型调用），但能在偏离的早期就发现。
+
 **2. 输出模式异常检测（实时）**：
 
 - **工具选择异常**：规划的是“查航班 → 查酒店 → 给方案”，实际执行到第二步突然去查天气 → 工具选择偏离预期
@@ -1409,6 +1468,7 @@ flowchart LR
 - **输出冗余**：连续两步的输出内容高度重复 → 可能陷入了无效循环
 
 **3. 关键里程碑校验（阶段性）**：
+
 把任务拆成几个关键里程碑，每个里程碑有明确的“交付物”：
 
 ```Plaintext
@@ -1428,13 +1488,13 @@ flowchart LR
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：Agent 开发面试 30 题  
-> **新手答**：“看最终结果对不对。”  
-> **高手答**：  
-> 等到最终结果才发现偏了，意味着前面所有步骤的 token 和时间都浪费了。**越早发现偏离，成本越低**。  
-> 检测 Agent 中途偏离的三种方法：  
-> **1. 目标锚定检查（每 N 步做一次）**：  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：Agent 开发面试 30 题
+> **新手答**：“看最终结果对不对。”
+> **高手答**：
+> 等到最终结果才发现偏了，意味着前面所有步骤的 token 和时间都浪费了。**越早发现偏离，成本越低**。
+> 检测 Agent 中途偏离的三种方法：
+> **1. 目标锚定检查（每 N 步做一次）**：
 > 每执行 3-5 步，插入一个“自检节点”——用一个轻量 Prompt 让模型回答：“当前执行的内容和原始目标是否一致？”
 
 ```Plaintext
@@ -1446,14 +1506,14 @@ flowchart LR
 
 ```
 
-> 成本很低（一次轻量模型调用），但能在偏离的早期就发现。  
+> 成本很低（一次轻量模型调用），但能在偏离的早期就发现。
 > **2. 输出模式异常检测（实时）**：
 
 - **工具选择异常**：规划的是“查航班 → 查酒店 → 给方案”，实际执行到第二步突然去查天气 → 工具选择偏离预期
 - **参数漂移**：前面一直在查北京的信息，突然参数变成了上海 → 关键参数发生了非用户驱动的变化
 - **输出冗余**：连续两步的输出内容高度重复 → 可能陷入了无效循环
 
-> **3. 关键里程碑校验（阶段性）**：  
+> **3. 关键里程碑校验（阶段性）**：
 > 把任务拆成几个关键里程碑，每个里程碑有明确的“交付物”：
 
 ```Plaintext
@@ -1464,18 +1524,19 @@ flowchart LR
 
 ```
 
-> 每个里程碑检查交付物是否符合预期。不符合 → 不继续往下，先修正当前阶段。  
+> 每个里程碑检查交付物是否符合预期。不符合 → 不继续往下，先修正当前阶段。
 > **差距在哪**：新手只看最终结果——这是最贵的检测方式。高手在执行过程中植入了三层检测（目标锚定、输出模式、里程碑校验），越早发现偏离越省成本。面试官考的是你对 Agent 过程监控的工程化思维。
 
 ---
 
 ## 26. Agent 系统的 fallback 是怎么做的
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 693 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 693 字
 > 来源：字节Agent开发一面（某大厂） / [百度 Agent 一面](https://www.nowcoder.com/feed/main/detail/53542e2dcfd44b1d84b0ae55b4fc1b35)
 
 **新手答**：“调用失败就报错呗。”
 **高手答**：
+
 Fallback 要分层设计——不同层级的失败对应不同的降级策略。
 
 | 层级 | 故障 | Fallback 策略 |
@@ -1500,10 +1561,10 @@ Fallback 要分层设计——不同层级的失败对应不同的降级策略�
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：字节Agent开发一面（某大厂） / [百度 Agent 一面](https://www.nowcoder.com/feed/main/detail/53542e2dcfd44b1d84b0ae55b4fc1b35)  
-> **新手答**：“调用失败就报错呗。”  
-> **高手答**：  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：字节Agent开发一面（某大厂） / [百度 Agent 一面](https://www.nowcoder.com/feed/main/detail/53542e2dcfd44b1d84b0ae55b4fc1b35)
+> **新手答**：“调用失败就报错呗。”
+> **高手答**：
 > Fallback 要分层设计——不同层级的失败对应不同的降级策略。
 
 | 层级 | 故障 | Fallback 策略 |
@@ -1526,7 +1587,7 @@ Fallback 要分层设计——不同层级的失败对应不同的降级策略�
 
 ## 27. 如何设计 Agent 的错误恢复和重试机制
 
-> 被问 **2** 次｜跨 2 个仓库：agent-interview-hub、ai-agent-interview-guide｜答案 613 字  
+> 被问 **2** 次｜跨 2 个仓库：agent-interview-hub、ai-agent-interview-guide｜答案 613 字
 > 其他问法：如何设计 Agent 的错误恢复和自动重试机制？工具调用失败时怎么处理？
 
 **Situation：** 生产环境中 Agent 执行过程会遇到各种错误：LLM API 超时、工具调用失败、检索无结果等。简单的重试可能导致资源浪费或无限循环。
@@ -1571,18 +1632,19 @@ base_delay = 1s, max_delay = 30s, max_attempts =
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `agent-interview-hub/微软/面试题与面经.md`　知识点  
-> **💡 思考逻辑：** 微软注重工程质量，面试官考察你对生产级容错设计的系统思考。  
-> **参考答案：**  
+> 来源 `agent-interview-hub/微软/面试题与面经.md`　知识点
+> **💡 思考逻辑：** 微软注重工程质量，面试官考察你对生产级容错设计的系统思考。
+> **参考答案：**
 > 错误恢复机制设计（RARF框架）：1）Recognize（识别错误类型）——区分瞬时错误（网络超时、限流 429）和永久错误（参数错误 400、权限不足 403）；2）Adapt（自适应策略）——瞬时错误：指数退避重试（backoff 1s → 2s → 4s）；参数错误：让 Agent 重新分析用户意图，修正参数后重试；权限错误：提示用户授权或切换到有权限的替代工具；3）Route（路由替代）——主工具不可用时切换到 fallback 工具（如天气 API A 挂了换 API B），Agent 需要知道每个工具的替代方案；4）Feedback（反馈用户）——重试失败后用自然语言告知用户原因和建议操作（'天气服务暂时不可用，建议稍后再试'），而不是报技术错误。实现上在 Agent 的 tool execution layer 加入 ErrorHandler middleware，统一处理所有工具错误。关键是让错误处理成为 Agent 的能力，而非终止条件。
 
 ## 28. NL2SQL 场景下的 SQL 安全防护怎么做
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 539 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 539 字
 > 来源：秋招AI面经问题汇总
 
 **新手答**：“让模型不要生成 DROP 和 DELETE 就行。”
 **高手答**：
+
 NL2SQL 是 Agent 典型的高风险场景——模型生成的 SQL 直接操作数据库：
 
 1. **只读权限隔离**：Agent 使用的数据库账号只有 SELECT 权限，物理层面杜绝写操作。需要写操作时走独立的审批流程
@@ -1601,10 +1663,10 @@ NL2SQL 是 Agent 典型的高风险场景——模型生成的 SQL 直接操作�
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：秋招AI面经问题汇总  
-> **新手答**：“让模型不要生成 DROP 和 DELETE 就行。”  
-> **高手答**：  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：秋招AI面经问题汇总
+> **新手答**：“让模型不要生成 DROP 和 DELETE 就行。”
+> **高手答**：
 > NL2SQL 是 Agent 典型的高风险场景——模型生成的 SQL 直接操作数据库：
 
 1. **只读权限隔离**：Agent 使用的数据库账号只有 SELECT 权限，物理层面杜绝写操作。需要写操作时走独立的审批流程
@@ -1621,7 +1683,7 @@ NL2SQL 是 Agent 典型的高风险场景——模型生成的 SQL 直接操作�
 
 ## 29. 项目中遇到的最大挑战是什么？怎么解决的
 
-> 被问 **2** 次｜来源：ai-agent-interview-guide｜答案 506 字  
+> 被问 **2** 次｜来源：ai-agent-interview-guide｜答案 506 字
 > 其他问法：「你在项目中遇到的最大挑战是什么？」
 
 **Situation：** 面试官考察面对困难的应对能力和解决问题的思维方式。
@@ -1657,25 +1719,26 @@ NL2SQL 是 Agent 典型的高风险场景——模型生成的 SQL 直接操作�
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `ai-agent-interview-guide/docs/05-STAR面试稿/README.md`　知识点  
-> **S：**  
-> 项目中期推广加快，业务期望上升，线上出现 **成本、延迟、效果** 三者拉扯：加能力往往意味着更重链路。  
-> **T：**  
-> 在 **资源有限** 情况下保证核心场景稳定，让优化 **可解释、可复盘**，而不是到处救火。  
-> **A：**  
-> 推动 **指标体系**（效果/成本/延迟）、**badcase 复盘**、**灰度发布**。技术上优先解决放大效应大的问题：路由分层、超时预算、检索与工具热点。协作上 **用数据周同步**，让业务理解「在可控成本内加能力」。  
-> **R：**  
+> 来源 `ai-agent-interview-guide/docs/05-STAR面试稿/README.md`　知识点
+> **S：**
+> 项目中期推广加快，业务期望上升，线上出现 **成本、延迟、效果** 三者拉扯：加能力往往意味着更重链路。
+> **T：**
+> 在 **资源有限** 情况下保证核心场景稳定，让优化 **可解释、可复盘**，而不是到处救火。
+> **A：**
+> 推动 **指标体系**（效果/成本/延迟）、**badcase 复盘**、**灰度发布**。技术上优先解决放大效应大的问题：路由分层、超时预算、检索与工具热点。协作上 **用数据周同步**，让业务理解「在可控成本内加能力」。
+> **R：**
 > 稳定性提升，关键指标改善；团队从「感觉优化」转向 **数据驱动**。我个人收获是在复杂系统里做 **权衡与沟通**。
 
 ---
 
 ## 30. Agent 系统中网络抖动 vs 真实故障，如何区分判断
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 429 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 429 字
 > 来源：滴滴AI agent开发日常实习
 
 **新手答**：“报错了就重试，重试几次还不行就报故障。”
 **高手答**：
+
 这是 Agent 做运维排障场景下的核心判断问题。区分策略：
 
 1. **时间窗口观测**：网络抖动通常是短暂的（秒级），真实故障是持续的。设置观测窗口（如 5 分钟），如果异常在窗口内自动恢复→抖动，持续异常→故障
@@ -1692,10 +1755,10 @@ NL2SQL 是 Agent 典型的高风险场景——模型生成的 SQL 直接操作�
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：滴滴AI agent开发日常实习  
-> **新手答**：“报错了就重试，重试几次还不行就报故障。”  
-> **高手答**：  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：滴滴AI agent开发日常实习
+> **新手答**：“报错了就重试，重试几次还不行就报故障。”
+> **高手答**：
 > 这是 Agent 做运维排障场景下的核心判断问题。区分策略：
 
 1. **时间窗口观测**：网络抖动通常是短暂的（秒级），真实故障是持续的。设置观测窗口（如 5 分钟），如果异常在窗口内自动恢复→抖动，持续异常→故障
@@ -1710,11 +1773,12 @@ NL2SQL 是 Agent 典型的高风险场景——模型生成的 SQL 直接操作�
 
 ## 31. 如何设计可靠的 Webhook 投递保障
 
-> 被问 **2** 次｜来源：zero2Agent｜答案 271 字  
+> 被问 **2** 次｜来源：zero2Agent｜答案 271 字
 > 来源：[要务科技-面筋](https://www.nowcoder.com/discuss/926539013991796736)
 
 **新手答**：通常从发送重试、签名验真和幂等去重三方面保证可靠性。
 **高手答**：
+
 发送端持久化事件，采用指数退避、抖动和最大重试次数，失败进入死信队列；请求携带时间戳和 HMAC 签名，接收端校验时间窗防重放；事件带唯一 ID，接收端以数据库唯一键或幂等表去重。再配合超时、熔断、投递状态监控和人工补偿，明确“至少一次”语义及重复处理要求。
 **差距在哪**：考察是否覆盖投递可靠性、安全性和业务幂等三个层面。
 
@@ -1724,18 +1788,18 @@ NL2SQL 是 Agent 典型的高风险场景——模型生成的 SQL 直接操作�
 
 **补充视角**（其他仓库的不同答法，避免单一来源偏见）：
 
-> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`  
-> 来源：[要务科技-面筋](https://www.nowcoder.com/discuss/926539013991796736)  
-> **新手答**：通常从发送重试、签名验真和幂等去重三方面保证可靠性。  
-> **高手答**：  
-> 发送端持久化事件，采用指数退避、抖动和最大重试次数，失败进入死信队列；请求携带时间戳和 HMAC 签名，接收端校验时间窗防重放；事件带唯一 ID，接收端以数据库唯一键或幂等表去重。再配合超时、熔断、投递状态监控和人工补偿，明确“至少一次”语义及重复处理要求。  
+> 来源 `zero2Agent/publish-pdf/staging/03-fault-tolerance.md`
+> 来源：[要务科技-面筋](https://www.nowcoder.com/discuss/926539013991796736)
+> **新手答**：通常从发送重试、签名验真和幂等去重三方面保证可靠性。
+> **高手答**：
+> 发送端持久化事件，采用指数退避、抖动和最大重试次数，失败进入死信队列；请求携带时间戳和 HMAC 签名，接收端校验时间窗防重放；事件带唯一 ID，接收端以数据库唯一键或幂等表去重。再配合超时、熔断、投递状态监控和人工补偿，明确“至少一次”语义及重复处理要求。
 > **差距在哪**：考察是否覆盖投递可靠性、安全性和业务幂等三个层面。
 
 ---
 
 ## 32. 4.1 这一层封装在做什么
 
-> 被问 **2** 次｜来源：ai-agents-from-zero｜答案 146 字  
+> 被问 **2** 次｜来源：ai-agents-from-zero｜答案 146 字
 > 其他问法：8.1 这一层封装在做什么
 
 如果先不看细节，这段日志封装代码主要是在统一四类能力：

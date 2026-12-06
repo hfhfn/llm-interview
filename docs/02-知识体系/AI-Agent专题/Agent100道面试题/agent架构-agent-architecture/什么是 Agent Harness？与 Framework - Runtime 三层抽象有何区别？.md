@@ -29,6 +29,7 @@ LangChain 官方博文（2025-10）首次系统化提出 Agent 软件栈的三�
 ### 二、Harness 的最小完整抽象（6+1）
 
 社区收敛出的 Harness 通用抽象（Addy Osmani、HumanLayer、atalupadhyay 三方一致）：
+
 <sheet sheet-id="MWXa78" token="NUuYsVFMohIyditcfg5cSafLn5c"></sheet>
 关键判断：MCP 不是 Harness 的核心抽象（它是 Tool 层的一个 *实现* 选项），Slash Command 也不是（它是 Skill 的简化形式）。Harness 设计要回答的本质问题是：用户能扩展什么、不能扩展什么？
 

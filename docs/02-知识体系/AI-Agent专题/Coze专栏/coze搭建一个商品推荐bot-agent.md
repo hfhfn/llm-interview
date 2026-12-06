@@ -19,6 +19,7 @@
 ### **搭建步骤**
 
 现在的coze比我当初调研分享时，插件能力、稳定性和响应速度都好了很多，尤其是现在豆包大模型能力的提升了不少。
+
 利用coze搭建这个bot非常简单**，一个prompt+插件就可以完成的bot，甚至都不需要额外的工作流。**
 可以看到，在prompt里直接让调用工具，就可以完成联网查询。
 ![](images/Q7Y2bjnf4oMgf7xFxzpcSR8yn2e.webp)
@@ -55,16 +56,21 @@
 ![](images/TcpybeWQ1osL14xDUB7cTd22nfe.webp)
 **搭建步骤**
 **step1 准备商品知识库**
+
 搭建稍微复杂和麻烦一点，因为商品知识库是要额外准备。coze的表格型知识库，只有一列内容可以作为向量检索匹配的信息源。因此我把需要推荐的商品信息和属性，都处理到一列里。
 ![](images/UWHXbxKe7oBMrWxXN6Xcp9s6nKe.webp)
 **step2 导入coze中，选定设置好的特性列作为检索项**
+
 ![](images/HUOrbYketoiwXqxFd74cjdzInwh.webp)
 coze知识库引导搭建很简单，注意选择好检索项，选择我们已经处理好的特性，就可以了
 ![](images/SJOEb6OudokbAZxlmGJcn5nCnIc.webp)
 ![](images/DRIObSchqoTuZfxQKKtcyHzGnJf.webp)
 通过飞书文档搭建知识库相对较好，因为飞书表格编辑后可以自动同步到这里。
+
 **step3 构建bot，这一步比较简单，就是要按照自己的需求不断调整prompt**
+
 我这里设置的prompt很简单，核心要点就是强调需求理解和一定要调用知识库工具。bot也如我所愿，每次推荐都会走一遍知识库调用。
+
 效果如上面展示，**因为每次都通过知识库调用，因此主动引导导购的能力，明显比上一个bot差**。但确实在实际场景里，挖需是一个很有技巧的工作，处理得不好就会让消费者觉得很“冒犯”，因为在大部分人的感知里，提问是“上位者”才有的权利，回答问题的人一般会产生被审问的错觉。
 ![](images/UTAmbhroxorU5XxeNQvcsJB4nx4.webp)
 

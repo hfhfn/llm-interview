@@ -11,6 +11,7 @@
 ### 什么是 Orchestrator-Worker 模式？
 
 Orchestrator-Worker 是一种集中式任务管理架构：一个智能控制器（Orchestrator）保持对整体系统的全局视野，负责将复杂问题分解为可管理的子任务，分发给专业化的 Worker Agent 执行，再将各 Worker 的局部结果综合为完整的解决方案。
+
 与固定的 Prompt Chaining 或工具路由不同，Orchestrator-Worker 的假设是：子任务的数量和类型取决于输入的特性，而非预定义的流程。
 
 ### 核心架构

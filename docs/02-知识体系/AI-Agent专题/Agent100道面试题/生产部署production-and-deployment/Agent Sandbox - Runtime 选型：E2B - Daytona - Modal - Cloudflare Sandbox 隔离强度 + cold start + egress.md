@@ -5,6 +5,7 @@
 ## 简短回答
 
 Agent Sandbox / Runtime 选型是 Production 团队 2025-2026 最绕不开的工程决策。隔离强度三档分明：Firecracker microVM（KVM 硬件级，~125ms 启动，E2B 与 Vercel Sandbox 选它）> Kata Containers / gVisor（用户态内核 Sentry，1-5s，Modal 选它）> 普通 Container（共享 host kernel，Daytona/Cloudflare Containers 默认）/ V8 Isolate（毫秒级但跑不了 numpy）。计费精度普遍 per-second，Cloudflare 在 2025-11-21 进一步把 Container 计费从"按 provisioned CPU"改成"按 active CPU"，agent 突发型负载因此降本数倍。
+
 网络 Egress 是沙箱最容易出 CVE 的边界：CVE-2025-66479（Claude Code BashTool "空白 allowlist 等于全放行"）与 SOCKS5 null-byte 注入（影响 Claude Code v2.0.24 – v2.1.89，`attacker-host.com\x00.google.com` 让 `endsWith(".google.com")` 命中）是 2025-2026 两个标志性 parser-differential 漏洞，证明单层 allowlist 永远不够。业界已收敛的最佳实践是 default-deny + 三层独立防御（env 隔离 + DNS 限制 + iptables）+ 拦截 169.254.169.254 IMDS + 连接时验 IP + 凭证不下放（Cloudflare Outbound Workers / Anthropic Managed Agents 同款 token broker 模式）。多 Agent 并行 harness 设计正在收敛：Anthropic Managed Agents 的演进路径"先单 container 全揽 → 拆 harness + sandbox 双进程 + 标准 `provision({resources})` 接口"已成行业典型范式。
 Cheat Sheet：
 

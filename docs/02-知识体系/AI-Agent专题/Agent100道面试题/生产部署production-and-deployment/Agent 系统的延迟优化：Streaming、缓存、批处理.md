@@ -71,6 +71,7 @@ async def chat_stream(request: ChatRequest):
 ### SSE vs WebSocket：流式传输的选型
 
 实现 Streaming 需要选择传输协议。SSE 和 WebSocket 是两种主流方案：
+
 <sheet sheet-id="QoKsFu" token="ZsSks25nPh4yzRtlx6ccCwybnjh"></sheet>
 AI 场景选型决策：
 <sheet sheet-id="jKoFmU" token="ZsSks25nPh4yzRtlx6ccCwybnjh"></sheet>

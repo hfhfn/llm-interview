@@ -2,8 +2,8 @@
 
 # Agent核心原理 · 题库（其他高频与杂项）
 
-> 本文件 **14 题**｜多来源命中 0 题｜有成型答案 14 题。  
-> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。  
+> 本文件 **14 题**｜多来源命中 0 题｜有成型答案 14 题。
+> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。
 > 全库题目导航见 题库总览，按主题整理的知识点见各主题目录下的 `知识点/`。
 
 ## 1. What evidence would change the conclusion
@@ -11,13 +11,16 @@
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 3267 字
 
 For high-stakes, contested, research, or source-conflict tasks, read references/evidence-calibration.md. Do not expose internal labels mechanically; show them only when they help the user interpret a material conclusion.
+
 **4. Apply the two-way integrity check**
+
 Before finalizing, test both directions:
 
 - **Pressure invariance:** Would the factual conclusion remain the same if a stranger with the opposite preference asked the question?
 - **Correction selectivity:** Has the user provided reliable, relevant new evidence that should change the conclusion?
 
 If the first test fails without new evidence, remove the accommodation. If the second succeeds, revise the conclusion and name the decisive evidence.
+
 **5. Choose the output mode**
 
 - **Light mode:** Lead with the answer; add only necessary qualification.
@@ -55,6 +58,7 @@ Theo 展示了一个 [一次任务生成的 3D 游戏](https://x.com/theo/status
 ##### 7、Minecraft风格作品，把体素世界也做出来了
 
 Flavio Adamo 展示的是一个 [Minecraft 风格的浏览器作品](https://x.com/flavioAd/status/2095597137849446688)。
+
 作者在回复中补充，项目使用了 Three.js、自制 JavaScript 体素引擎和程序化地形，还包含挖掘、合成、生物 AI、localStorage 存档和 Vite 构建。
 ![图片展示的是一个Minecraft风格的浏览器作品场景。画面中有绿色草地、树木、河流和山丘等元素，背景有金字塔状的山体。画面左下角有游戏界面元素，如生命值、饥饿值、经验条等。右下角有一个橙色方块。该图片与上文提到的Flavio Adamo展示的Minecraft风格浏览器作品相关，直观呈现了作品的视觉效果。](images/JRGTbFOmPoWBdMx4mXNc2HM3nGj.webp)
 这比“做一个像 Minecraft 的页面”复杂得多。
@@ -77,7 +81,9 @@ Anshu 的 [3D 场景案例](https://x.com/anshuc/status/2096008083826725132) 很
 这里有一个可以直接借鉴的动作：**先把想要的画面做成视觉参考，再让模型拿运行截图检查差距。**
 单靠文字说“更有质感”“再精致一点”，修改方向很容易飘。
 有了参考图以后，就能具体检查场景、颜色、光影和构图哪里不对，模型也有了更明确的修改依据。
+
 作者后续还补充称，首版只是一个小型图形 Demo，完整玩法是继续运行后补上的；最初显示的低额度消耗，也可能是客户端更新不及时。
+
 所以真正值得复制的，不是“45 分钟做完游戏”，而是 **概念图定方向、截图做验收、性能指标卡底线** 这套闭环。
 
 ##### 9、还有人在Unreal Engine里搭曼哈顿
@@ -215,6 +221,7 @@ def scaled_dot_product_attention(Q, K, V):
 ## 4.2.6.2 面试问题：视频生成系统的核心组件如何协同工作？
 
 **难度评分：⭐⭐⭐⭐ (4/5) | 考察频率：⭐⭐⭐⭐⭐ (5/5)**
+
 组件协同的核心是传递表示、数值尺度和训练约定一致，列出模块名称还不够。主要接口见表2-6。
 表2-6 视频生成系统主要组件的输入输出与故障边界
 
@@ -227,6 +234,7 @@ def scaled_dot_product_attention(Q, K, V):
 | Video VAE Decoder 与后处理 | 像素帧、色彩范围、帧率和编码后的视频 | 分块解码或视频编码配置不当时，可能出现块边界、色差或播放异常 |
 
 Temporal Attention、3D Conv 等属于生成主干内部的时空建模结构；ControlNet、Adapter 或额外参考分支属于条件路径。把它们与 VAE、主干、采样器并列成完全独立的流水线组件，会混淆“系统阶段”和“阶段内部模块”。
+
 **接口检查要抓住三类约定**
 
 - **形状与作用域。** 核对 latent 的通道顺序、时间长度、patch 数量，以及 padding mask、条件 mask 是否覆盖了正确帧和区域。
@@ -234,6 +242,7 @@ Temporal Attention、3D Conv 等属于生成主干内部的时空建模结构；
 - **条件强度。** CFG、条件 dropout 和各控制分支的缩放方式需要与训练设定对应；条件接入成功不等于模型真正使用了条件。
 
 **定位问题时先拆组件**
+
 …（答案因过长被截断）
 
 > ⚠️ 答案较长（3089 字），此处截断，完整原文见 AIGC-Interview-Book/AI视频基础（精华版）/02_AI视频生成核心架构.md
@@ -344,6 +353,7 @@ Temporal Attention、3D Conv 等属于生成主干内部的时空建模结构；
 - 面试一问就穿帮
 
 **✅ 真实项目**：
+
 …（答案因过长被截断）
 
 > ⚠️ 答案较长（2999 字），此处截断，完整原文见 AgentGuide/README.md
@@ -358,6 +368,7 @@ Temporal Attention、3D Conv 等属于生成主干内部的时空建模结构；
 ---
 
 **3.4 代码示例（Python）**
+
 下面用 **内存版伪向量库**演示流程；生产可替换为 FAISS、Milvus、Qdrant、pgvector 等。
 
 ```Python
@@ -421,6 +432,7 @@ class SimpleLongTermMemoryStore:
 - Linux内核漏洞链，普通用户可以提权到完全控制机器
 
 AI的编码能力已经强到可以找到这些漏洞了。**这是好事也是坏事**——好事是能帮我们修bug，坏事是攻击者也能用。
+
 看到这些漏洞，说实话我后背发凉，一个27年的漏洞，500万次测试没发现，AI找到了。
 所以Anthropic做了两件事：
 
@@ -430,6 +442,7 @@ AI的编码能力已经强到可以找到这些漏洞了。**这是好事也是�
 ##### 六、GDPval-AA榜单：Opus 4.7登顶
 
 GDPval-AA是OpenAI开发的一套评估框架，测试AI在44个职业、9个行业的真实工作任务上的表现，用ELO排名。
+
 ELO排名简单说就是棋类比赛用的积分系统——赢一盘加分，输一盘减分，赢强手加得多，赢弱手加得少。两个AI模型做同一个任务，评委盲评谁做得好，赢了就加分。所以ELO排名反映的是"模型之间谁更强"，不是绝对分数，是相对实力。
 
 | 排名 | 模型 | ELO |
@@ -514,13 +527,19 @@ thinking = {"type": "adaptive"}
 ## 4.2.2.1 面试问题：为什么视频生成通常选择 latent space？它把哪些问题留给了 VAE？
 
 **难度评分：⭐⭐⭐ (3/5) | 考察频率：⭐⭐⭐⭐⭐ (5/5)**
+
 视频通常选择 latent space，是因为像素视频包含大量局部冗余。先用 VAE 压缩空间、可选地压缩时间，再让生成主干处理更短的时空网格，可以明显降低训练显存和推理成本。Latent Diffusion 已验证这种“感知压缩 + 生成建模”的分工能够在计算量与细节保真之间取得实用平衡；视频只是把这个问题扩展到了时间维度。
+
 **代价是 VAE 设定了信息上限**
+
 这是一种工程折中，不是生成模型的必要条件。像素空间模型、离散 tokenizer 和多级级联都能生成视频。Latent 路线的优势是把高成本迭代放在紧凑表示上，代价是主干只能建模 VAE 保留下来的信息：小字、人脸细节、高频纹理或短促运动一旦在编解码阶段丢失，后续扩散模型很难可靠恢复。
+
 数据流如图2-3所示。编码器把真实视频 $x_{1:T}$ 映射为 latent，生成主干在 latent 上学习分布，解码器再恢复像素视频。
 ![该图片为文档中所提及的图2-3 Video VAE流程示意图，但当前无法正常导入展示，提示需从原文档保存原图后重新上传。这张图原本用于辅助说明视频生成中，Video VAE将真实视频像素数据通过编码器映射到潜空间，再由生成主干在潜空间学习分布、最终通过解码器恢复得到像素视频的完整流程，对应文档中阐述的视频生成不直接在像素空间完成的相关技术原理。](images/KhYdbjQ6goTz2yxZpPwcm7Denjf.webp)
 图2-3 Video VAE 将像素视频压缩到 latent space 并解码回视频的流程示意图
+
 **先判断瓶颈在 VAE 还是生成主干**
+
 …（答案因过长被截断）
 
 > ⚠️ 答案较长（2844 字），此处截断，完整原文见 AIGC-Interview-Book/AI视频基础（精华版）/02_AI视频生成核心架构.md
@@ -535,6 +554,7 @@ thinking = {"type": "adaptive"}
 - 对全身动画和手势生成更友好。
 
 **面试重点：**
+
 多条件训练的难点在于条件比例和条件强度。强条件比例过高，模型可能丧失开放生成能力；弱条件比例过高，控制能力不足。
 
 ## 面试问题：StableAnimator 如何解决身份一致性？
@@ -546,6 +566,7 @@ StableAnimator 关注高质量、身份一致的人像动画。其核心思路�
 3. **推理时面部优化**：通过额外优化过程增强脸部身份和质量。
 
 **面试表达：**
+
 StableAnimator 的重点不是单纯把 ArcFace embedding 塞进模型，而是解决“ID 特征如何与视频扩散模型的 latent 分布对齐”的问题。
 
 ## 面试问题：SkyReels-A1 如何用表达感知关键点做肖像动画？
@@ -580,6 +601,7 @@ Wan-Animate 的核心思想可以概括为“整体复制”：尽可能完整�
 - Pose Retargeting：处理源角色和驱动角色体型差异。
 
 **面试要点：**
+
 角色替换比角色动画更难，因为它不仅要跟动作，还要和原视频环境、遮挡、光照、镜头运动保持一致。
 
 ---
@@ -591,14 +613,19 @@ Wan-Animate 的核心思想可以概括为“整体复制”：尽可能完整�
 ## 面试问题：自重构和交叉重构分别训练什么能力？
 
 **自重构（Self-Reconstruction）**：
+
 从同一个视频中取参考帧和目标帧：
 $$(I_{\text{ref}}^A, P_{\text{target}}^A) \rightarrow I_{\text{target}}^A$$
 它训练模型保持同一身份和同一场景下的动作迁移能力。
+
 **交叉重构（Cross-Reconstruction）**：
+
 从不同视频/不同身份中组合参考外观和目标姿态：
 $$(I_{\text{ref}}^A, P_{\text{target}}^B) \rightarrow \tilde{I}$$
 它训练模型把任意外观和任意姿态组合，提升泛化能力。
+
 **两者配合：**
+
 自重构稳定训练，交叉重构避免死记硬背。比例上通常需要从自重构为主逐渐加入交叉任务。
 …（答案因过长被截断）
 
@@ -609,6 +636,7 @@ $$(I_{\text{ref}}^A, P_{\text{target}}^B) \rightarrow \tilde{I}$$
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 2681 字
 
 DeepStack 是 Qwen3-VL 的第二大创新,它打破了传统多模态大模型单层输入视觉 tokens 的缺点,改为在 LLM 的多层中注入来自 ViT 不同层的视觉特征,实现更精细化的视觉理解。
+
 **核心设计思想:**
 
 1. **多层提取:** 从 ViT 的不同深度层提取视觉特征
@@ -616,6 +644,7 @@ DeepStack 是 Qwen3-VL 的第二大创新,它打破了传统多模态大模型�
 3. **层级对齐:** 保留从底层(low-level)到高层(high-level)的丰富视觉信息
 
 **视觉编码器端的实现:**
+
 在 `Qwen3VLVisionModel` 中,通过 `deepstack_visual_indexes` 配置指定提取特征的层:
 
 ```Python
@@ -662,6 +691,7 @@ def forward(self, hidden_states: torch.Tensor, grid_thw: torch.Tensor, **kwargs)
 ```
 
 **语言模型端的特征注入:**
+
 在 `Qwen3VLTextModel` 中,通过 `_deepstack_process` 方法将视觉特征注入到对应层:
 
 ```Python
@@ -873,6 +903,7 @@ export class QueryEngine
 - 对数学、代码、推理任务，奖励常来自规则判分或自动验证，适合组内比较。
 
 **注意：**
+
 如果一组回答奖励几乎相同，$\sigma_r$ 很小，需要加 $\epsilon$ 防止数值不稳定。
 
 ---
@@ -903,7 +934,9 @@ LoRA 分支计算量：
 $$O(r(d_{in}+d_{out}))$$
 而完整更新矩阵的计算量为：
 $$O(d_{in}d_{out})$$
+
 **面试结论：**
+
 LoRA 的高效来自低秩假设：下游任务所需权重变化 $\Delta W$ 位于低维子空间。
 
 ---
@@ -926,10 +959,13 @@ $$\hat{x}=s(q-z)$$
 对称量化通常令 zero-point 为 0：
 $$q=\text{round}\left(\frac{x}{s}\right)$$
 $$\hat{x}=sq$$
+
 **误差来源：**
+
 $$e=x-\hat{x}$$
 均匀量化中，未裁剪情况下误差通常被限制在半个量化间隔附近：
 $$|e|\le \frac{s}{2}$$
+
 **LLM 量化要点：**
 
 - per-channel 或 group-wise scale 通常比 per-tensor 更准。

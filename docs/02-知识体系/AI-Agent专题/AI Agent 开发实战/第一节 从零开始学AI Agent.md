@@ -21,7 +21,9 @@ AI Agent是一种基于大语言模型（LLM）的智能系统，它超越了简
 ## 规划（Planning）
 
 规划是Agent的"大脑"，负责将复杂目标分解为可执行的子任务。
+
 **常见规划策略：**
+
 <sheet sheet-id="G5VJZn" token="CUqlso3hqhGPGdtsqKoch9y2njg"></sheet>
 
 ```Python
@@ -44,6 +46,7 @@ def react_loop(agent, goal):
 
 记忆系统让Agent能够积累经验、保持上下文一致性。
 <callout emoji="🤜">
+
 **三层记忆架构：**
 
 - **短期记忆（Short-term）**：当前对话上下文，通常存储在提示词中
@@ -75,7 +78,9 @@ class AgentMemory:
 ### 工具调用（Tool Use）
 
 工具是Agent与外部世界交互的桥梁，极大扩展了Agent的能力边界。
+
 **常见工具类型：**
+
 <sheet sheet-id="VGIMyp" token="CUqlso3hqhGPGdtsqKoch9y2njg"></sheet>
 
 ```Python
@@ -93,6 +98,7 @@ tools = [search_web, execute_python]
 
 反思机制让Agent能够从错误中学习，持续优化执行策略。
 <callout emoji="🤜">
+
 **反思的三个层次：**
 
 1. **结果评估**：检查输出是否满足目标

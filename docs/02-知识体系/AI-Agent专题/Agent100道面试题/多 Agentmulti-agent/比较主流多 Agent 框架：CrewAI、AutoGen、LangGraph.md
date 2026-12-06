@@ -6,8 +6,11 @@
 
 三大多 Agent 框架各有侧重：
 CrewAI 以角色为核心，用 Crew（团队，自治协作）+ Flow（流程，deterministic 生产级编排）两层架构覆盖原型到生产；
+
 LangGraph 以图为核心，用节点-边-状态机实现精确的流程控制，可追踪可调试，适合复杂生产系统；
+
 AutoGen 系列（Microsoft 体系）以对话/事件驱动为核心，但现状是三个不同项目并存：AG2（ag2ai/ag2，社区 fork，AutoGen 0.2 延续）、AutoGen 0.4+（微软 2025-01 重写，actor 模型）已进入维护模式、微软新主推 Microsoft Agent Framework (MAF)（已于 2026.4 发布 1.0 GA，正式取代 AutoGen）。
+
 2026 年云厂商级新框架进一步涌入：Google ADK（Agent Development Kit，开源、原生 A2A 协议、可部署到 Vertex AI Agent Engine）、OpenAI Agents SDK（轻量级 Handoff 编排）。选择原则：需要快速上手选 CrewAI，需要精确控制选 LangGraph，需要群体对话/事件驱动选 AG2/AutoGen 0.4，需要微软最新生态选 MAF，需要 Google Cloud 一体化部署选 Google ADK。
 
 ## 详细解析
@@ -126,8 +129,8 @@ app = graph.compile()
 
 >
 
-> - AG2（社区 fork，AutoGen 0.2.x 延续）：`from autogen import ConversableAgent`  
-> - AutoGen 0.4+（微软重写，event-driven actor 模型）：`from autogen_agentchat.agents import AssistantAgent`  
+> - AG2（社区 fork，AutoGen 0.2.x 延续）：`from autogen import ConversableAgent`
+> - AutoGen 0.4+（微软重写，event-driven actor 模型）：`from autogen_agentchat.agents import AssistantAgent`
 > - MAF（Microsoft Agent Framework，微软新主推，1.0 GA 2026.4）：`from agent_framework import ChatAgent`（取代 AutoGen）
 
 >

@@ -125,6 +125,7 @@ javascript
 ### 从 Diff 到 Artifact：产出模式的根本变化
 
 同步 Agent 时代，AI 的产出主要是代码 diff——开发者需要逐行审查每一处变更，在脑中重建完整上下文。Cloud Agent 时代，产出变成了丰富的 artifact：
+
 <sheet sheet-id="pVdY0w" token="WEOss6IjZh3aLctOeZLc9PoJnEb"></sheet>
 这个转变带来了一个关键优势：**并行审查成为可能**。当 5 个 Agent 同时完成任务时，开发者可以先看每个 Agent 的演示视频和截图，快速判断方向是否正确，然后再深入审查值得关注的 PR 代码细节。
 
@@ -193,6 +194,7 @@ TRAE（The Responsive Coding Agent）采取了不同的路径。它的定位是"
 - **SOLO 模式**：AI 自主驱动整个开发流程，从需求理解到代码交付
 
 SOLO Coder 的独特之处在于其**多 Agent 架构**——不是单个 Agent 串行执行，而是多个专业化 Agent 并行协作：一个负责架构设计，一个负责代码实现，一个负责测试编写，一个负责代码审查。
+
 关于 [AI Agent](https://qubittool.com/zh/glossary/ai-agent) 的更多基础概念和架构设计，可以参考我们的深度指南：[《如何构建 AI Agent？架构设计与代码实战指南》](https://qubittool.com/zh/blog/ai-agent-development-complete-guide)。
 
 ### GitHub Agentic Workflows
@@ -222,6 +224,7 @@ markdown
 ```
 
 这种 [Agentic Workflow](https://qubittool.com/zh/glossary/agentic-workflow) 的意义在于：Agent 不再是开发者手动触发的一次性工具，而是持续运行在仓库中的"数字员工"——自动处理 Issue 分类、PR 审查、CI 失败分析、依赖维护等日常工作。
+
 关于 LLM 在 CI/CD 中的实际集成方案，推荐阅读：[《LLM 驱动的 CI/CD：自动化代码审查实战》](https://qubittool.com/zh/blog/llm-ci-cd-automated-code-review)。
 
 ## 自驱动代码库：从愿景到路线图
@@ -231,10 +234,15 @@ markdown
 ### 三阶段演进路径
 
 **阶段一：建立 Agent 原语（Primitives）**
+
 在代码库中引入基础的 Cloud Agent 能力——自动化测试、自动代码审查、自动依赖更新。这是"L2 辅助驾驶"，Agent 处理特定的、定义明确的任务。
+
 **阶段二：发现系统瓶颈**
+
 随着 Agent 承担更多任务，系统中的瓶颈开始浮现：不充分的测试覆盖率、不清晰的需求文档、缺失的 [Context Engineering（上下文工程）](https://qubittool.com/zh/glossary/context-engineering) 实践。这个阶段的核心工作是优化"Agent 的工作环境"。
+
 **阶段三：规模化软件工厂**
+
 多个 Agent 并行运行，每个 Agent 专注于不同的职责。开发者从 **in-the-loop**（深度参与每个步骤）转变为 **on-the-loop**（监督和指导整体方向）。
 ![图片展示了自驱动代码库的实践流程。分为三个阶段：阶段一为Agent原语，包含自动化测试、自动代码审查、依赖更新；阶段二为策略优化，有测试覆盖率提升、文档规范化、Context Engineering；阶段三为软件工厂，包括Agent Pool、多Agent并行及Human on-the-loop，进行监管与方向指导。该图与上下文紧密相关，直观呈现了自驱动代码库从愿景到路线图的实践步骤。](images/AHlFbk50yoqPAHxkRZtcrjOwnme.webp)
 
@@ -270,6 +278,7 @@ Cloud Agent 时代对开发者的影响远超工具层面——它正在重新�
 ## 同步 Agent vs Cloud Agent：全面对比
 
 为了帮助团队评估是否以及如何迁移到 Cloud Agent 工作流，以下是两种模式的系统性对比：
+
 <sheet sheet-id="7VlJP9" token="WEOss6IjZh3aLctOeZLc9PoJnEb"></sheet>
 两种模式不是替代关系，而是互补关系。同步 Agent 适合快速的探索性编码和小范围修改，Cloud Agent 适合可以明确定义的中大型任务。Vibe Coding（氛围编程）的理念可以同时应用于两种模式——关于如何高效地与 AI 协作编程，推荐阅读：[《Vibe Coding 实战：AI 编程的艺术与科学》](https://qubittool.com/zh/blog/vibe-coding-complete-guide)。
 

@@ -7,6 +7,7 @@ callout img p ol p blockquote img
 ## **一、先搞懂：AI Agent到底是什么？**
 
 **AI Agent就是给这个天才装上了手脚、眼睛和记忆。**
+
 <callout emoji="🔔">
 
 - 手脚 = 工具调用（查API、跑代码、操作浏览器）
@@ -42,6 +43,7 @@ callout img p ol p blockquote img
 ### **什么是ReAct？**
 
 ReAct = Reasoning + Acting，翻译过来就是"边想边做"。
+
 这是目前几乎所有主流Agent框架的底层逻辑。它的核心思想极其简单：**不要想完再做，也不要做了再想，而是想一步、做一步、看看结果、再想下一步。**
 就像你做饭：
 <callout emoji="💡">
@@ -63,12 +65,15 @@ ReAct = Reasoning + Acting，翻译过来就是"边想边做"。
 
 假设你让Agent"帮我查一下今天A股涨幅前五的股票，并分析原因"：
 <callout emoji="✅">
+
 **第1轮**
+
 Thought：我需要先获取今天A股实时行情数据
 Action：调用股票行情API，获取今日涨幅排名
 Observation：涨幅前五：XX科技(+10%)、XX医药(+9.8%)、XX新能源(+8.5%)...
 </callout>
 <callout emoji="✅">
+
 **第2轮**
 
 - Thought：需要查一下XX科技为什么涨这么多，可能是财报或政策利好
@@ -77,6 +82,7 @@ Observation：涨幅前五：XX科技(+10%)、XX医药(+9.8%)、XX新能源(+8.5
 
 </callout>
 <callout emoji="✅">
+
 **第3轮**
 
 - Thought：已有足够信息，可以生成分析报告了
@@ -319,6 +325,7 @@ System Prompt是Agent的"岗位说明书"。好的Prompt应该包含：
 ### **坑5：忽视安全边界**
 
 症状：Agent获得了不该有的权限，比如直接操作生产数据库、删除文件、发送外部邮件。
+
 解法：最小权限原则。Agent的工具集要经过严格审核，关键操作必须有人工确认环节（Human-in-the-loop）。
 
 ## **九、未来展望：Agent会走向何方？**

@@ -140,6 +140,7 @@ python scripts/task.py status --specs specs/V0.1-auth
 ### hooks/protect-tests.sh
 
 修复期间（`VC_FIXING=1`）拦截对 `tests/` 与 `eval/` 的写入。
+
 **用权限强制，不靠提示词。**
 
 ### ci/spec-drift.sh

@@ -2,8 +2,8 @@
 
 # Agent工程化 · 题库
 
-> 本文件 **10 题**｜多来源命中 0 题｜有成型答案 10 题。  
-> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。  
+> 本文件 **10 题**｜多来源命中 0 题｜有成型答案 10 题。
+> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。
 > 全库题目导航见 题库总览，按主题整理的知识点见各主题目录下的 `知识点/`。
 
 ## 1. 我怎么用 Harness 管住这些 Agent，让它们可控、可评估、可追踪、可降级。
@@ -17,7 +17,9 @@
 先解释概念。
 Harness 这个词，直译有"挽具、束具、约束装置"的意思。
 放在 Agent 系统里，可以理解为：
+
 **Harness 是把模型、Agent、工具、状态、记忆、评估、预算、安全统一收束起来的运行时框架。**
+
 它不是一个单纯的 Prompt。
 Prompt 解决的是：怎么让模型理解任务。
 Harness 解决的是：怎么让模型可靠地完成任务。
@@ -42,7 +44,9 @@ Prompt 是台词。
 Agent 是演员。
 Tool 是道具。
 Model 是大脑。
+
 **Harness 是导演、调度台、安全规章、监控系统和预算中心。**
+
 没有 Harness，Agent 再多也只是即兴表演。
 有了 Harness，Agent 才可能稳定地做生产任务。
 ![图片展示了生产级Multi-Agent Harness总体架构。用户任务经Orchestrator处理后，进入Agent Pool，再由Planner、Worker、Reviewer等组成，最终产生可追踪结果。Orchestrator涉及生命周期、路由、失败处理等。Agent Pool包含Planner、Worker、Reviewer。下方有Tool Registry、State & Memory、Budget Manager、Eval & Trace等组件，分别负责Schema/RBAC/审计、任务状态/会话/长期记忆、Token/模型路由/熔断、轨迹评估/回归/星盘。该图与上下文结合，直观呈现Harness在Agent工程化中的作用。](images/P8GlbhsCBokogBx9htxcZsLHn2e.webp)
@@ -69,9 +73,13 @@ Model 是大脑。
 - 用户问"为什么这么回答"，你能不能还原过程？
 
 这些问题都指向同一个核心：
+
 **Multi-Agent 系统里，决策权到底在 Agent 手里，还是在 Harness 手里。**
+
 生产级原则只有一句：
+
 **Agent 负责局部智能，Harness 负责全局控制。**
+
 如果你把调度、权限、预算、重试、终止都交给模型自己决定。
 那系统就很容易变成：
 
@@ -107,12 +115,15 @@ Multi-Agent 最常见的失败模式，不是 Agent 不够聪明。
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 5464 字
 
 OpenClaw 的 Gateway 架构承担多通道连接、会话路由、控制与事件分发等职责；Agent Runtime 负责一次运行中的上下文、模型决策、工具执行和状态推进。两层可以在同一进程或部署单元中协作，逻辑分层不等于必须拆成两个独立服务。
+
 Gateway 根据通道、账号、用户及会话等标识将消息交给对应运行实例，接收并转发进度、结果和控制事件；Runtime 不应依赖每种聊天平台的消息格式。这样可以更换入口或模型执行实现，而不重写全部路由逻辑。
+
 要明确认证与配对、会话隔离、重连、重复消息处理和副作用幂等的归属。Gateway 收到请求只说明入口接收成功，不能替代 Runtime 完成及业务回执。具体默认通道、传输和运行后端依官方版本及配置判断。
 
 ## 面试问题：Provider、Model、Agent Runtime、Channel 如何解耦？
 
 **难度评分：⭐⭐⭐ (3/5) | 考察频率：⭐⭐⭐⭐ (4/5)**
+
 这四个概念经常被混在一起，但工程上必须拆开：
 
 | 概念 | 含义 | 例子 |
@@ -144,6 +155,7 @@ Gateway 根据通道、账号、用户及会话等标识将消息交给对应运
 ## 面试问题：多通道 Agent 如何做会话路由和用户隔离？
 
 **难度评分：⭐⭐⭐ (3/5) | 考察频率：⭐⭐⭐⭐ (4/5)**
+
 多通道 Agent 会同时面对私聊、群聊、工作区、Webhook、定时任务、IDE、CLI 等来源。核心问题是：同一条消息应该进入哪个 session，以及哪些上下文绝不能互相看到。
 常见路由维度：
 
@@ -254,7 +266,9 @@ while True:
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 4005 字
 
 保存的不只是聊天记录，还包括任务目标、当前状态、计划版本、已完成节点、待执行动作、审批信息、工具回执、幂等键和必要的模型/提示词版本。恢复时先确认真实业务状态，再决定继续、重试或转入核对。
+
 持久化工作流可在节点或可恢复步骤边界写 checkpoint，事件日志记录前后变化。LangGraph 等框架的恢复可能从节点或任务边界重新执行；尤其 `interrupt` 所在节点恢复时可能重跑前面的代码，因此暂停之前的副作用必须幂等或单独封装。
+
 最危险的窗口是“业务已提交，但本地尚未记录成功”。进程重启后应通过幂等键查询服务端结果，不能盲目再提交，也不能仅凭本地状态判断失败。取消、补偿、文件回滚与数据库回滚作用范围不同；跨系统通常需要对账或 Saga 式补偿，不能泛称为 exactly-once。
 **恢复协议必须覆盖最危险的三个时刻。** 调用前崩溃，恢复后可能尚未发生业务效果；调用中断连，结果处于未知；业务成功后、checkpoint 写入前崩溃，本地看似未完成，外部却可能已经完成。三种情况不能统一处理成“再执行一次”。
 
@@ -270,15 +284,21 @@ while True:
 ## 面试问题：Workflow 和 Agent Runtime 是什么关系？
 
 **难度评分：⭐⭐⭐ (3/5) | 考察频率：⭐⭐⭐⭐ (4/5)**
+
 Workflow 描述节点、依赖、条件和状态转移；Agent Runtime 提供一次运行所需的模型、工具、权限、上下文和预算管理。工作流引擎可能已经包含部分运行时能力，两者是职责划分，不必强行部署成两个服务。
+
 一种组合是 Workflow 固定预约的确认与提交顺序，Agent 节点处理自然语言收集和例外解释。另一种是 Runtime 驱动动态任务，并调用某个确定性工作流完成稳定子流程。关键是明确谁持有权威任务状态、谁负责重试和取消。
+
 若两层都重试写操作，单次超时可能变成多次预约。应统一 run 标识、幂等键、终止状态和事件语义，并区分节点失败与业务拒绝。编排框架能够恢复状态，不代表外部服务的事务也随之恢复。
 
 ## 面试问题：LangGraph 的 State、Node、Edge 分别是什么？怎么配合完成流程编排？
 
 **难度评分：⭐⭐⭐ (3/5) | 考察频率：⭐⭐⭐⭐ (4/5)**
+
 LangGraph 的 State 表达运行过程中各节点共享的数据契约；Node 是处理状态并返回更新的函数；Edge 决定下一步转移，可为固定边或根据状态选择的条件边。图由入口开始，沿可用路径执行，直到结束或暂停。
+
 例如 State 保存消息、意图、槽位、确认状态和工具结果；意图节点输出分类；条件边把请求分到知识检索或预约子图；预约子图在字段完整且确认有效时进入提交。并行节点修改同一字段时，应定义合适的 reducer，不能默认并发写会安全合并。
+
 持久化需要配置 checkpointer 和稳定的线程标识；暂停恢复还要按框架契约提供恢复输入。Node 应将可重放计算与业务副作用分开，用户身份由可信入口注入。State 不是把所有工具原始输出无限追加的大字典，应保留必要值与大对象引用。
 …（答案因过长被截断）
 
@@ -434,7 +454,9 @@ class CircuitBreaker:
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 2881 字
 
 Agent Runtime 是运行一次 Agent 任务的执行核心，管理输入、会话与 run 状态、上下文构造、模型调用、工具分派、超时重试、取消恢复、预算和事件输出。模型决定候选行动，Runtime 决定如何受控地推进这些行动。
+
 Agent Builder 提供任务配置和流程定义；AgentOS 通常指覆盖入口、文件环境、会话及长期运行能力的更大系统；AgentOps 负责评估、监控、发布与事故治理。这些名称没有唯一标准，但职责边界必须在具体架构中说清楚。
+
 Runtime 宜记录 `running、waiting_tool、waiting_confirmation、completed、failed、cancelled` 等明确状态，给每个 run 建立可追踪标识。并发、断线、进程崩溃和工具副作用不能靠追加一句提示词处理，应由状态存储、执行器和业务接口共同约束。
 ![图片展示了文档中关于Agent Runtime核心职责的图示内容。图中呈现了一次任务的逻辑控制环，包含反馈、具体部署、状态与结果核验等环节。反馈可触发继续执行、澄清或结束，具体部署可合并模块但不能省略状态与结果核验。该图与上下文紧密相关，直观呈现了文档中提到的Agent Runtime宜记录明确状态、建立可追踪标识、约束并发等核心职责。](images/QyrUbPiPaoVGpvxIFpwcK5ZknsS.webp)
 图 1：一次任务的逻辑控制环。反馈可以触发继续执行、澄清或结束；具体部署可以合并模块，但不能省略状态与结果核验。
@@ -446,6 +468,7 @@ Runtime 宜记录 `running、waiting_tool、waiting_confirmation、completed、f
 ## 面试问题：企业 Agent 平台怎样组织控制面与执行面？
 
 **难度评分：⭐⭐⭐⭐ (4/5) | 考察频率：⭐⭐⭐⭐ (4/5)**
+
 企业级 Agent 平台通常包括：
 
 1. **Agent Builder**
@@ -473,6 +496,7 @@ Runtime 宜记录 `running、waiting_tool、waiting_confirmation、completed、f
 ## 面试问题：Agent Builder 应该提供哪些能力？
 
 **难度评分：⭐⭐⭐ (3/5) | 考察频率：⭐⭐⭐⭐ (4/5)**
+
 Agent Builder 是给开发者、业务专家或运营人员构建 Agent 的界面或工具。
 核心能力：
 
@@ -549,7 +573,7 @@ def interpret_results(reports):
 
 ## 9. 一次 Agent 请求的完整执行链路是什么
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 2363 字  
+> 被问 **1** 次｜来源：zero2Agent｜答案 2363 字
 > 来源：[字节跳动 Agent 后端开发业务终面](https://www.nowcoder.com/feed/main/detail/1dd33c4b7bda453a82f7d645bde7f3ff) / [阿里控股 Agent Infra 二面](https://www.nowcoder.com/feed/main/detail/627844d5923149b6ac46a631b2b41d5a) / Agent Runtime 完整管线设计高频题【字节火山引擎 Managed Agent 一面同题】【阿里 Agent Infra 一面题库同题】【[深信服Agent开发实习生一面二面，长时间被吊着，最终被横向掉了](https://www.nowcoder.com/feed/main/detail/14b2c379ae434062a009aefea9fc5df9)追问：处理流程可以讲一下吗？整体链路是怎样的？】【[百度Agent一面](https://www.nowcoder.com/feed/main/detail/72858aade19d443facc870fea8bb134f)追问：如果问某上市公司去年毛利率下降，Agent 收到 Prompt 后的完整流程是什么？】；本轮追问：一个用户请求进入系统后，Skill 的完整诊断流程是什么？（[本轮追问](https://www.nowcoder.com/discuss/926528416512315392)）；[本轮来源](https://www.nowcoder.com/discuss/927597050630270976)；本轮追问：介绍一下 AI 问数平台的整体架构和链路。（[本轮追问](https://www.nowcoder.com/feed/main/detail/14fe3975c0464b02bb58b24be1b63a21)）；[本轮来源](https://www.nowcoder.com/feed/main/detail/77660a0c109d42f89001980a8f94c1a6)；本轮追问：工具执行器这块能不能再展开讲一下？（[本轮追问](https://www.nowcoder.com/feed/main/detail/bb8c28105f364770b57ff5eb5649cc60)）；本轮追问：从用户上传视频到最终拿到分析结果，完整链路是什么？（[本轮追问](https://www.nowcoder.com/feed/main/detail/ed25d2f60ddc4436b0139a7c52e62a61)）；本轮追问：DeepAgents 的结构是怎么样的？它的主流程和核心部分是什么？（[本轮追问](https://www.nowcoder.com/feed/main/detail/fbd28b541e1b4f498a58e84efb7314cf)）；[淘天AI应用开发二面](https://www.nowcoder.com/feed/main/detail/d5d1f688dae5496abbce783aa28d6731)；[阿里云一面](https://www.nowcoder.com/feed/main/detail/ceade00d742046d0bef6bee7fe7a7aad)；[虾皮agent开发一面](https://www.nowcoder.com/feed/main/detail/4d4b1c6d952942cea43417678fe5ea53)；[美团一面全栈开发日常实习面经](https://www.nowcoder.com/feed/main/detail/95e9fc44397d4118ba3946ef0d33b6da)；[美团Agent一面凉经](https://www.nowcoder.com/feed/main/detail/18fa4134edb14e8c901787ee5cd33ace)；[虾皮秋招 研发工程师](https://www.nowcoder.com/feed/main/detail/dcb2bf1c6b7c4b6a9f4c095ba9329bce)
 
 …（答案因过长被截断）
@@ -558,11 +582,12 @@ def interpret_results(reports):
 
 ## 10. 为什么需要 Checkpoint，恢复时从哪里继续
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 2127 字  
+> 被问 **1** 次｜来源：zero2Agent｜答案 2127 字
 > 来源：长任务恢复与状态管理高频题 / [字节数据平台 Agent 一面](https://www.nowcoder.com/feed/main/detail/f5f840632a19417b91b8987762427a6a) / [MINISO Agent 开发实习一面](https://www.nowcoder.com/feed/main/detail/f844a4ac20be44bc9b3f756bd0ebb84c) / [哔哩哔哩秋招一面](https://www.nowcoder.com/feed/main/detail/87eadf9db3b14bb6912064ee79267c30)【阿里 Agent Infra 一面题库同题：状态管理、Checkpoint 与保存时机】【[拼多多 - Agent 开发岗（工程化 + 数据库）](https://www.nowcoder.com/discuss/926273867092430848)追问：断点恢复（服务重启后加载未完成状态）？】【[深圳tuitti视界之外实习一面](https://www.nowcoder.com/feed/main/detail/9b1329caf4b64389a0ab666585bda045)追问：这时候你是怎样恢复图的运行状态的？】；本轮追问：视频级 Checkpoint 和目标级 Checkpoint 为什么要分开？（[本轮追问](https://www.nowcoder.com/feed/main/detail/ed25d2f60ddc4436b0139a7c52e62a61)）；[恒生电子技术岗ai面](https://www.nowcoder.com/feed/main/detail/49a60657cf63400897542e731c3feae4)；[快手大模型agent研发一面](https://www.nowcoder.com/discuss/932315325276618752)；本轮追问：为什么需要用户授权？中断以后怎样继续任务，保存了哪些状态？Agent 自己有没有记录执行状态？（[度小满 AI 全栈二面](https://www.nowcoder.com/discuss/931952631340077056)）；本轮追问：编码项目的正式文件如何保存？实例销毁后怎样继续使用？（[9.15科大讯飞AI应用一面](https://www.nowcoder.com/feed/main/detail/aece93373f9c47ea95c831aef6471886)）；[快手二面](https://www.nowcoder.com/feed/main/detail/2e044b336930429a9667909a27026382)；[0924恒生电子｜AI 应用开发工程师 ｜AI面](https://www.nowcoder.com/feed/main/detail/5e0a75e9cf4941a9861b1948fb7f4e60)
 
 **新手答**：“每一步保存消息，Pod 挂了以后读取最后一条继续执行。”
 **高手答**：
+
 我会区分三类持久化数据：
 
 | 数据 | 作用 | 典型内容 |
@@ -572,6 +597,7 @@ def interpret_results(reports):
 | 副作用记录 | 去重和对账 | `execution_id`、下游请求 ID、结果摘要 |
 
 Checkpoint 应围绕一致性边界保存，而不是机械地“每轮保存一次”。模型已经产生 Tool Call、工具即将分发、工具结果提交、进入人工等待，都是重要边界。
+
 恢复时先取得 Run 的新 lease，加载最近 Checkpoint，再重放后续事件，最后检查未决 Tool Call。只有状态明确为未执行且重试安全时才继续；如果外部操作可能成功但结果未落库，应进入 `UNKNOWN`，通过下游幂等查询或对账确认，不能直接重放。
 …（答案因过长被截断）
 

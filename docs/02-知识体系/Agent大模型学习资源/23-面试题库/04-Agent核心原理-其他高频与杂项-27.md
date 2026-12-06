@@ -2,8 +2,8 @@
 
 # Agent核心原理 · 题库（其他高频与杂项）
 
-> 本文件 **150 题**｜多来源命中 0 题｜有成型答案 1 题。  
-> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。  
+> 本文件 **150 题**｜多来源命中 0 题｜有成型答案 1 题。
+> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。
 > 全库题目导航见 题库总览，按主题整理的知识点见各主题目录下的 `知识点/`。
 
 ## 1. 为什么 build() 接收 configpath
@@ -35,7 +35,9 @@ await meta_knowledge_service.build(config_path)
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 199 字
 
 **回答：**
+
 说明自己适应的工作方式和可接受的交付安排，例如目标明确、优先级透明、阶段性评审和及时反馈。可以接受必要的集中交付，但希望通过计划、自动化和风险沟通避免长期无效返工。
+
 同时了解团队日常排期、值班与上线节奏，判断是否匹配。不要用‘任何节奏都能接受’代替真实约束，也不要在没有了解团队情况时下判断。
 
 > 出处：`AIGC-Interview-Book/大厂高频面试题（实时更新）/京东高频面试题.md`
@@ -60,7 +62,9 @@ await meta_knowledge_service.build(config_path)
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 197 字
 
 **回答：**
+
 随机森林对多棵决策树做 bootstrap 抽样，并在每个节点随机抽取部分特征，再通过分类投票或回归平均降低方差。树之间的随机性降低相关性，集成后通常比单树更稳健。
+
 关键超参包括树数、最大深度、叶节点最小样本和特征采样比例；要用 OOB 误差或交叉验证评估，并注意类别不平衡、特征泄漏和解释性边界。
 
 > 出处：`AIGC-Interview-Book/大厂高频面试题（实时更新）/京东高频面试题.md`
@@ -210,7 +214,7 @@ EAST（Efficient and Accurate Scene Text）是一种用于文本检测的神经�
 
 ## 14. 面试时怎么用
 
-> 被问 **1** 次｜来源：AgentGuide｜答案 189 字  
+> 被问 **1** 次｜来源：AgentGuide｜答案 189 字
 > "AgenticRAGTracer 的数据构建方法对我启发很大。它的核心思想是：一条高质量的多跳推理数据不是拼出来的，而是从原子事实经过严格验证逐跳构建出来的。每一步都有专门的过滤——不给文档答不出、给文档必须能答出、去掉任何一个文档就必须答不出。这种'逐级验证'的思路，和我在 GoAfar 里做对抗性干扰项的思路是共通的——数据不是在生成阶段决定的，是在验证阶段决定的。"
 
 ---
@@ -368,8 +372,8 @@ $t$ 小时（低噪声）：只需要去除少量噪声，优化图像的细节�
 
 ## 24. 你的 Agent 用什么执行模型
 
-> 被问 **1** 次｜来源：zero2Agent｜答案 187 字  
-> 源码级回答：EventStream 模式。Agent Loop 是一个 AsyncGenerator，流式发射结构化生命周期事件（agent_start → turn_start → message_update → tool_execution_start/end → turn_end → agent_end）。上层 UI 消费这个 EventStream 做渲染，实现了 Agent 逻辑和 UI 的完全解耦。  
+> 被问 **1** 次｜来源：zero2Agent｜答案 187 字
+> 源码级回答：EventStream 模式。Agent Loop 是一个 AsyncGenerator，流式发射结构化生命周期事件（agent_start → turn_start → message_update → tool_execution_start/end → turn_end → agent_end）。上层 UI 消费这个 EventStream 做渲染，实现了 Agent 逻辑和 UI 的完全解耦。
 > 出处：`zero2Agent/learn-openclaw/09-interview/index.md`
 
 ## 25. 这条 Agent 路线要走多久
@@ -377,6 +381,7 @@ $t$ 小时（低噪声）：只需要去除少量噪声，优化图像的细节�
 > 被问 **1** 次｜来源：llm-master｜答案 186 字
 
 如果前面 Prompt 和 Function Calling 的底子已经打好，**Agent 这一段大概两到三周能走完一遍**，再配一个能自己干活的小项目（比如一个会查资料、会调工具、能自己规划步骤的小助手），就足以应付大部分 Agent 开发岗的面试。
+
 记住顺序：**先认知 → 再设计模式 → 再工具 → 再兜底 → 再记忆评估。** 别一上来就堆框架、抄 Demo，那样学完只会用，一问原理和兜底就露馅。
 
 > 出处：`llm-master/docs/llm/app/agent_learning_roadmap.md`
@@ -475,7 +480,9 @@ scripts
 > 被问 **1** 次｜来源：ai-agents-from-zero｜答案 184 字
 
 `TypedDict` 来自 Python 标准库 `typing`，它的作用是：描述一个字典应该有哪些键、每个键是什么类型。它更像是一张**结构说明书**。
+
 对 LangChain 来说，这张说明书很有用，因为它可以据此引导模型输出固定结构，再解析成 Python 字典。
+
 但要特别注意：**TypedDict 不负责真正的运行时校验。**也就是说，它更偏“说明结构”，不是“强制验证”。
 
 > 出处：`ai-agents-from-zero/14-输出解析器.md`
@@ -497,6 +504,7 @@ scripts
 
 BERT（Bidirectional Encoder Representations from Transformers）是**一种基于Transformer模型的预训练语言模型。** 其结构由多层
 Transformer编码器组成，其中每层包含多头自注意力机制和前馈神经网络。**BERT还采用了双向训练策略，使得模型能够在不同层次、**
+
 **不同粒度下理解输入序列中的上下文信息。**
 
 > 出处：`AIGC-Interview-Book/大厂高频面试题（实时更新）/华为高频面试题.md`
@@ -509,7 +517,7 @@ Transformer编码器组成，其中每层包含多头自注意力机制和前馈
 **MORPHEUS 的方案**：不是删除，而是把过期记忆 REPEL——从 active retrieval 中退出，但保留在 archival index 中。
 面试话术：
 
-> “过期信息的最优处理不是删除，而是 retrieval-state routing——让它在当前查询中不被召回，但在历史审计中仍然可被查询。”  
+> “过期信息的最优处理不是删除，而是 retrieval-state routing——让它在当前查询中不被召回，但在历史审计中仍然可被查询。”
 > 出处：`AgentGuide/docs/04-interview/18-agent-interview-playbooks/agent-memory-playbook.md`
 
 ## 34. 为什么要先查助手列表
@@ -573,7 +581,7 @@ chat_name = "电商行业助手"
 
 ## 37. LSTM的结构画一下，各个门的作用
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 177 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 177 字
 > 回答思路：
 
 - 遗忘门：决定丢弃什么信息 ft = σ(Wf·[ht-1, xt] + bf)
@@ -590,6 +598,7 @@ chat_name = "电商行业助手"
 
 不要。
 父级扩展是一个预算决策，不是固定动作。一个函数只有 30 行，可以返回整个函数；一个类有 3000 行，就只补签名、字段、目标方法和直接依赖。一个章节只有两页，可以返回完整章节；一个章节几十页，就补标题路径和相邻条款。
+
 可以设置三个门槛：父块最大 Token、允许扩展的层级、相邻节点数量。超过预算时，优先保留定义、约束、输入输出和直接依赖，不要粗暴截断末尾。
 
 > 出处：`llm-master/docs/llm/app/long_document_code_retrieval.md`
@@ -629,6 +638,7 @@ C扛水
 ```
 
 现在，他们每天晚上都会与他人分享自己拥有的东西，并从他人那里获得自己没有的东西，早上收拾好分配给他们的装备，继续上路。这就是Sharded DDP/ZeRO DP。
+
 将这种策略与简单的策略进行比较，简单的策略是每个人都必须携带自己的帐篷、零食和水，这会低效得多。
 
 > 出处：`LLMForEverybody/01-第一章-预训练/大模型训练框架（二）FSDP.md`
@@ -646,7 +656,7 @@ PD分离（Prefill-Decode Disaggregation）将推理服务的Prefill和Decode解
 
 ## 43. Multi-Head Attention有什么问题？有什么改进方案
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 174 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 174 字
 > 回答思路：
 
 - 问题：计算量大（头数×注意力计算）、KV Cache显存占用大
@@ -667,7 +677,7 @@ PD分离（Prefill-Decode Disaggregation）将推理服务的Prefill和Decode解
 
 ## 45. 混合精度训练（FP16/BF16/FP8）的优缺点
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 173 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 173 字
 > 回答思路：
 
 - FP16：范围小（±65504）容易溢出，需要loss scaling
@@ -691,7 +701,9 @@ PD分离（Prefill-Decode Disaggregation）将推理服务的Prefill和Decode解
 4. 翻译内容（英文版）
 
 **贡献流程**：
+
 详见 CONTRIBUTING.md
+
 **贡献者权益**：
 
 - ✅ 名字出现在贡献者列表
@@ -754,7 +766,7 @@ PD分离（Prefill-Decode Disaggregation）将推理服务的Prefill和Decode解
 
 面试话术：
 
-> “矛盾信息的问题不在于存不下来，而在于检索时能不能意识到‘这里有矛盾’。”  
+> “矛盾信息的问题不在于存不下来，而在于检索时能不能意识到‘这里有矛盾’。”
 > 出处：`AgentGuide/docs/04-interview/18-agent-interview-playbooks/agent-memory-playbook.md`
 
 ## 50. 你好，想问一下本科毕业的话找这方面的工作形势怎么样？有必要读研吗
@@ -788,7 +800,9 @@ AUC越大，自然排序能力越好，即分类器将越多的正例排在负�
 - 成本敏感的 Agent 原型验证
 
 这些任务有一个共同点：
+
 **可以验证，失败成本相对可控。**
+
 比如生成测试，跑不过就退回来。
 比如代码审查，人工可以抽检。
 比如日志归纳，能和原始日志对照。
@@ -848,7 +862,7 @@ Python 是 AI 生态的主流语言，Go 有什么理由？
 
 ## 57. BERT中[CLS] token的作用？Attention中的mask有什么用
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 168 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 168 字
 > 回答思路：
 
 - [CLS]：在序列开头的特殊token，经过所有层attention后聚合了全局信息，用于分类任务
@@ -916,6 +930,7 @@ Python 是 AI 生态的主流语言，Go 有什么理由？
 > 被问 **1** 次｜来源：agent-interview-hub｜答案 166 字
 
 **参考答案：**
+
 思路：**让世界适应 AI**（结构化接口）而非让 AI 适应世界（视觉识别 UI）
 
 1. 通过 API 接口完成发帖，而不是模拟 UI 操作
@@ -969,7 +984,7 @@ Python 是 AI 生态的主流语言，Go 有什么理由？
 
 ## 65. Batch Normalization的公式和作用
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 164 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 164 字
 > 回答思路：
 
 - 对每个mini-batch在特征维度上做归一化：x̂ = (x - μ_B) / √(σ²\_B + ε)，然后y = γx̂ + β
@@ -1094,6 +1109,7 @@ Python 是 AI 生态的主流语言，Go 有什么理由？
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 161 字
 
 dockerfile 是一种用于定义和构建 docker 镜像的文本文件。它包含一系列的指令和参数，用于描述镜像的构建过程，包括基础映像、软件包安装、文件拷贝、环境变量设置等。
+
 通过编写 dockerfile，可以将应用程序、环境和依赖项打包成一个独立的容器镜像，使其可以在不同的环境和平台上运行，实现应用程序的可移植性和可扩展性。
 
 > 出处：`AIGC-Interview-Book/计算机基础/计算机工程基础高频知识点.md`
@@ -1117,7 +1133,7 @@ dockerfile 是一种用于定义和构建 docker 镜像的文本文件。它包�
 
 一个合格回答：
 
-> Agent 是把 LLM 放进一个有状态、有工具、有反馈、有约束的执行循环中。它和普通 chatbot 的区别在于会对环境采取动作，并根据观察结果调整下一步。工程上我会重点设计 tool schema、context builder、loop controller、权限边界、trace 和 eval，而不是只写 prompt。  
+> Agent 是把 LLM 放进一个有状态、有工具、有反馈、有约束的执行循环中。它和普通 chatbot 的区别在于会对环境采取动作，并根据观察结果调整下一步。工程上我会重点设计 tool schema、context builder、loop controller、权限边界、trace 和 eval，而不是只写 prompt。
 > 出处：`AgentGuide/docs/01-theory/01-what-is-agent.md`
 
 ## 76. 为什么不只学习真实标签
@@ -1141,13 +1157,14 @@ dockerfile 是一种用于定义和构建 docker 镜像的文本文件。它包�
 > 被问 **1** 次｜来源：zero2Agent｜答案 158 字
 
 Cordis 插件可以是函数、对象或类。形态不是关键，关键是插件通过 Context 提供服务、注册监听器或产生受托管副作用。它不需要知道完整系统长什么样，也不应该靠直接导入另一个插件的实例协作。
+
 这使插件成为运行时组合单元，而不只是一个工具目录。模型适配器、工具注册表、会话日志和 Agent Loop 在组合层面没有特权差异。
 
 > 出处：`zero2Agent/learn-deepseek-harness/02-cordis-plugin-kernel/index.md`
 
 ## 78. FlashAttention的原理
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 157 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 157 字
 > 回答思路：
 
 - 核心思想：利用GPU内存层次结构（HBM vs SRAM）
@@ -1186,7 +1203,7 @@ Nucleus 采样常用于生成式语言模型中，如 GPT-3、GPT-4 等，它可
 
 ## 81. 面试时怎么用
 
-> 被问 **1** 次｜来源：AgentGuide｜答案 155 字  
+> 被问 **1** 次｜来源：AgentGuide｜答案 155 字
 > "通义 DeepResearch 的核心证明了一件事：深度研究能力不是靠给通用 LLM 加一个搜索工具就能获得的，而是需要通过 Agentic 中训练和后训练，让模型自己学会'什么时候搜、搜什么、搜到多少算够、搜到的信息怎么整合'。这和我在 GoAfar 里的经验是一致的——搜索不是能力原语，而是需要被训练的行为。"
 
 ---
@@ -1229,7 +1246,7 @@ TensorRT低精度推理的主要目标是提升性能和降低资源占用。
 
 ## 84. 数据分析能力 - 如果Agent上线后用户满意度下降了5%，你怎么排查
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 153 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 153 字
 > 回答思路：
 
 1. 分维度分析：哪类问题满意度下降最多？
@@ -1251,6 +1268,7 @@ TensorRT低精度推理的主要目标是提升性能和降低资源占用。
 > 被问 **1** 次｜来源：ai-agents-from-zero｜答案 153 字
 
 HTTP 接口负责“发起动作”，WebSocket 和 `monitor` 负责“回传过程”。
+
 这一层的核心问题只有一个：主智能体、工具和子智能体都在比较深的调用链里，它们不应该直接操作前端 WebSocket。它们只需要上报事件，真正找连接和发送消息的事情交给 `monitor + ConnectionManager`。
 
 > 出处：`ai-agents-from-zero/实战项目-深度研搜/14-FastAPI接口与项目闭环.md`
@@ -1350,7 +1368,9 @@ HTTP 接口负责“发起动作”，WebSocket 和 `monitor` 负责“回传过
 > 被问 **1** 次｜来源：LLMForEverybody｜答案 149 字
 
 大海捞针”中插入多个“针”就是插入多个线索，然后让大模型找到并串联推理多个线索，并获得最终答案。
+
 但实际的“大海捞多针”测试中，模型并不需要找到所有“针”才能答对问题，甚至有时只需要找到最后一根就可以了。
+
 但“数星星”则不同，因为每句话中“星星”的数量都不一样，模型必须把所有星星都找到才能把问题答对。
 
 > 出处：`LLMForEverybody/09-第九章-评估指标/大模型性能评测之数星星.md`
@@ -1382,6 +1402,7 @@ gc.collect()
 > 被问 **1** 次｜来源：LLMForEverybody｜答案 148 字
 
 稀疏混合专家模型 (MoE) 适用于拥有多台机器且要求高吞吐量的场景。在固定的预训练计算资源下，稀疏模型往往能够实现更优的效果。相反，在显存较少且吞吐量要求不高的场景，稠密模型则是更合适的选择。
+
 注意: 直接比较稀疏模型和稠密模型的参数数量是不恰当的，因为这两类模型基于的概念和参数量的计算方法完全不同。
 
 > 出处：`LLMForEverybody/01-第一章-预训练/混合专家模型MoE详解节选.md`
@@ -1462,8 +1483,8 @@ preprocess → inference → postprocess
 
 ## 100. 你如何平衡研究深度和工程交付
 
-> 被问 **1** 次｜来源：AgentGuide｜答案 145 字  
-> "我的原则是'先确定下限，再追求上限'。确定下限意味着工程上先跑通端到端——哪怕效果不是最优，但 pipeline 是通的、评测是有的、基线是清楚的。追求上限是在这个基础上做研究探索——换算法、调参、消融。这样任何时候被问'现在能上线吗'，我都能给出一个可用的版本，同时也有正在优化的方向。"  
+> 被问 **1** 次｜来源：AgentGuide｜答案 145 字
+> "我的原则是'先确定下限，再追求上限'。确定下限意味着工程上先跑通端到端——哪怕效果不是最优，但 pipeline 是通的、评测是有的、基线是清楚的。追求上限是在这个基础上做研究探索——换算法、调参、消融。这样任何时候被问'现在能上线吗'，我都能给出一个可用的版本，同时也有正在优化的方向。"
 > 出处：`AgentGuide/docs/04-interview/18-agent-interview-playbooks/star-storytelling-playbook.md`
 
 ## 101. 为什么是 SiLU 而不是 ReLU
@@ -1510,6 +1531,7 @@ preprocess → inference → postprocess
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 141 字
 
 协方差矩阵 $\Sigma = \mathbb{E}[(X-\mu)(X-\mu)^T]$，对任意 $v$：
+
 $$v^T\Sigma v = \mathbb{E}[v^T(X-\mu)(X-\mu)^Tv] = \mathbb{E}[(v^T(X-\mu))^2] \ge 0$$
 所以协方差矩阵一定半正定。
 
@@ -1517,7 +1539,7 @@ $$v^T\Sigma v = \mathbb{E}[v^T(X-\mu)(X-\mu)^Tv] = \mathbb{E}[(v^T(X-\mu))^2] \g
 
 ## 106. 美团的到店餐饮场景，你觉得Agent能怎么用
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 140 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 140 字
 > 回答思路：
 
 - 智能推荐Agent：根据用户偏好、位置、预算推荐餐厅
@@ -1671,7 +1693,7 @@ Tavily 是面向大模型使用的搜索 API，它返回的结果通常已经整
 
 ## 116. SFT和RL分别什么场景下用
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 132 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 132 字
 > 回答思路：
 
 - SFT：需要模型学会特定格式/风格/指令跟随时用，对数据质量要求高
@@ -1686,6 +1708,7 @@ Tavily 是面向大模型使用的搜索 API，它返回的结果通常已经整
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 131 字
 
 Attention 机制是一种用于序列建模的技术，它可以自适应地对序列中的不同部分赋予不同的权重，以实现更好的特征表示。
+
 在 Attention 机制中，通过计算查询向量与一组键值对之间的相似度，来确定每个键值对的权重，最终通过加权平均的方式得到 Attention 向量。
 
 > 出处：`AIGC-Interview-Book/大厂高频面试题（实时更新）/趣玩科技高频面试题.md`
@@ -1706,6 +1729,7 @@ Attention 机制是一种用于序列建模的技术，它可以自适应地对�
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 130 字
 
 YOLOv5 相比于之前版本增加了一些特性，包括：使用 CSP（Cross Stage Partial）架构加速模型训练和推理；采用 Swish 激活函数代替 ReLU；
+
 引入多尺度训练和测试，以提高目标检测的精度和召回率；引入 AutoML 技术，自动调整超参数以优化模型性能。
 
 > 出处：`AIGC-Interview-Book/大厂高频面试题（实时更新）/趣玩科技高频面试题.md`
@@ -1746,6 +1770,7 @@ DAPO, REINFORCE++ (2025-2026)
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 128 字
 
 数据挖掘包括**数据预处理、特征工程、模型构建和模型评估等步骤。** 其中，数据预处理包括数据清洗、数据集成、数据变换和数据规约；
+
 特征工程包括特征提取、特征选择和特征构建；模型构建包括选择合适的模型和模型参数调优；模型评估包括模型效果评估和模型泛化能力评估。
 
 > 出处：`AIGC-Interview-Book/大厂高频面试题（实时更新）/华为高频面试题.md`
@@ -1820,6 +1845,7 @@ DAPO, REINFORCE++ (2025-2026)
 > 被问 **1** 次｜来源：LLMForEverybody｜答案 126 字
 
 假设我有1个红球，80个黑球，获取到红球的概率就是1/81，也代表要从81个里面找到正确的（倒数），困惑度就是81。
+
 1个红球代表正确的单词，80个黑球代表模型的能力，模型能力越强，越能把黑球排除干净。最强的模型是只有一个红球没有黑球----困惑度为1。
 
 > 出处：`LLMForEverybody/09-第九章-评估指标/大模型有哪些评估指标？.md`
@@ -1857,7 +1883,7 @@ lost in the middle 指模型对**上下文中间位置的信息利用较差**。
 
 ## 132. 推荐系统和LLM怎么结合？从召回和精排两个阶段说说
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 123 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 123 字
 > 回答思路：
 
 - 召回阶段：用LLM做query理解和改写、利用LLM的embedding做语义召回、知识增强的协同过滤
@@ -1882,6 +1908,7 @@ lost in the middle 指模型对**上下文中间位置的信息利用较差**。
 修一个明确的小Bug，也要先写完整设计。
 动两行CSS，也要拉子Agent实现、再拉两个Agent审查。
 这种流程在大任务上可能有价值，在小任务上就是纯开销。
+
 **任务复杂度不同，流程强度也应该不同。**
 
 > 出处：`llm-master/docs/llm/news/gpt-5-6-no-superpowers.md`
@@ -1897,7 +1924,7 @@ Session 保存的是“Agent 做到哪一步了”的完整快照。
 
 ## 136. 什么是AI Agent？在华为云场景下你觉得能做什么
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 122 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 122 字
 > 回答思路：
 
 - Agent定义：基于LLM的自主智能体，具备规划、记忆、工具调用和反思能力
@@ -1929,6 +1956,7 @@ Session 保存的是“Agent 做到哪一步了”的完整快照。
 > 被问 **1** 次｜来源：AIGC-Interview-Book｜答案 121 字
 
 为了更好地区分已知类和未知类，ORE 在特征空间中引入了对比聚类损失。这使得属于同一已知类别的特征在潜在空间中更加紧凑，而不同类别的特征相互远离。
+
 其核心思想是，如果特征空间中的已知类簇足够紧凑，那么落在这些簇之外的特征就更有可能是“未知”物体。
 
 > 出处：`AIGC-Interview-Book/经典模型/目标检测高频知识点.md`
@@ -1994,7 +2022,7 @@ Session 保存的是“Agent 做到哪一步了”的完整快照。
 
 ## 143. 知识图谱和LLM怎么结合
 
-> 被问 **1** 次｜来源：agent-interview-hub｜答案 118 字  
+> 被问 **1** 次｜来源：agent-interview-hub｜答案 118 字
 > 回答思路：
 
 - KG增强LLM：将KG信息注入prompt或用KG做检索增强
@@ -2036,6 +2064,7 @@ E --> F[重复执行Graph]
 
 潘多拉魔盒已经打开，没有人能避免自己的脸部特征被别人使用。
 我看到最近有人在GitHub上开源了一个AI模型，用来事后检测图片是否是DeepFake的。
+
 我认为有千日捉贼，无千日防贼，虽然我们没有办法切断生成源，但是我们可以切断传播途径。
 
 > 出处：`LLMForEverybody/10-第十章-热点/韩国“N 号房”事件因Deep-Fake再现，探究背后的技术和应对方法.md`

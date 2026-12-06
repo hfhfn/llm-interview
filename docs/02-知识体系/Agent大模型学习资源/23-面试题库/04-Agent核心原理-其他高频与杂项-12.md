@@ -2,8 +2,8 @@
 
 # Agent核心原理 · 题库（其他高频与杂项）
 
-> 本文件 **4 题**｜多来源命中 0 题｜有成型答案 4 题。  
-> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。  
+> 本文件 **4 题**｜多来源命中 0 题｜有成型答案 4 题。
+> 题目由 9 个仓库自动抽取后按语义合并；答案取最完整的一份原文并标注出处，其他仓库的不同答法列为「补充视角」。
 > 全库题目导航见 题库总览，按主题整理的知识点见各主题目录下的 `知识点/`。
 
 ## 1. 用户评价（User Evaluation）
@@ -29,7 +29,9 @@
 | **视频码率** | 单位时间的数据量（与前三者强相关） | Mbps（兆比特/秒） | 码率≈分辨率×FPS×压缩率 |
 
 **核心公式**：
+
 视频数据量 ≈ 分辨率 × 色彩深度 × FPS × 时长 × (1 - 压缩率)
+
 **2. 实际案例：短视频平台自适应码率技术**
 
 - **问题**：用户网络带宽波动时，如何避免卡顿？
@@ -121,6 +123,7 @@ RMSNorm：
 $$\text{RMS}(x)=\sqrt{\frac{1}{d}\sum_i x_i^2+\epsilon}$$
 $$y_i=\gamma_i\frac{x_i}{\text{RMS}(x)}$$
 RMSNorm 不减均值，只按均方根缩放，反向传播少了均值中心化相关项，计算更简单。
+
 **面试回答重点：**
 
 - LayerNorm 稳定每个 token 的 hidden 分布。
@@ -144,7 +147,9 @@ $$\log L(\theta)=\sum_i \log p(x_i|\theta)$$
 $$\theta_{\text{MLE}}=\arg\max_{\theta}\sum_i\log p(x_i|\theta)$$
 深度学习优化器通常做最小化，因此写成最小化负对数似然：
 $$\theta_{\text{MLE}}=\arg\min_{\theta}-\sum_i\log p(x_i|\theta)$$
+
 **大模型对应：**
+
 自回归语言模型：
 训练损失：
 这就是 token 级负对数似然。
@@ -173,8 +178,10 @@ $$D_{KL}(P\|Q)=\sum_x P(x)\log P(x)-\sum_x P(x)\log Q(x)$$
 - `progress.txt`: 初始化日志头与首条记录（设计已确认/计划已落地）。
 
 **Step 4: 运行测试验证通过**
+
 Run: `npm run test -- tests/workflow/task_schema.test.ts`
 Expected: PASS.
+
 **Step 5: Commit**
 
 ```Bash
@@ -211,16 +218,20 @@ it('parses knowledge markdown into question rows', async () =>
 ```
 
 **Step 2: 运行测试验证失败**
+
 Run: `npm run test -- tests/data/parse_knowledge.test.ts`
 Expected: FAIL with `Cannot find module` or parser not implemented.
+
 **Step 3: 写最小实现（解析器）**
 
 - 按 `## 分类`、`### 编号`、`出现次数`、`出现公司`、`常见变体` 解析。
 - 输出统一结构：`id/title/category/memberCount/companies/variants/source`。
 
 **Step 4: 运行测试验证通过**
+
 Run: `npm run test -- tests/data/parse_knowledge.test.ts`
 Expected: PASS.
+
 **Step 5: Commit**
 
 ```Bash
@@ -233,6 +244,7 @@ git commit -m "feat: add markdown parsers for interview data"
 ---
 
 **Task 4: AI 范围过滤与 JSON 产物生成**
+
 …（答案因过长被截断）
 
 > ⚠️ 答案较长（8283 字），此处截断，完整原文见 AgentGuide/apps/InterviewGuide/plans/2026-02-26-interviewguide-v1-implementation-plan.md

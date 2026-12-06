@@ -31,6 +31,7 @@ Happy Coder 是一款专为Codex 及 Gemini 等 AI 命令行助手打造的开�
 <sheet sheet-id="BpFe3c" token="Lh3RspZd6h80jMtQsbBcLT7jnD4"></sheet>
 
 <callout emoji="💡">
+
 **核心价值：**
 - 对于个人开发者：它是你的“远程大脑控制器”，让你不再被椅子绑架
 - 对于团队 Leader：它让你在开会或巡视时，依然能随时介入复杂的代码执行流程

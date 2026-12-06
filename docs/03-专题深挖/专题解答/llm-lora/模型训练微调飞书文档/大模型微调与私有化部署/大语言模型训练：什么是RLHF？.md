@@ -42,6 +42,7 @@ sft_data_example =
 ```
 
 **SFT训练的关键参数：**
+
 <sheet sheet-id="1Ngp1S" token="Yl07stHL8htlcct0lK6cdhTMnmf"></sheet>
 
 ### 阶段二：奖励模型训练
@@ -49,6 +50,7 @@ sft_data_example =
 奖励模型（Reward Model）是RLHF的核心组件，它学习人类的偏好来评估模型输出的质量。
 ![图片展示了RLHF训练的流程。首先进行数据收集，SFT模型对同一提示生成多个回答，再由人类标注员进行偏好排序，得到偏好数据。接着进行奖励模型训练，构建比较对，形成(prompt, chosen, rejected)形式，然后通过Bradley-Terry模型训练，最终得到奖励模型RM。该图与上文RLHF三阶段详解中阶段一的内容相呼应，直观呈现了监督微调（SFT）阶段的具体步骤。](images/大语言模型训练：什么是RLHF？/img03.webp)
 **奖励模型的数学原理：**
+
 奖励模型基于Bradley-Terry模型，给定两个回答，模型学习预测人类更偏好哪一个：
 
 ```Plain Text
@@ -119,7 +121,9 @@ maximize E[r(x, y) - β * KL(π || π_ref)]
 - `β` 是KL惩罚系数，防止模型偏离太远
 
 **为什么需要KL散度约束：**
+
 <sheet sheet-id="85l7OA" token="Yl07stHL8htlcct0lK6cdhTMnmf"></sheet>
+
 **PPO训练的关键超参数：**
 
 ```Python
@@ -231,6 +235,7 @@ L_DPO = -E[log σ(β * (log π(y_w|x)/π_ref(y_w|x) - log π(y_l|x)/π_ref(y_l|x
 OpenAI在2022年发布的InstructGPT论文详细描述了RLHF的实践：
 ![这张图展示了InstructGPT采用RLHF框架的三阶段训练流程，与文档中提到的InstructGPT三阶段训练内容对应。第一阶段为SFT，以GPT-3 175B为基础，使用1.3万条示范数据进行监督微调；第二阶段是RM，先生成多个回答，基于3.3万对比较数据训练奖励模型；第三阶段为PPO，通过PPO优化得到InstructGPT模型，和文档标注的关键阶段数据、对应环节完全匹配。](images/大语言模型训练：什么是RLHF？/img06.webp)
 **关键数据统计：**
+
 <sheet sheet-id="RLV6Zh" token="Yl07stHL8htlcct0lK6cdhTMnmf"></sheet>
 
 ### ChatGPT的改进
@@ -312,4 +317,5 @@ RLHF是让大语言模型与人类偏好对齐的核心技术，它通过三个�
 3. **PPO优化**：通过强化学习最大化奖励，同时保持模型稳定性
 
 理解RLHF不仅有助于你更好地使用ChatGPT等AI产品，也为你进入AI对齐研究领域奠定基础。随着DPO等新技术的出现，模型对齐正变得更加高效和易于实施。
+
 掌握RLHF技术，你将能够训练出更安全、更有用、更符合人类期望的AI模型，在AI应用开发中占据技术优势。

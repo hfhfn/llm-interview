@@ -271,6 +271,7 @@ Prompt 渲染顺序（Anthropic）：tools → system → messages
 #### 缓存失效管理：静默杀手
 
 缓存失效不报错——`cache_read_input_tokens` 静默归零，你只会在账单上发现成本飙升。常见"静默失效"根因：
+
 <sheet sheet-id="uNVOSc" token="LlGnss4H7h3OzjtoM4icT07unGf"></sheet>
 工程实践：把动态内容（时间、用户 ID、会话状态）放到 `messages` 末尾，绝不要插进 System Prompt；工具列表按 `name` 确定性排序；构建 prompt 后用 `count_tokens` 比对前后两次请求的字节差异来排查静默失效。
 
