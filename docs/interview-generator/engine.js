@@ -499,11 +499,16 @@
 
   /** 从题库按分类挑题，避免重复 */
   function pickByCats(bank, cats, limit, used) {
-    var pool = bank.filter(function (it) {
+    var all = bank.filter(function (it) {
       // 跳过大模型岗不考的基础八股
       if (it.basic) return false;
       return cats.indexOf(it.cat) !== -1 && !used[it.id];
     });
+    if (!all.length) return [];
+    // 优先挑有答案的题：空答案对使用者没有价值。
+    // 题库里仍有约 30% 没有答案，如果纯随机抽，用户会以为题库残缺。
+    var withAnswer = all.filter(function (it) { return it.answer && it.answer.trim().length >= 20; });
+    var pool = withAnswer.length >= limit ? withAnswer : all;
     // 打散后取前 N 条，保证每次略有变化
     pool.sort(function () { return Math.random() - 0.5; });
     var out = pool.slice(0, limit);
