@@ -49,6 +49,27 @@ mkdocs build
 npx wrangler pages deploy site --project-name llm-interview --branch master --commit-dirty=true
 ```
 
+### 自动化部署（推荐，已配置）
+
+`.github/workflows/deploy.yml` 里有 `deploy-cloudflare` job：push 到 `master` 后，
+会同时部署 GitHub Pages 和 Cloudflare Pages（各自用不同的 `SITE_URL` 构建）。
+
+需要在 GitHub 仓库配置两个 secret：
+
+| Secret | 值 |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | Dashboard → My Profile → API Tokens → Create Custom Token<br>Permissions: `Account` → `Cloudflare Pages` → `Edit` |
+| `CLOUDFLARE_ACCOUNT_ID` | `20265cf496a87fcaafdaa97937089998` |
+
+配置命令：
+
+```bash
+gh secret set CLOUDFLARE_API_TOKEN --repo hfhfn/llm-interview
+gh secret set CLOUDFLARE_ACCOUNT_ID --repo hfhfn/llm-interview --body 20265cf496a87fcaafdaa97937089998
+```
+
+未配置 token 时该 job 自动跳过（日志里会有 notice），不影响 GitHub Pages 部署。
+
 > 注意：`wrangler pages deploy` **不支持 OAuth 登录**，必须用 `CLOUDFLARE_API_TOKEN`。
 > 创建 Token：Dashboard → My Profile → API Tokens → Create Custom Token
 > Permissions: `Account` → `Cloudflare Pages` → `Edit`
