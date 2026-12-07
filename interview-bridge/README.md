@@ -46,7 +46,7 @@ python serve.py --upstream http://127.0.0.1:15721   # 改上游
 | 变量 | 默认值 |
 |---|---|
 | `CCS_UPSTREAM` | `http://127.0.0.1:15721` |
-| `CCS_MODEL` | `ccs-claude-trae--deepseek-v4.1-flash-max[1m]` |
+| `CCS_MODEL` | 空（跟随 cc-switch 默认路由） |
 
 ---
 
@@ -110,5 +110,9 @@ A：cc-switch 可能没在运行。检查 `127.0.0.1:15721` 是否监听：
 curl http://127.0.0.1:15721/v1/models
 ```
 
-**Q：模型名要改？**
-A：看 `~/.claude/settings.json` 里的 `ANTHROPIC_DEFAULT_SONNET_MODEL`，改 `ai.js` 里的 `MODEL` 常量，或设 `CCS_MODEL` 环境变量后重启桥接。
+**Q：用哪个模型？**
+A：默认不指定，由 cc-switch 按它自己的路由决定（响应里 `model` 字段为 `auto`）。
+
+想强制指定某个模型，两种方式：
+- 页面 URL 加参数：`/interview-generator/?model=你的模型名`
+- 改 `ai.js` 里的 `MODEL` 常量，或设 `CCS_MODEL` 环境变量后重启桥接

@@ -6,7 +6,14 @@
   'use strict';
 
   var BRIDGE = 'http://127.0.0.1:8765';
-  var MODEL = 'ccs-claude-trae--deepseek-v4.1-flash-max[1m]';
+  // 不指定模型：cc-switch 会用它的默认路由（返回 model: "auto"）
+  // 如需强制某个模型，在页面 URL 加 ?model=xxx，或改这里
+  var MODEL = (function () {
+    try {
+      var m = new URLSearchParams(location.search).get('model');
+      return m || '';
+    } catch (e) { return ''; }
+  })();
   var available = null;
 
   function check() {
@@ -24,11 +31,14 @@
         'Content-Type': 'application/json',
         'anthropic-version': '2023-06-01'
       },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: maxTokens || 1200,
-        messages: [{ role: 'user', content: prompt }]
-      })
+      body: JSON.stringify((function () {
+        var payload = {
+          max_tokens: maxTokens || 1200,
+          messages: [{ role: 'user', content: prompt }]
+        };
+        if (MODEL) payload.model = MODEL;   // 留空则由 cc-switch 决定
+        return payload;
+      })())
     })
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);

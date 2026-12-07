@@ -20,9 +20,8 @@ import urllib.request
 import urllib.error
 
 DEFAULT_UPSTREAM = os.environ.get("CCS_UPSTREAM", "http://127.0.0.1:15721")
-DEFAULT_MODEL = os.environ.get(
-    "CCS_MODEL", "ccs-claude-trae--deepseek-v4.1-flash-max[1m]"
-)
+# 默认不指定模型：cc-switch 用它的默认路由（响应里 model 为 "auto"）
+DEFAULT_MODEL = os.environ.get("CCS_MODEL", "")
 
 ALLOW_ORIGINS = "*"
 
@@ -137,7 +136,7 @@ def main():
     print("AI 桥接服务已启动")
     print("  本地地址: http://127.0.0.1:%d" % args.port)
     print("  上游 cc-switch: %s" % args.upstream)
-    print("  模型: %s" % DEFAULT_MODEL)
+    print("  模型: %s" % (DEFAULT_MODEL or "跟随 cc-switch 默认（auto）"))
     print("  Ctrl+C 停止")
     try:
         server.serve_forever()
