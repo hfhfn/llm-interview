@@ -299,7 +299,7 @@
     h += '<div class="ig-card-main">';
     h += '<div class="ig-card-tags"><span class="ig-card-type">'
       + escapeHtml(TYPE_LABEL[type] || type) + '</span>';
-    if (item.source) {
+    if (item.source && item.source !== TYPE_LABEL[type]) {
       h += '<span class="ig-card-src">' + escapeHtml(item.source) + '</span>';
     }
     h += '</div>';
