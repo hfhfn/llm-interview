@@ -153,6 +153,18 @@
       $('ig-ai-ready').hidden = !ok;
       var btn = $('ig-ai-generate');
       if (btn) btn.disabled = !ok;
+
+      // 填充模型下拉
+      var sel = $('ig-ai-model');
+      if (sel && ok) {
+        var list = window.ResumeAI.getModels();
+        var def = window.ResumeAI.getDefaultModel();
+        sel.innerHTML = list.map(function (m) {
+          return '<option value="' + escapeHtml(m.id) + '"'
+            + (m.id === def ? ' selected' : '') + '>'
+            + escapeHtml(m.name) + '</option>';
+        }).join('');
+      }
     });
   }
 
@@ -165,7 +177,9 @@
     btn.textContent = '生成中…（约 30–60 秒）';
     setStatus('AI 正在读取简历并出题…');
 
-    window.ResumeAI.generate(state.raw, state.resume, n)
+    var sel = $('ig-ai-model');
+    var modelId = sel ? sel.value : '';
+    window.ResumeAI.generate(state.raw, state.resume, n, modelId)
       .then(function (items) {
         if (!items || !items.length) throw new Error('没有返回题目');
         state.aiResult = { ai: items };

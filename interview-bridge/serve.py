@@ -22,8 +22,40 @@ import urllib.error
 DEFAULT_UPSTREAM = os.environ.get("CCS_UPSTREAM", "http://127.0.0.1:15721")
 # 默认不指定模型：cc-switch 用它的默认路由（响应里 model 为 "auto"）
 DEFAULT_MODEL = os.environ.get("CCS_MODEL", "")
+ALL_MODELS = []   # 启动时从上游拉取
 
 ALLOW_ORIGINS = "*"
+
+
+
+def fetch_models(upstream):
+    """从 cc-switch 拉取可用模型列表。"""
+    url = upstream.rstrip("/") + "/v1/models"
+    req = urllib.request.Request(url, method="GET")
+    req.add_header("anthropic-version", "2023-06-01")
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            d = json.loads(resp.read().decode("utf-8"))
+            return d.get("data") or []
+    except Exception:
+        return []
+
+
+def pick_default_model(models):
+    """选一个默认模型：优先 settings.json 里配的，其次第一个。"""
+    if not models:
+        return ""
+    try:
+        cfg_path = os.path.join(os.path.expanduser("~"), ".claude", "settings.json")
+        with open(cfg_path, encoding="utf-8") as f:
+            env = (json.load(f).get("env") or {})
+        want = env.get("ANTHROPIC_DEFAULT_SONNET_MODEL") or ""
+        for m in models:
+            if m.get("id") == want:
+                return want
+    except Exception:
+        pass
+    return models[0].get("id", "")
 
 
 def cors_headers():
@@ -42,8 +74,17 @@ def read_body(handler):
     return handler.rfile.read(length)
 
 
-def proxy(handler, upstream, path):
+def proxy(handler, upstream, path, default_model=""):
     body = read_body(handler)
+    # 聚合模式下必须显式指定模型；请求体没带就补默认
+    if default_model and body:
+        try:
+            payload = json.loads(body.decode("utf-8"))
+            if not payload.get("model"):
+                payload["model"] = default_model
+                body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        except Exception:
+            pass
     url = upstream.rstrip("/") + path
 
     req = urllib.request.Request(url, data=body, method="POST")
@@ -76,7 +117,7 @@ def proxy(handler, upstream, path):
     handler.wfile.write(data)
 
 
-def make_handler(upstream):
+def make_handler(upstream, default_model=""):
     from http.server import BaseHTTPRequestHandler
 
     class Handler(BaseHTTPRequestHandler):
@@ -92,7 +133,7 @@ def make_handler(upstream):
 
         def do_POST(self):
             if self.path.startswith("/v1/messages"):
-                proxy(self, upstream, self.path)
+                proxy(self, upstream, self.path, default_model)
             elif self.path.startswith("/health"):
                 data = b'{"ok":true}'
                 self.send_response(200)
@@ -107,7 +148,12 @@ def make_handler(upstream):
 
         def do_GET(self):
             if self.path.startswith("/health"):
-                data = json.dumps({"ok": True, "upstream": upstream}).encode("utf-8")
+                data = json.dumps({
+                    "ok": True,
+                    "upstream": upstream,
+                    "model": default_model,
+                    "models": ALL_MODELS,
+                }, ensure_ascii=False).encode("utf-8")
                 self.send_response(200)
                 for k, v in cors_headers().items():
                     self.send_header(k, v)
@@ -132,7 +178,13 @@ def main():
 
     from http.server import ThreadingHTTPServer
 
-    server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(args.upstream))
+    # 拉取上游模型列表，确定默认模型
+    global ALL_MODELS
+    models = fetch_models(args.upstream)
+    ALL_MODELS = [{"id": m.get("id"), "name": m.get("display_name") or m.get("id")} for m in models]
+    model = DEFAULT_MODEL or pick_default_model(models)
+
+    server = ThreadingHTTPServer(("127.0.0.1", args.port), make_handler(args.upstream, model))
     print("AI 桥接服务已启动")
     print("  本地地址: http://127.0.0.1:%d" % args.port)
     print("  上游 cc-switch: %s" % args.upstream)

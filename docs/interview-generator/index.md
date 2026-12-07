@@ -65,6 +65,9 @@ python serve.py</pre>
       <div class="ig-ai-ready-title">✅ 桥接服务已连接</div>
       <div class="ig-config-row">
         <label>生成题数 <input type="number" id="ig-ai-count" value="6" min="1" max="12"></label>
+        <label class="ig-model-label">模型
+          <select id="ig-ai-model"></select>
+        </label>
       </div>
     </div>
     <div class="ig-actions">

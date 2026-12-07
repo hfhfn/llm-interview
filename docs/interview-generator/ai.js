@@ -16,15 +16,22 @@
 
   var available = null;
 
+  var models = [];
+  var defaultModel = '';
+
   function check() {
-    if (available !== null) return Promise.resolve(available);
     return fetch(BRIDGE + '/health', { method: 'GET' })
       .then(function (r) { return r.json(); })
-      .then(function (d) { available = !!(d && d.ok); return available; })
+      .then(function (d) {
+        available = !!(d && d.ok);
+        models = d.models || [];
+        defaultModel = d.model || '';
+        return available;
+      })
       .catch(function () { available = false; return false; });
   }
 
-  function call(prompt, maxTokens) {
+  function call(prompt, maxTokens, modelId) {
     return fetch(BRIDGE + '/v1/messages', {
       method: 'POST',
       headers: {
@@ -36,7 +43,8 @@
           max_tokens: maxTokens || 2000,
           messages: [{ role: 'user', content: prompt }]
         };
-        if (MODEL) payload.model = MODEL;
+        var m = modelId || MODEL || defaultModel;
+        if (m) payload.model = m;
         return payload;
       })())
     })
@@ -56,7 +64,7 @@
    * @param {object} resume     parseResume 结果
    * @param {number} count      题数
    */
-  function generate(resumeText, resume, count) {
+  function generate(resumeText, resume, count, modelId) {
     var n = count || 6;
     var brief = resumeText.slice(0, 5000);
 
@@ -87,7 +95,7 @@
       '{"items":[{"q":"题目","points":["评分点"],"answer":"参考答案","followup":"追问"}]}'
     ].join('\n');
 
-    return call(prompt, 6000).then(function (text) {
+    return call(prompt, 6000, modelId).then(function (text) {
       var items = parseItems(text);
       if (!items.length) throw new Error('返回格式异常，请重试');
       return items.map(function (it) {
@@ -145,6 +153,8 @@
   global.ResumeAI = {
     check: check,
     generate: generate,
-    bridge: BRIDGE
+    bridge: BRIDGE,
+    getModels: function () { return models; },
+    getDefaultModel: function () { return defaultModel; }
   };
 })(window);

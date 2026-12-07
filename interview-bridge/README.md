@@ -46,7 +46,7 @@ python serve.py --upstream http://127.0.0.1:15721   # 改上游
 | 变量 | 默认值 |
 |---|---|
 | `CCS_UPSTREAM` | `http://127.0.0.1:15721` |
-| `CCS_MODEL` | 空（跟随 cc-switch 默认路由） |
+| `CCS_MODEL` | 空（自动从 cc-switch 拉取，优先用 settings.json 里配的） |
 
 ---
 
@@ -54,7 +54,19 @@ python serve.py --upstream http://127.0.0.1:15721   # 改上游
 
 ```bash
 curl http://127.0.0.1:8765/health
-# {"ok": true, "upstream": "http://127.0.0.1:15721"}
+```
+
+返回示例：
+```json
+{
+  "ok": true,
+  "upstream": "http://127.0.0.1:15721",
+  "model": "ccs-claude-trae--deepseek-v4.1-flash-max[1m]",
+  "models": [
+    {"id": "ccs-claude-trae--deepseek-v4.1-flash-max[1m]", "name": "deepseek-v4.1-flash-max（本地中转-TRAE）"},
+    {"id": "ccs-claude-deepseek--deepseek-flash[1m]", "name": "deepseek-flash（DeepSeek）"}
+  ]
+}
 ```
 
 ---
@@ -111,8 +123,18 @@ curl http://127.0.0.1:15721/v1/models
 ```
 
 **Q：用哪个模型？**
-A：默认不指定，由 cc-switch 按它自己的路由决定（响应里 `model` 字段为 `auto`）。
 
-想强制指定某个模型，两种方式：
-- 页面 URL 加参数：`/interview-generator/?model=你的模型名`
-- 改 `ai.js` 里的 `MODEL` 常量，或设 `CCS_MODEL` 环境变量后重启桥接
+A：桥接启动时会调用 cc-switch 的 `/v1/models` 拉取可用模型列表：
+
+1. 优先选 `~/.claude/settings.json` 里 `ANTHROPIC_DEFAULT_SONNET_MODEL` 配的那个
+2. 找不到就用列表第一个
+
+页面上的「模型」下拉可以随时切换，不需要重启桥接。
+
+> ⚠️ **聚合模式必须指定模型**：cc-switch 在聚合模式下不传 `model` 会返回空内容。
+> 桥接会自动补上默认模型，所以页面上不选也能用。
+
+想固定某个模型，设 `CCS_MODEL` 环境变量后重启桥接：
+```bash
+CCS_MODEL=ccs-claude-trae--deepseek-v4.1-flash-max[1m] python serve.py
+```
