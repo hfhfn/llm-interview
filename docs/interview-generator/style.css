@@ -355,3 +355,84 @@
   .ig-answer summary { background: none; }
   .ig-answer-body { display: block !important; }
 }
+
+/* ============ 双模块切换 ============ */
+.ig-tabs {
+  display: flex;
+  gap: .5rem;
+  margin-bottom: 1rem;
+}
+.ig-tab {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: .2rem;
+  padding: .7rem .9rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 9px;
+  background: var(--md-default-bg-color);
+  cursor: pointer;
+  text-align: left;
+  transition: all .15s;
+}
+.ig-tab:hover { border-color: var(--md-primary-fg-color); }
+.ig-tab.is-active {
+  border-color: var(--md-primary-fg-color);
+  background: var(--md-primary-fg-color--transparent, rgba(63,81,181,.06));
+}
+.ig-tab-name {
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--md-default-fg-color);
+}
+.ig-tab.is-active .ig-tab-name { color: var(--md-primary-fg-color); }
+.ig-tab-desc {
+  font-size: .66rem;
+  color: var(--md-default-fg-color--light);
+}
+
+/* AI 模块提示 */
+.ig-ai-note {
+  padding: .9rem 1rem;
+  border: 1px dashed var(--md-default-fg-color--lighter);
+  border-radius: 8px;
+  background: var(--md-code-bg-color);
+  margin-bottom: .9rem;
+}
+.ig-ai-note-title {
+  font-size: .78rem;
+  font-weight: 600;
+  margin-bottom: .5rem;
+}
+.ig-ai-cmd {
+  background: var(--md-default-bg-color);
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 5px;
+  padding: .5rem .7rem;
+  font-size: .7rem;
+  margin: 0 0 .5rem;
+  white-space: pre;
+  overflow-x: auto;
+}
+.ig-ai-note-sub {
+  font-size: .68rem;
+  color: var(--md-default-fg-color--light);
+  line-height: 1.6;
+}
+.ig-ai-ready {
+  padding: .7rem .9rem;
+  border-radius: 8px;
+  background: rgba(52, 211, 153, .1);
+  margin-bottom: .9rem;
+}
+.ig-ai-ready-title {
+  font-size: .76rem;
+  font-weight: 600;
+  color: #047857;
+  margin-bottom: .5rem;
+}
+[data-md-color-scheme="slate"] .ig-ai-ready-title { color: #6ee7b7; }
+
+@media screen and (max-width: 44.9375em) {
+  .ig-tabs { flex-direction: column; }
+}

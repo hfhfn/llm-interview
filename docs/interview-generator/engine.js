@@ -331,6 +331,7 @@
   function generate(resume, opts) {
     var bank = opts.bank || [];
     var lex = opts.lexicon || {};
+    var chapters = opts.chapters || {};
     var counts = opts.counts || { biz: 8, tech: 10, metric: 5, hr: 3 };
     var used = {};
     var result = { biz: [], tech: [], metric: [], hr: [] };
@@ -451,8 +452,9 @@
         type: 'tech',
         q: it.q,
         points: splitSkeleton(it.skeleton),
-        answer: it.answer || '',
-        answerFrom: it.answerFrom || '',
+        answer: it.answer || (it.answerCh && chapters[it.answerCh] ? chapters[it.answerCh].text : ''),
+        answerFrom: it.answerFrom || (it.answerCh && chapters[it.answerCh]
+          ? '系统知识手册 · 第 ' + it.answerCh + ' 章 ' + chapters[it.answerCh].title : ''),
         source: it.catName,
         relatedTech: resume.techs.filter(function (t) {
           return (lex.tech && lex.tech[t] || []).indexOf(it.cat) !== -1;

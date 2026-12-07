@@ -11,10 +11,22 @@ hide:
 
 <div class="ig-head">
   <h1>简历出题器</h1>
-  <p>上传候选人简历，自动生成「业务 + 技术 + 数字追问 + HR」四类面试题，每题附作答评分点。<br>
-  <strong>全部在浏览器本地运行，简历内容不会上传任何服务器。</strong></p>
+  <p>上传候选人简历，生成「业务场景 + 技术 + 数字追问 + HR」四类面试题，每题附评分点与参考答案。</p>
 </div>
 
+<!-- 两个独立模块 -->
+<div class="ig-tabs">
+  <button class="ig-tab is-active" data-mode="local">
+    <span class="ig-tab-name">本地规则出题</span>
+    <span class="ig-tab-desc">2300+ 题库 · 浏览器内运行 · 不联网</span>
+  </button>
+  <button class="ig-tab" data-mode="ai">
+    <span class="ig-tab-name">AI 生成</span>
+    <span class="ig-tab-desc">基于简历细节 · 需启动本地桥接</span>
+  </button>
+</div>
+
+<!-- 共用：上传 -->
 <div class="ig-panel">
 
   <div class="ig-upload" id="ig-drop">
@@ -26,7 +38,8 @@ hide:
 
   <div class="ig-status" id="ig-status" hidden></div>
 
-  <div class="ig-config" id="ig-config" hidden>
+  <!-- 本地规则模块 -->
+  <div class="ig-config" id="ig-config-local" hidden>
     <div class="ig-config-row">
       <label>业务场景题 <input type="number" id="ig-n-biz" value="8" min="0" max="15"></label>
       <label>技术题 <input type="number" id="ig-n-tech" value="10" min="0" max="20"></label>
@@ -35,9 +48,29 @@ hide:
     </div>
     <div class="ig-actions">
       <button class="ig-btn ig-btn-primary" id="ig-generate">生成面试题</button>
-      <button class="ig-btn" id="ig-ai" hidden>✨ AI 补充 3 题</button>
       <button class="ig-btn" id="ig-print">打印 / 导出 PDF</button>
       <button class="ig-btn" id="ig-reset">重新上传</button>
+    </div>
+  </div>
+
+  <!-- AI 模块 -->
+  <div class="ig-config" id="ig-config-ai" hidden>
+    <div class="ig-ai-note" id="ig-ai-note">
+      <div class="ig-ai-note-title">需要先启动本地桥接服务</div>
+      <pre class="ig-ai-cmd">cd interview-bridge
+python serve.py</pre>
+      <div class="ig-ai-note-sub">启动后刷新本页。服务只监听 127.0.0.1，简历内容不会离开本机。</div>
+    </div>
+    <div class="ig-ai-ready" id="ig-ai-ready" hidden>
+      <div class="ig-ai-ready-title">✅ 桥接服务已连接</div>
+      <div class="ig-config-row">
+        <label>生成题数 <input type="number" id="ig-ai-count" value="6" min="1" max="12"></label>
+      </div>
+    </div>
+    <div class="ig-actions">
+      <button class="ig-btn ig-btn-primary" id="ig-ai-generate" disabled>AI 生成面试题</button>
+      <button class="ig-btn" id="ig-ai-print">打印 / 导出 PDF</button>
+      <button class="ig-btn" id="ig-ai-reset">重新上传</button>
     </div>
   </div>
 

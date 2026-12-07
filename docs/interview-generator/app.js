@@ -1,10 +1,23 @@
 /**
  * 简历出题器 · 页面逻辑
+ * 两个独立模块：
+ *   local —— 本地规则出题（2300+ 题库匹配，不联网）
+ *   ai    —— 通过本地桥接调用 cc-switch，基于简历细节生成
  */
 (function () {
   'use strict';
 
-  var state = { raw: '', resume: null, bank: null, lexicon: null, result: null };
+  var state = {
+    mode: 'local',
+    raw: '',
+    resume: null,
+    bank: null,
+    lexicon: null,
+    chapters: null,
+    localResult: null,
+    aiResult: null,
+    aiReady: false
+  };
   var $ = function (id) { return document.getElementById(id); };
 
   function setStatus(msg, kind) {
@@ -15,24 +28,37 @@
     el.textContent = msg;
   }
 
+  // ---------- 题库 ----------
+
+  function applyBank(d) {
+    state.bank = d.bank || [];
+    state.lexicon = d.lexicon || {};
+    state.chapters = d.chapters || {};
+  }
+
   function loadBank() {
     if (state.bank) return Promise.resolve();
-    // bank.json 与页面同目录
     return fetch('bank.json')
       .then(function (r) { return r.json(); })
-      .then(function (d) {
-        state.bank = d.bank || [];
-        state.lexicon = d.lexicon || {};
-      })
+      .then(applyBank)
       .catch(function () {
-        // 兜底：从站点根路径再试一次
         return fetch('/interview-generator/bank.json')
           .then(function (r) { return r.json(); })
-          .then(function (d) {
-            state.bank = d.bank || [];
-            state.lexicon = d.lexicon || {};
-          });
+          .then(applyBank);
       });
+  }
+
+  // ---------- 模块切换 ----------
+
+  function switchMode(mode) {
+    state.mode = mode;
+    document.querySelectorAll('.ig-tab').forEach(function (t) {
+      t.classList.toggle('is-active', t.getAttribute('data-mode') === mode);
+    });
+    var hasResume = !!state.resume;
+    $('ig-config-local').hidden = !(hasResume && mode === 'local');
+    $('ig-config-ai').hidden = !(hasResume && mode === 'ai');
+    renderResult();
   }
 
   // ---------- 上传 ----------
@@ -40,7 +66,8 @@
   function handleFile(file) {
     if (!file) return;
     setStatus('正在解析简历…');
-    $('ig-config').hidden = true;
+    state.localResult = null;
+    state.aiResult = null;
     $('ig-profile').hidden = true;
     $('ig-result').innerHTML = '';
 
@@ -53,17 +80,10 @@
         state.raw = text;
         state.resume = window.ResumeInterview.parseResume(text, state.lexicon);
         renderProfile(state.resume);
-        setStatus('解析完成：识别到 ' + state.resume.techs.length + ' 个技术点、'
+        setStatus('解析完成：' + state.resume.techs.length + ' 个技术点、'
           + state.resume.businesses.length + ' 个业务场景、'
           + state.resume.metrics.length + ' 个量化数字', 'ok');
-        $('ig-config').hidden = false;
-        // 检测本地 AI 桥接（可选）
-        if (window.ResumeAI) {
-          window.ResumeAI.check().then(function (ok) {
-            var btn = $('ig-ai');
-            if (btn) btn.hidden = !ok;
-          });
-        }
+        switchMode(state.mode);
       })
       .catch(function (e) {
         setStatus('解析失败：' + (e.message || e), 'err');
@@ -79,19 +99,14 @@
     var tech = r.techs.slice(0, 14);
 
     var html = '<h3 class="ig-profile-title">简历画像</h3><div class="ig-profile-grid">';
-
     html += '<div class="ig-profile-item"><span class="ig-k">工作年限</span><span class="ig-v">'
       + (r.years.total ? r.years.total + ' 年' : '未识别') + '</span></div>';
-
     html += '<div class="ig-profile-item"><span class="ig-k">业务方向</span><span class="ig-v">'
       + (biz.length ? biz.join('、') : '未识别') + '</span></div>';
-
     html += '<div class="ig-profile-item"><span class="ig-k">技术点数</span><span class="ig-v">'
       + r.techs.length + ' 项</span></div>';
-
     html += '<div class="ig-profile-item"><span class="ig-k">量化数字</span><span class="ig-v">'
       + r.metrics.length + ' 处</span></div>';
-
     html += '</div>';
 
     if (tech.length) {
@@ -102,24 +117,7 @@
     box.innerHTML = html;
   }
 
-  // ---------- 出题 ----------
-
-  function generate() {
-    if (!state.resume) return;
-    var counts = {
-      biz: clampInt($('ig-n-biz').value, 0, 15),
-      tech: clampInt($('ig-n-tech').value, 0, 20),
-      metric: clampInt($('ig-n-metric').value, 0, 10),
-      hr: clampInt($('ig-n-hr').value, 0, 6)
-    };
-    state.result = window.ResumeInterview.generate(state.resume, {
-      bank: state.bank,
-      lexicon: state.lexicon,
-      counts: counts
-    });
-    renderResult(state.result);
-    $('ig-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
+  // ---------- 本地规则出题 ----------
 
   function clampInt(v, min, max) {
     var n = parseInt(v, 10);
@@ -127,35 +125,102 @@
     return Math.max(min, Math.min(max, n));
   }
 
-  function renderResult(r) {
+  function generateLocal() {
+    if (!state.resume) return;
+    var counts = {
+      biz: clampInt($('ig-n-biz').value, 0, 15),
+      tech: clampInt($('ig-n-tech').value, 0, 20),
+      metric: clampInt($('ig-n-metric').value, 0, 10),
+      hr: clampInt($('ig-n-hr').value, 0, 6)
+    };
+    state.localResult = window.ResumeInterview.generate(state.resume, {
+      bank: state.bank,
+      lexicon: state.lexicon,
+      chapters: state.chapters,
+      counts: counts
+    });
+    renderResult();
+    $('ig-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ---------- AI 生成 ----------
+
+  function checkAI() {
+    if (!window.ResumeAI) return;
+    window.ResumeAI.check().then(function (ok) {
+      state.aiReady = ok;
+      $('ig-ai-note').hidden = ok;
+      $('ig-ai-ready').hidden = !ok;
+      var btn = $('ig-ai-generate');
+      if (btn) btn.disabled = !ok;
+    });
+  }
+
+  function generateAI() {
+    if (!state.resume || !state.aiReady) return;
+    var n = clampInt($('ig-ai-count').value, 1, 12);
+    var btn = $('ig-ai-generate');
+    btn.disabled = true;
+    var old = btn.textContent;
+    btn.textContent = '生成中…（约 30–60 秒）';
+    setStatus('AI 正在读取简历并出题…');
+
+    window.ResumeAI.generate(state.raw, state.resume, n)
+      .then(function (items) {
+        if (!items || !items.length) throw new Error('没有返回题目');
+        state.aiResult = { ai: items };
+        renderResult();
+        setStatus('AI 生成了 ' + items.length + ' 道题', 'ok');
+        $('ig-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      })
+      .catch(function (e) {
+        setStatus('AI 调用失败：' + (e.message || e) + '（确认 bridge 服务已启动）', 'err');
+      })
+      .then(function () {
+        btn.disabled = false;
+        btn.textContent = old;
+      });
+  }
+
+  // ---------- 渲染 ----------
+
+  function renderResult() {
+    var box = $('ig-result');
+
+    if (state.mode === 'ai') {
+      if (!state.aiResult) {
+        box.innerHTML = '<p class="ig-empty">点击「AI 生成面试题」开始</p>';
+        return;
+      }
+      box.innerHTML = renderSection('AI 生成', '基于简历具体细节生成，每题含评分点与参考答案', state.aiResult.ai || []);
+      return;
+    }
+
+    if (!state.localResult) { box.innerHTML = ''; return; }
+    var r = state.localResult;
     var groups = [
       { key: 'biz',    title: '业务场景题', desc: '结合简历里的业务方向与技术方案，考察是否真做过' },
-      { key: 'tech',   title: '技术题',     desc: '按简历技术栈从题库匹配，考察机制与工程细节' },
+      { key: 'tech',   title: '技术题',     desc: '按简历技术栈从 2300+ 题库匹配，考察机制与工程细节' },
       { key: 'metric', title: '数字追问',   desc: '针对简历里的量化结果，考察口径与真实性' },
       { key: 'hr',     title: 'HR 风险题',  desc: '稳定性、技术真实性、岗位匹配度' }
     ];
     var html = '';
-    var total = 0;
-
     groups.forEach(function (g) {
       var list = r[g.key] || [];
       if (!list.length) return;
-      total += list.length;
-      html += '<section class="ig-section">';
-      html += '<h2 class="ig-section-title">' + g.title
-        + '<span class="ig-count">' + list.length + ' 题</span></h2>';
-      html += '<p class="ig-section-desc">' + g.desc + '</p>';
-      list.forEach(function (item, i) {
-        html += renderCard(item, i + 1);
-      });
-      html += '</section>';
+      html += renderSection(g.title, g.desc, list);
     });
+    box.innerHTML = html || '<p class="ig-empty">没有生成题目，请调整数量后重试。</p>';
+  }
 
-    if (!total) {
-      html = '<p class="ig-empty">没有生成题目，请调整题目数量后重试。</p>';
-    }
-
-    $('ig-result').innerHTML = html;
+  function renderSection(title, desc, list) {
+    var h = '<section class="ig-section">';
+    h += '<h2 class="ig-section-title">' + escapeHtml(title)
+      + '<span class="ig-count">' + list.length + ' 题</span></h2>';
+    h += '<p class="ig-section-desc">' + escapeHtml(desc) + '</p>';
+    list.forEach(function (item, i) { h += renderCard(item, i + 1); });
+    h += '</section>';
+    return h;
   }
 
   function renderCard(item, idx) {
@@ -172,20 +237,15 @@
     if (item.points && item.points.length) {
       h += '<div class="ig-points">';
       h += '<div class="ig-points-title">作答评分点</div><ul>';
-      item.points.forEach(function (p) {
-        h += '<li>' + escapeHtml(p) + '</li>';
-      });
+      item.points.forEach(function (p) { h += '<li>' + escapeHtml(p) + '</li>'; });
       h += '</ul></div>';
     }
 
-    // 参考答案（默认折叠，面试官按需展开）
     if (item.answer) {
-      var uid = 'ans-' + idx + '-' + Math.random().toString(36).slice(2, 8);
       h += '<details class="ig-answer">';
       h += '<summary>参考答案 <span class="ig-answer-hint">（点开查看）</span></summary>';
       h += '<div class="ig-answer-body">';
-      var lines = String(item.answer).split(String.fromCharCode(10));
-      lines.forEach(function (ln) {
+      String(item.answer).split(String.fromCharCode(10)).forEach(function (ln) {
         if (!ln.trim()) { h += '<div class="ig-answer-gap"></div>'; return; }
         h += '<p>' + escapeHtml(ln) + '</p>';
       });
@@ -197,8 +257,9 @@
 
     h += '<div class="ig-score">';
     h += '<span class="ig-score-label">评分</span>';
+    var gname = 'score-' + Math.random().toString(36).slice(2, 9);
     [1, 2, 3, 4, 5].forEach(function (n) {
-      h += '<label class="ig-star"><input type="radio" name="score-' + idx + '-' + Math.random().toString(36).slice(2, 7) + '" value="' + n + '"><span>' + n + '</span></label>';
+      h += '<label class="ig-star"><input type="radio" name="' + gname + '" value="' + n + '"><span>' + n + '</span></label>';
     });
     h += '<input class="ig-note" placeholder="面试官备注…">';
     h += '</div>';
@@ -213,7 +274,18 @@
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  // ---------- 事件绑定 ----------
+  // ---------- 事件 ----------
+
+  function reset() {
+    state.raw = ''; state.resume = null;
+    state.localResult = null; state.aiResult = null;
+    $('ig-file').value = '';
+    $('ig-config-local').hidden = true;
+    $('ig-config-ai').hidden = true;
+    $('ig-profile').hidden = true;
+    $('ig-result').innerHTML = '';
+    setStatus('');
+  }
 
   function bind() {
     var drop = $('ig-drop');
@@ -236,52 +308,19 @@
       if (e.dataTransfer && e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
     });
 
-    $('ig-generate').addEventListener('click', generate);
-
-    var aiBtn = $('ig-ai');
-    if (aiBtn) {
-      aiBtn.addEventListener('click', function () {
-        if (!state.resume || !state.result) {
-          setStatus('请先生成面试题', 'err');
-          return;
-        }
-        aiBtn.disabled = true;
-        var old = aiBtn.textContent;
-        aiBtn.textContent = '生成中…';
-        window.ResumeAI.refine(state.raw, state.result)
-          .then(function (items) {
-            if (!items || !items.length) throw new Error('没有返回题目');
-            items.forEach(function (it) {
-              state.result.biz.push({
-                type: 'biz',
-                q: '【AI 补充】' + it.q,
-                points: it.points || [],
-                answer: (it.answer || '') + (it.followup ? String.fromCharCode(10,10) + '【追问】' + it.followup : ''),
-                answerFrom: 'AI 基于简历生成',
-                source: 'AI 补充'
-              });
-            });
-            renderResult(state.result);
-            setStatus('AI 补充了 ' + items.length + ' 道题', 'ok');
-          })
-          .catch(function (e) {
-            setStatus('AI 调用失败：' + (e.message || e) + '（请确认 bridge 服务已启动）', 'err');
-          })
-          .then(function () {
-            aiBtn.disabled = false;
-            aiBtn.textContent = old;
-          });
-      });
-    }
-    $('ig-print').addEventListener('click', function () { window.print(); });
-    $('ig-reset').addEventListener('click', function () {
-      state.raw = ''; state.resume = null; state.result = null;
-      file.value = '';
-      $('ig-config').hidden = true;
-      $('ig-profile').hidden = true;
-      $('ig-result').innerHTML = '';
-      setStatus('');
+    document.querySelectorAll('.ig-tab').forEach(function (t) {
+      t.addEventListener('click', function () { switchMode(t.getAttribute('data-mode')); });
     });
+
+    $('ig-generate').addEventListener('click', generateLocal);
+    $('ig-print').addEventListener('click', function () { window.print(); });
+    $('ig-reset').addEventListener('click', reset);
+
+    $('ig-ai-generate').addEventListener('click', generateAI);
+    $('ig-ai-print').addEventListener('click', function () { window.print(); });
+    $('ig-ai-reset').addEventListener('click', reset);
+
+    checkAI();
   }
 
   if (document.readyState === 'loading') {

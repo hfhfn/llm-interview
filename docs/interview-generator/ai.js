@@ -1,19 +1,19 @@
 /**
- * AI 润色（可选）：通过本地桥接服务调用 cc-switch
- * 未启动桥接服务时，功能自动隐藏，不影响本地规则出题。
+ * AI 生成模块：通过本地桥接服务调用 cc-switch
+ * 桥接服务未启动时，该模块显示启动指引，不影响本地规则出题。
  */
 (function (global) {
   'use strict';
 
   var BRIDGE = 'http://127.0.0.1:8765';
-  // 不指定模型：cc-switch 会用它的默认路由（返回 model: "auto"）
-  // 如需强制某个模型，在页面 URL 加 ?model=xxx，或改这里
+  // 不指定模型：cc-switch 用它的默认路由（响应里 model 为 "auto"）
+  // 如需强制某个模型，在页面 URL 加 ?model=xxx
   var MODEL = (function () {
     try {
-      var m = new URLSearchParams(location.search).get('model');
-      return m || '';
+      return new URLSearchParams(location.search).get('model') || '';
     } catch (e) { return ''; }
   })();
+
   var available = null;
 
   function check() {
@@ -33,10 +33,10 @@
       },
       body: JSON.stringify((function () {
         var payload = {
-          max_tokens: maxTokens || 1200,
+          max_tokens: maxTokens || 2000,
           messages: [{ role: 'user', content: prompt }]
         };
-        if (MODEL) payload.model = MODEL;   // 留空则由 cc-switch 决定
+        if (MODEL) payload.model = MODEL;
         return payload;
       })())
     })
@@ -50,44 +50,101 @@
       });
   }
 
-  /** 用简历片段 + 已有题目，让模型补更贴合的题目与参考答案 */
-  function refine(resumeText, current, opts) {
-    var brief = resumeText.slice(0, 4000);
-    var existing = (current.biz || []).concat(current.tech || [])
-      .map(function (x) { return '- ' + x.q; }).join('\n');
+  /**
+   * 生成面试题
+   * @param {string} resumeText 简历原文
+   * @param {object} resume     parseResume 结果
+   * @param {number} count      题数
+   */
+  function generate(resumeText, resume, count) {
+    var n = count || 6;
+    var brief = resumeText.slice(0, 5000);
+
+    var projects = (resume.projects || []).slice(0, 4).map(function (p) {
+      return '- ' + p.name + (p.techStack.length ? '（' + p.techStack.join('、') + '）' : '');
+    }).join('\n');
 
     var prompt = [
-      '你是资深 AI 大模型岗位面试官。下面是一份候选人简历的文本片段，以及系统已生成的面试题。',
+      '你是资深 AI 大模型岗位面试官。下面是候选人简历，请出 ' + n + ' 道面试题。',
       '',
-      '【简历片段】',
+      '【简历】',
       brief,
       '',
-      '【已生成的题】',
-      existing,
+      '【识别到的项目】',
+      projects || '（无）',
       '',
-      '请完成两件事，严格按 JSON 输出，不要任何解释文字：',
-      '1. 补充 3 道**针对这份简历特有细节**的面试题（不要重复上面的题），',
-      '   每题必须同时涉及：候选人的具体业务场景 + 用到的具体技术，',
-      '   并给出 4-6 条作答评分点、以及一段 150-250 字的参考答案。',
-      '2. 为这 3 道题各写一条「追问」（面试官接着会问什么）。',
+      '出题要求：',
+      '1. 只考大模型应用方向：RAG、Agent、工具调用/MCP、微调、推理部署、评估、多智能体、上下文工程。',
+      '   不要考 Python/Java 语法、数据库索引、操作系统、算法题这类基础八股。',
+      '2. 每道题必须锚定简历里的**具体细节**（某个项目的某个技术选择、某句职责、某个数字），',
+      '   不能问"介绍一下你的项目"这种泛题。',
+      '3. 题目要同时考察业务理解与技术实现：先说业务场景，再追问技术取舍。',
+      '4. 每题给出 4-6 条作答评分点（面试官据此判断候选人是否真做过）。',
+      '5. 每题给出一段 120-250 字的参考答案（讲清标准答法）。',
+      '6. 每题给一条面试官可以接着追问的问题。',
       '',
-      '只输出如下 JSON：',
-      '{"items":[{"q":"题目","points":["评分点1","评分点2"],"answer":"参考答案","followup":"追问"}]}'
+      '严格只输出 JSON，不要任何解释文字：',
+      '{"items":[{"q":"题目","points":["评分点"],"answer":"参考答案","followup":"追问"}]}'
     ].join('\n');
 
-    return call(prompt, 1800).then(function (text) {
-      // 容错：从返回里截出 JSON
-      var s = text.indexOf('{');
-      var e = text.lastIndexOf('}');
-      if (s < 0 || e <= s) throw new Error('返回格式异常');
-      var obj = JSON.parse(text.slice(s, e + 1));
-      return obj.items || [];
+    return call(prompt, 6000).then(function (text) {
+      var items = parseItems(text);
+      if (!items.length) throw new Error('返回格式异常，请重试');
+      return items.map(function (it) {
+        return {
+          type: 'ai',
+          q: it.q,
+          points: it.points || [],
+          answer: (it.answer || '') + (it.followup
+            ? String.fromCharCode(10, 10) + '【面试官追问】' + it.followup : ''),
+          answerFrom: 'AI 基于简历生成',
+          source: 'AI 生成'
+        };
+      });
     });
+  }
+
+
+  /** 容错解析：先整段 JSON，失败则逐个对象提取 */
+  function parseItems(text) {
+    var s = text.indexOf('{');
+    var e = text.lastIndexOf('}');
+    if (s >= 0 && e > s) {
+      try {
+        var obj = JSON.parse(text.slice(s, e + 1));
+        if (obj && obj.items) return obj.items;
+      } catch (err) { /* 落到下面逐个解析 */ }
+    }
+    // 逐个 { ... } 提取
+    var out = [];
+    var depth = 0, start = -1, inStr = false, esc = false;
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      if (inStr) {
+        if (esc) { esc = false; }
+        else if (ch.charCodeAt(0) === 92) { esc = true; }
+        else if (ch === '"') { inStr = false; }
+        continue;
+      }
+      if (ch === '"') { inStr = true; continue; }
+      if (ch === '{') { if (depth === 0) start = i; depth++; }
+      else if (ch === '}') {
+        depth--;
+        if (depth === 0 && start >= 0) {
+          try {
+            var o = JSON.parse(text.slice(start, i + 1));
+            if (o && o.q) out.push(o);
+          } catch (e2) { /* 跳过坏对象 */ }
+          start = -1;
+        }
+      }
+    }
+    return out;
   }
 
   global.ResumeAI = {
     check: check,
-    refine: refine,
+    generate: generate,
     bridge: BRIDGE
   };
 })(window);
