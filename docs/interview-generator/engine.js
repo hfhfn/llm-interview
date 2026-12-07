@@ -312,6 +312,8 @@
   /** 从题库按分类挑题，避免重复 */
   function pickByCats(bank, cats, limit, used) {
     var pool = bank.filter(function (it) {
+      // 跳过大模型岗不考的基础八股
+      if (it.basic) return false;
       return cats.indexOf(it.cat) !== -1 && !used[it.id];
     });
     // 打散后取前 N 条，保证每次略有变化
@@ -360,6 +362,8 @@
             type: 'biz',
             q: '【' + proj.name + '】' + tpl.replace('{biz}', projBiz).replace('{tech}', tech),
             points: bizScoringPoints(projBiz, tech),
+            answer: bizReferenceAnswer(proj, projBiz, tech),
+            answerFrom: '基于简历项目描述 + ' + projBiz + ' 业务常识',
             source: '项目：' + proj.name + (projBiz ? ' · ' + projBiz : '')
           });
           bizIdx++;
@@ -376,25 +380,79 @@
           type: 'biz',
           q: BIZ_TEMPLATES[t].replace('{biz}', bizName).replace('{tech}', tech2),
           points: bizScoringPoints(bizName, tech2),
+          answer: bizReferenceAnswer(null, bizName, tech2),
+          answerFrom: '业务场景通用答法',
           source: '业务场景模板'
         });
       }
     }
 
     // ---- 技术题 ----
+    // 大模型岗位重点方向：RAG / Agent / 微调 / 工具与 MCP / 多智能体 / 部署 / 评估
+    // 按全站题库题量分配权重（RAG 32、Agent 23、工具 23、微调 15、部署 14、评估 12、多智能体 12）
+    var CAT_WEIGHT = {
+      c: 32, d: 23, e: 23, g: 15, h: 14, i: 12, f: 12, b: 12, a: 10, k: 6, j: 4, l: 2, m: 1
+    };
+    // 与简历技术栈无关时，优先从这些方向出题
+    var CORE_CATS = ['c', 'd', 'e', 'g', 'h', 'i', 'f'];
+
     var techCats = {};
     resume.techs.forEach(function (t) {
-      (lex.tech && lex.tech[t] || []).forEach(function (c) { techCats[c] = (techCats[c] || 0) + 1; });
+      (lex.tech && lex.tech[t] || []).forEach(function (c) {
+        // 命中简历技术栈的加权，但不超过基础权重太多
+        techCats[c] = (techCats[c] || 0) + 3;
+      });
     });
-    var rankedCats = Object.keys(techCats).sort(function (a, b) { return techCats[b] - techCats[a]; });
-    if (!rankedCats.length) rankedCats = ['c', 'd', 'e'];
 
-    var techPool = pickByCats(bank, rankedCats, counts.tech, used);
+    var rankedCats = Object.keys(techCats).sort(function (a, b) {
+      return techCats[b] - techCats[a];
+    });
+    // 只保留大模型相关方向
+    rankedCats = rankedCats.filter(function (c) {
+      return CAT_WEIGHT[c] && ['a','b','c','d','e','f','g','h','i','k'].indexOf(c) !== -1;
+    });
+    if (!rankedCats.length) rankedCats = CORE_CATS.slice();
+
+    // 按权重分配名额
+    var techPool = [];
+    var quota = {};
+    var totalW = 0;
+    rankedCats.forEach(function (c) { totalW += CAT_WEIGHT[c] || 1; });
+    var assigned = 0;
+    rankedCats.forEach(function (c, idx) {
+      var w = CAT_WEIGHT[c] || 1;
+      var n = (idx === rankedCats.length - 1)
+        ? counts.tech - assigned
+        : Math.max(1, Math.round(counts.tech * w / totalW));
+      quota[c] = Math.max(0, n);
+      assigned += quota[c];
+    });
+
+    rankedCats.forEach(function (c) {
+      var got = pickByCats(bank, [c], quota[c], used);
+      techPool = techPool.concat(got);
+    });
+
+    // 名额没满：从核心方向补
+    if (techPool.length < counts.tech) {
+      var extra = pickByCats(bank, CORE_CATS, counts.tech - techPool.length, used);
+      techPool = techPool.concat(extra);
+    }
+    // 去重
+    var seenTech = {};
+    techPool = techPool.filter(function (it) {
+      if (seenTech[it.id]) return false;
+      seenTech[it.id] = 1;
+      return true;
+    });
+
     techPool.forEach(function (it) {
       result.tech.push({
         type: 'tech',
         q: it.q,
         points: splitSkeleton(it.skeleton),
+        answer: it.answer || '',
+        answerFrom: it.answerFrom || '',
         source: it.catName,
         relatedTech: resume.techs.filter(function (t) {
           return (lex.tech && lex.tech[t] || []).indexOf(it.cat) !== -1;
@@ -413,6 +471,8 @@
         type: 'metric',
         q: tpl.replace('{metric}', m.value),
         points: metricScoringPoints(m),
+        answer: metricReferenceAnswer(m),
+        answerFrom: '简历原文：' + m.context,
         source: '简历数字：' + m.context,
         raw: m
       });
@@ -444,11 +504,152 @@
         type: 'hr',
         q: h.q.replace('{years}', hrVars.years).replace('{jobs}', hrVars.jobs).replace('{techCount}', hrVars.techCount),
         points: hrScoringPoints(h.tag),
+        answer: hrReferenceAnswer(h.tag),
+        answerFrom: 'HR 面试标准答法',
         source: 'HR 风险 · ' + h.tag
       });
     });
 
     return result;
+  }
+
+/**
+   * 业务题参考答案：从简历项目描述里抽事实 + 补通用答法框架
+   */
+  function bizReferenceAnswer(proj, bizName, tech) {
+    var parts = [];
+
+    // 1) 简历里的项目事实
+    if (proj && proj.text) {
+      var desc = proj.text.replace(/\s+/g, ' ').trim();
+      // 抽项目描述/背景句
+      var m = desc.match(/项目(?:描述|背景|内容)\s*[：:]\s*([^。；]{20,200}[。；]?)/);
+      if (m) {
+        parts.push('【项目背景】' + m[1].trim());
+      }
+      var techLine = desc.match(/技术栈\s*[：:]\s*([^\n]{5,120})/);
+      if (techLine) {
+        parts.push('【技术栈】' + techLine[1].trim());
+      }
+      // 抽职责里的具体动作
+      var duties = desc.match(/(?:个人职责|项目职责|负责|主导)[^。；]{10,120}[。；]/g);
+      if (duties && duties.length) {
+        parts.push('【关键动作】' + duties.slice(0, 2).map(function (d) {
+          return d.replace(/^(个人职责|项目职责)\s*[：:]\s*/, '').replace(/[。；]$/, '');
+        }).join('；'));
+      }
+    }
+
+    // 2) 通用答法骨架
+    parts.push('【答题框架】');
+    parts.push('① 业务侧：' + bizName + '原来的流程是「谁 → 做什么 → 多久一次 → 出错代价」，'
+      + '先讲清这个，再说痛点具体在哪一环（人工多、慢、不一致、不可追溯）。');
+    parts.push('② 技术侧：为什么是「' + tech + '」而不是规则或人工——'
+      + techAnswerHint(tech));
+    parts.push('③ 取舍：这个方案放弃了什么（成本/延迟/覆盖率），'
+      + '为什么在当前阶段可以接受。');
+    parts.push('④ 结果与边界：上线后的量化变化，以及明确没解决的部分（这块最能体现真实性）。');
+
+    return parts.join('\n');
+  }
+
+  /** 按技术给出「为什么用它」的一句话答案 */
+  function techAnswerHint(tech) {
+    var t = String(tech || '');
+    if (/RAG|Milvus|BGE|向量|检索|Rerank|BM25/i.test(t)) {
+      return '知识在文档里、会更新、要引用出处，规则写不全，微调改不动，所以用检索把证据带进上下文。';
+    }
+    if (/LangGraph|LangChain|Agent|ReAct|MCP|Function/i.test(t)) {
+      return '任务有多步、步骤依赖前一步结果、还要调外部系统，单次生成做不到，所以需要状态化的循环与工具编排。';
+    }
+    if (/vLLM|KV|显存|部署|量化|SGLang/i.test(t)) {
+      return '数据不能出内网/调用量大，所以必须私有化；选 vLLM 是因为 PagedAttention + 连续批处理能把吞吐打上去。';
+    }
+    if (/LoRA|微调|SFT|DPO|QLoRA/i.test(t)) {
+      return '任务要的是稳定的输出格式/领域术语，靠提示词不够稳，而全参微调成本过高，所以用 LoRA 把行为固化下来。';
+    }
+    if (/FastAPI|Redis|MySQL|PostgreSQL|Kafka|并发|缓存|SSE/i.test(t)) {
+      return 'AI 应用最终要接进业务系统，需要鉴权、限流、异步、流式返回和状态持久化，这些靠模型本身解决不了。';
+    }
+    if (/评估|评测|RAGAS|召回率|准确率/i.test(t)) {
+      return '没有评测就无法判断改动是否有效，所以先建固定评测集，把「感觉变好了」变成「指标涨了几个点」。';
+    }
+    return '它解决的是模型本身做不到的那部分（知识、工具、状态或约束）。';
+  }
+
+/** 数字追问的参考答案 */
+  function metricReferenceAnswer(m) {
+    var lines = [];
+    lines.push('【简历原文】' + m.context);
+    lines.push('');
+    lines.push('【合格答法】');
+    lines.push('① 先说清这个数字衡量什么：' + (m.unit === '%' ? '相对提升还是绝对值、分母是什么' : '这个量级的统计范围'));
+    lines.push('② 再说怎么测的：样本量（多少条/多少天）、评测集怎么构建、是离线还是线上');
+    lines.push('③ 基线是多少：改之前是多少，改动点是什么，是不是单变量对比');
+    lines.push('④ 稳定性：换一批数据/换一个客户是否还能复现，波动范围多大');
+    lines.push('');
+    lines.push('【追问预案】');
+    lines.push('· "这个数怎么算的？" → 给公式，不要说"大概提升了一些"');
+    lines.push('· "样本只有几十条会不会过拟合？" → 承认局限，说明长尾和线上表现');
+    lines.push('· "如果让你复现一次，你需要什么？" → 能说出数据、环境、评测脚本');
+    return lines.join('\n');
+  }
+
+  /** HR 题的参考答案 */
+  function hrReferenceAnswer(tag) {
+    var map = {
+      '稳定性': [
+        '【合格答法】',
+        '① 每段变动给出具体、正向的理由（想做深某个方向、公司业务调整），不抱怨前公司或同事；',
+        '② 说明变动之间的逻辑：上一段积累了什么，下一段要用它做什么；',
+        '③ 说清这次求职想要什么，以及为什么是这个岗位；',
+        '④ 如果确实有空窗或频繁变动，主动解释，不要等对方追问。',
+        '',
+        '【雷区】抱怨前公司、说"想换个环境"、回避问题。'
+      ],
+      '技术真实性': [
+        '【合格答法】',
+        '① 主动分层：哪些是主导设计、哪些是参与实现、哪些只是了解；',
+        '② 对声称"熟练"的技术，能立刻给出具体参数或踩过的坑；',
+        '③ 对不熟的坦白说不会，并说明会怎么补；',
+        '④ 举一个自己真正解决的难题，细节越具体越可信。',
+        '',
+        '【雷区】把团队成果说成个人成果、简历堆技术词但答不出细节。'
+      ],
+      '岗位匹配': [
+        '【合格答法】',
+        '① 先确认理解：复述岗位的主要职责，问是不是这样；',
+        '② 说明自己的哪些能力可以迁移过去，给具体例子；',
+        '③ 对不熟悉的部分给出学习路径和时间预期；',
+        '④ 表达明确态度，不模棱两可。',
+        '',
+        '【雷区】直接说"不能接受"、或含糊其辞让对方猜。'
+      ],
+      '方向匹配': [
+        '【合格答法】',
+        '① 承认差距，不硬套；',
+        '② 找出交集：底层能力（工程、评测、业务理解）是通用的；',
+        '③ 给出迁移计划：需要补什么、多久能补上；',
+        '④ 用过往"快速上手新领域"的经历佐证。',
+        '',
+        '【雷区】说"都差不多"、贬低自己说"我可能不行"。'
+      ],
+      '角色边界': [
+        '【合格答法】',
+        '① 精确描述自己负责的模块和接口，不模糊成"整个项目"；',
+        '② 主动说明团队其他人的贡献，体现协作意识；',
+        '③ 对"如果重做"给出自己的判断，体现思考深度；',
+        '④ 说明在团队里自己的差异化价值。',
+        '',
+        '【雷区】把别人做的说成自己做的，一追问就穿。'
+      ]
+    };
+    return (map[tag] || [
+      '【合格答法】',
+      '① 回答具体，有事实和细节支撑；',
+      '② 不回避问题，正面回应；',
+      '③ 能给出可验证的信息。'
+    ]).join('\n');
   }
 
   /** 把骨架文本拆成作答点 */

@@ -35,6 +35,7 @@ hide:
     </div>
     <div class="ig-actions">
       <button class="ig-btn ig-btn-primary" id="ig-generate">生成面试题</button>
+      <button class="ig-btn" id="ig-ai" hidden>✨ AI 补充 3 题</button>
       <button class="ig-btn" id="ig-print">打印 / 导出 PDF</button>
       <button class="ig-btn" id="ig-reset">重新上传</button>
     </div>
@@ -49,4 +50,5 @@ hide:
 
 <script src="engine.js"></script>
 <script src="pdf.js"></script>
+<script src="ai.js"></script>
 <script src="app.js"></script>

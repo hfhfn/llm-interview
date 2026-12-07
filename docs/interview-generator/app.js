@@ -57,6 +57,13 @@
           + state.resume.businesses.length + ' 个业务场景、'
           + state.resume.metrics.length + ' 个量化数字', 'ok');
         $('ig-config').hidden = false;
+        // 检测本地 AI 桥接（可选）
+        if (window.ResumeAI) {
+          window.ResumeAI.check().then(function (ok) {
+            var btn = $('ig-ai');
+            if (btn) btn.hidden = !ok;
+          });
+        }
       })
       .catch(function (e) {
         setStatus('解析失败：' + (e.message || e), 'err');
@@ -171,6 +178,23 @@
       h += '</ul></div>';
     }
 
+    // 参考答案（默认折叠，面试官按需展开）
+    if (item.answer) {
+      var uid = 'ans-' + idx + '-' + Math.random().toString(36).slice(2, 8);
+      h += '<details class="ig-answer">';
+      h += '<summary>参考答案 <span class="ig-answer-hint">（点开查看）</span></summary>';
+      h += '<div class="ig-answer-body">';
+      var lines = String(item.answer).split(String.fromCharCode(10));
+      lines.forEach(function (ln) {
+        if (!ln.trim()) { h += '<div class="ig-answer-gap"></div>'; return; }
+        h += '<p>' + escapeHtml(ln) + '</p>';
+      });
+      if (item.answerFrom) {
+        h += '<div class="ig-answer-src">来源：' + escapeHtml(item.answerFrom) + '</div>';
+      }
+      h += '</div></details>';
+    }
+
     h += '<div class="ig-score">';
     h += '<span class="ig-score-label">评分</span>';
     [1, 2, 3, 4, 5].forEach(function (n) {
@@ -213,6 +237,42 @@
     });
 
     $('ig-generate').addEventListener('click', generate);
+
+    var aiBtn = $('ig-ai');
+    if (aiBtn) {
+      aiBtn.addEventListener('click', function () {
+        if (!state.resume || !state.result) {
+          setStatus('请先生成面试题', 'err');
+          return;
+        }
+        aiBtn.disabled = true;
+        var old = aiBtn.textContent;
+        aiBtn.textContent = '生成中…';
+        window.ResumeAI.refine(state.raw, state.result)
+          .then(function (items) {
+            if (!items || !items.length) throw new Error('没有返回题目');
+            items.forEach(function (it) {
+              state.result.biz.push({
+                type: 'biz',
+                q: '【AI 补充】' + it.q,
+                points: it.points || [],
+                answer: (it.answer || '') + (it.followup ? String.fromCharCode(10,10) + '【追问】' + it.followup : ''),
+                answerFrom: 'AI 基于简历生成',
+                source: 'AI 补充'
+              });
+            });
+            renderResult(state.result);
+            setStatus('AI 补充了 ' + items.length + ' 道题', 'ok');
+          })
+          .catch(function (e) {
+            setStatus('AI 调用失败：' + (e.message || e) + '（请确认 bridge 服务已启动）', 'err');
+          })
+          .then(function () {
+            aiBtn.disabled = false;
+            aiBtn.textContent = old;
+          });
+      });
+    }
     $('ig-print').addEventListener('click', function () { window.print(); });
     $('ig-reset').addEventListener('click', function () {
       state.raw = ''; state.resume = null; state.result = null;

@@ -298,3 +298,60 @@
   .ig-score { display: none; }
   .ig-points { background: #f5f5f5 !important; }
 }
+
+/* ============ 参考答案 ============ */
+.ig-answer {
+  margin: .7rem 0 0 2.2rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 7px;
+  background: var(--md-default-bg-color);
+  overflow: hidden;
+}
+.ig-answer summary {
+  cursor: pointer;
+  padding: .6rem .9rem;
+  font-size: .74rem;
+  font-weight: 600;
+  color: var(--md-primary-fg-color);
+  background: var(--md-primary-fg-color--transparent, rgba(63,81,181,.05));
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+.ig-answer summary::-webkit-details-marker { display: none; }
+.ig-answer summary::before {
+  content: "▸";
+  font-size: .7rem;
+  transition: transform .15s;
+}
+.ig-answer[open] summary::before { transform: rotate(90deg); }
+.ig-answer-hint {
+  font-weight: 400;
+  color: var(--md-default-fg-color--light);
+  font-size: .68rem;
+}
+.ig-answer-body {
+  padding: .8rem 1rem;
+  font-size: .74rem;
+  line-height: 1.8;
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+}
+.ig-answer-body p {
+  margin: .25em 0;
+  color: var(--md-default-fg-color);
+}
+.ig-answer-gap { height: .4rem; }
+.ig-answer-src {
+  margin-top: .7rem;
+  padding-top: .5rem;
+  border-top: 1px dashed var(--md-default-fg-color--lightest);
+  font-size: .66rem;
+  color: var(--md-default-fg-color--lighter);
+}
+
+@media print {
+  .ig-answer { break-inside: avoid; }
+  .ig-answer summary { background: none; }
+  .ig-answer-body { display: block !important; }
+}
