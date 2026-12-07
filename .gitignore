@@ -26,3 +26,7 @@ Thumbs.db
 venv/
 _t.html
 *.bak
+
+# 全题库构建中间产物
+full_bank_raw.json
+full_bank_merged.json
