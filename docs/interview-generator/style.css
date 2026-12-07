@@ -204,7 +204,31 @@
 .ig-card-src {
   font-size: .66rem;
   color: var(--md-default-fg-color--lighter);
-  margin: .4rem 0 0 2.2rem;
+}
+.ig-card-main { flex: 1; min-width: 0; }
+.ig-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+  margin-bottom: .3rem;
+}
+.ig-card-type {
+  font-size: .62rem;
+  font-weight: 600;
+  color: var(--md-primary-fg-color);
+  background: var(--md-primary-fg-color--transparent, rgba(63, 81, 181, .08));
+  padding: .12em .5em;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.ig-card[data-type="hr"] .ig-card-type {
+  color: #b45309;
+  background: rgba(245, 158, 11, .12);
+}
+.ig-card[data-type="metric"] .ig-card-type {
+  color: #0f766e;
+  background: rgba(20, 184, 166, .12);
 }
 
 /* 评分点 */
@@ -274,6 +298,46 @@
   font-size: .72rem;
 }
 
+/* 结果工具栏 */
+.ig-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  padding: .6rem .8rem;
+  margin-bottom: 1.2rem;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 10px;
+  background: var(--md-default-bg-color);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .05);
+}
+.ig-toolbar[hidden] { display: none !important; }
+.ig-toolbar-left,
+.ig-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+}
+.ig-toolbar-label {
+  font-size: .68rem;
+  color: var(--md-default-fg-color--light);
+  margin-right: .1rem;
+}
+.ig-btn-sm {
+  padding: .32rem .7rem;
+  font-size: .72rem;
+  border-radius: 5px;
+}
+.ig-btn-sm.is-on {
+  border-color: var(--md-primary-fg-color);
+  color: var(--md-primary-fg-color);
+  background: var(--md-primary-fg-color--transparent, rgba(63, 81, 181, .06));
+}
+
 .ig-empty {
   text-align: center;
   color: var(--md-default-fg-color--light);
@@ -288,15 +352,9 @@
   .ig-score { margin-left: 0; }
   .ig-config-row { gap: .5rem; }
   .ig-config-row label { font-size: .72rem; }
-}
-
-/* 打印 */
-@media print {
-  .md-header, .md-tabs, .md-sidebar, .md-footer, .ig-panel, .ig-head p { display: none !important; }
-  .ig-wrap { max-width: 100%; }
-  .ig-card { box-shadow: none; }
-  .ig-score { display: none; }
-  .ig-points { background: #f5f5f5 !important; }
+  .ig-toolbar { position: static; }
+  .ig-toolbar-left,
+  .ig-toolbar-right { width: 100%; flex-wrap: wrap; }
 }
 
 /* ============ 参考答案 ============ */
@@ -355,7 +413,6 @@
   .ig-answer summary { background: none; }
   .ig-answer-body { display: block !important; }
 }
-
 /* ============ 双模块切换 ============ */
 .ig-tabs {
   display: flex;

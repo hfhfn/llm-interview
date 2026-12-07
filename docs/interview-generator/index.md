@@ -48,7 +48,6 @@ hide:
     </div>
     <div class="ig-actions">
       <button class="ig-btn ig-btn-primary" id="ig-generate">生成面试题</button>
-      <button class="ig-btn" id="ig-print">打印 / 导出 PDF</button>
       <button class="ig-btn" id="ig-reset">重新上传</button>
     </div>
   </div>
@@ -72,7 +71,6 @@ python serve.py</pre>
     </div>
     <div class="ig-actions">
       <button class="ig-btn ig-btn-primary" id="ig-ai-generate" disabled>AI 生成面试题</button>
-      <button class="ig-btn" id="ig-ai-print">打印 / 导出 PDF</button>
       <button class="ig-btn" id="ig-ai-reset">重新上传</button>
     </div>
   </div>
@@ -80,6 +78,20 @@ python serve.py</pre>
 </div>
 
 <div class="ig-profile" id="ig-profile" hidden></div>
+
+<!-- 结果工具栏：答案显隐 + 直接下载 -->
+<div class="ig-toolbar" id="ig-toolbar" hidden>
+  <div class="ig-toolbar-left">
+    <button class="ig-btn ig-btn-sm" id="ig-expand">展开全部答案</button>
+    <button class="ig-btn ig-btn-sm" id="ig-collapse">收起全部答案</button>
+  </div>
+  <div class="ig-toolbar-right">
+    <span class="ig-toolbar-label">下载</span>
+    <button class="ig-btn ig-btn-sm" id="ig-dl-md">Markdown</button>
+    <button class="ig-btn ig-btn-sm" id="ig-dl-html">网页</button>
+  </div>
+</div>
+
 <div class="ig-result" id="ig-result"></div>
 
 </div>

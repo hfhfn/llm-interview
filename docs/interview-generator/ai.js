@@ -91,16 +91,28 @@
       '5. 每题给出一段 120-250 字的参考答案（讲清标准答法）。',
       '6. 每题给一条面试官可以接着追问的问题。',
       '',
-      '严格只输出 JSON，不要任何解释文字：',
-      '{"items":[{"q":"题目","points":["评分点"],"answer":"参考答案","followup":"追问"}]}'
+      '7. 每题必须标注 stage，取值只能是下面五个之一，并且题目要按面试真实推进顺序分布：',
+      '   - "need"  需求与业务理解（原流程、痛点、为什么值得做）',
+      '   - "arch"  架构与流程设计（整体方案、选型、模块划分、状态流转）',
+      '   - "impl"  技术实现细节（具体参数、机制、工程踩坑）',
+      '   - "result" 效果验证与边界（量化口径、评估方法、稳定性）',
+      '   - "hr"    动机与风险（稳定性、求职动机、技术真实性）',
+      '   一般前 1-2 题是 need，中间是 arch，之后是 impl，最后 1-2 题是 result；',
+      '   只有在确实考察稳定性/动机/真实性时才用 hr，且放在最后。',
+      '',
+      '严格只输出 JSON，不要任何解释文字，items 按 need → arch → impl → result → hr 排序：',
+      '{"items":[{"stage":"need|arch|impl|result|hr","q":"题目","points":["评分点"],"answer":"参考答案","followup":"追问"}]}'
     ].join('\n');
 
     return call(prompt, 6000, modelId).then(function (text) {
       var items = parseItems(text);
       if (!items.length) throw new Error('返回格式异常，请重试');
+      var STAGE_SET = { need: 1, arch: 1, impl: 1, result: 1, hr: 1 };
       return items.map(function (it) {
+        var st = String(it.stage || '').toLowerCase().trim();
         return {
           type: 'ai',
+          stage: STAGE_SET[st] ? st : 'impl',
           q: it.q,
           points: it.points || [],
           answer: (it.answer || '') + (it.followup

@@ -155,7 +155,16 @@
       var first = d.split(/[。；;，,]/)[0].replace(/[「」""'']/g, '').trim();
       // 去掉"传统的/针对/为了解决"这类开头，取更像名字的部分
       first = first.replace(/^(传统的|针对|为了解决|面向|围绕|基于)/, '');
-      if (first.length > 20) first = first.slice(0, 20) + '…';
+      // 描述句常常是「解决XX问题」，从中抽出真正的主题
+      var m = first.match(/(?:解决|支撑|提升|改造|重构|建设)(.+?)(?:的)?(?:问题|场景|需求|效率|痛点)/);
+      if (m && m[1] && m[1].length >= 4) first = m[1];
+      first = first.replace(/^[的了与和及、\s]+/, '').trim();
+      if (first.length > 20) {
+        var cut = first.slice(0, 20);
+        var sep = cut.lastIndexOf('、');
+        if (sep > 6) cut = cut.slice(0, sep);
+        first = cut.replace(/[的和与及、，,。；;：:\s]+$/, '') + '…';
+      }
       return first || '未命名项目';
     }
 
@@ -183,8 +192,14 @@
           cur = { name: nm, lines: [line] };
         }
       } else if (DESC_RE.test(line.trim())) {
-        if (cur) blocks.push(cur);
-        cur = { name: nameFromDesc(line.trim()), lines: [line] };
+        // 「项目描述：」出现在项目标题之后时，属于当前项目，不能另起一块
+        var hasDesc = cur && cur.lines.some(function (l) { return DESC_RE.test(l.trim()); });
+        if (cur && !hasDesc) {
+          cur.lines.push(line);
+        } else {
+          if (cur) blocks.push(cur);
+          cur = { name: nameFromDesc(line.trim()), lines: [line] };
+        }
       } else if (/^\d{4}\s*[.\-\/年]\s*\d{1,2}\s*[.\-\/月]?\s*[-–~至]\s*(?:至今|\d{4})/.test(line.trim())) {
         // 情形 E：日期 + 项目名在同一行（PDF 提取常见）
         var after = line.trim()
@@ -309,6 +324,49 @@
     { q: '你在项目里是主导还是参与？如果团队里有人比你更懂这块，你怎么定位自己？', tag: '角色边界' }
   ];
 
+  // 面试叙述顺序：需求 → 架构 → 实现 → 效果
+  // 业务题按模板顺序推进（原流程/痛点 → 选型/扩容 → 兜底 → 质量要求）
+  // 技术题按分类归入对应阶段，同一阶段内按 CAT_ORDER 从全局到细节
+  var BIZ_STAGE = ['need', 'arch', 'arch', 'impl', 'result'];
+
+  // 业务题里不该拿来当「核心方案」的通用项：语言、框架、基础组件
+  var GENERIC_TECH = /^(Python|Java|Spring|MySQL|PostgreSQL|Redis|Kafka|Celery|MQTT|Docker|K8s|Nginx|JWT|RBAC|FastAPI|PyTorch|Transformers|机器学习|深度学习|NLP|微服务|高并发|多线程|协程|限流|缓存|SSE|流式)/i;
+
+  /** 从项目技术栈里挑一个最能代表「方案」的技术 */
+  function pickBizTech(projTech, fallback, k) {
+    var strong = projTech.filter(function (t) { return !GENERIC_TECH.test(String(t).trim()); });
+    var pool = strong.length ? strong : projTech;
+    if (!pool.length) pool = fallback;
+    return pool[k % Math.max(1, pool.length)];
+  }
+
+  var CAT_STAGE = {
+    a: 'arch', d: 'arch', f: 'arch', j: 'arch',
+    b: 'impl', c: 'impl', e: 'impl', g: 'impl',
+    h: 'impl', k: 'impl', l: 'impl',
+    i: 'result', m: 'result'
+  };
+  var CAT_ORDER = ['a', 'j', 'd', 'f', 'b', 'c', 'e', 'g', 'h', 'k', 'l', 'i', 'm'];
+  var STAGE_ORDER = { need: 0, arch: 1, impl: 2, result: 3, hr: 4 };
+  var STAGE_NAME = {
+    need: '需求与业务', arch: '架构与流程', impl: '技术实现',
+    result: '效果验证', hr: '动机与风险'
+  };
+
+  /** 按「需求 → 架构 → 实现 → 效果」排序，同阶段保持组内次序 */
+  function sortByStage(list, catRank) {
+    list.forEach(function (it, i) {
+      it._i = i;
+      it._s = STAGE_ORDER[it.stage] == null ? 9 : STAGE_ORDER[it.stage];
+      it._c = catRank ? (catRank[it.cat] == null ? 99 : catRank[it.cat]) : 0;
+    });
+    list.sort(function (a, b) {
+      return (a._s - b._s) || (a._c - b._c) || (a._i - b._i);
+    });
+    list.forEach(function (it) { delete it._i; delete it._s; delete it._c; });
+    return list;
+  }
+
   /** 从题库按分类挑题，避免重复 */
   function pickByCats(bank, cats, limit, used) {
     var pool = bank.filter(function (it) {
@@ -357,10 +415,11 @@
         n = Math.max(0, n);
 
         for (var k = 0; k < n && bizIdx < BIZ_TEMPLATES.length + 3; k++) {
-          var tech = projTech[k % Math.max(1, projTech.length)] || techSample[k % techSample.length];
+          var tech = pickBizTech(projTech, techSample, k);
           var tpl = BIZ_TEMPLATES[k % BIZ_TEMPLATES.length];
           result.biz.push({
             type: 'biz',
+            stage: BIZ_STAGE[k % BIZ_STAGE.length],
             q: '【' + proj.name + '】' + tpl.replace('{biz}', projBiz).replace('{tech}', tech),
             points: bizScoringPoints(projBiz, tech),
             answer: bizReferenceAnswer(proj, projBiz, tech),
@@ -379,6 +438,7 @@
         var tech2 = techSample[t % techSample.length];
         result.biz.push({
           type: 'biz',
+          stage: BIZ_STAGE[t % BIZ_STAGE.length],
           q: BIZ_TEMPLATES[t].replace('{biz}', bizName).replace('{tech}', tech2),
           points: bizScoringPoints(bizName, tech2),
           answer: bizReferenceAnswer(null, bizName, tech2),
@@ -447,10 +507,18 @@
       return true;
     });
 
+    // 按「架构 → 实现 → 效果」排列，同阶段内按方向从全局到细节
+    var catRank = {};
+    CAT_ORDER.forEach(function (c, i) { catRank[c] = i; });
+    techPool.forEach(function (it) { it.stage = CAT_STAGE[it.cat] || 'impl'; });
+    sortByStage(techPool, catRank);
+
     techPool.forEach(function (it) {
       result.tech.push({
         type: 'tech',
+        stage: it.stage,
         q: it.q,
+        cat: it.cat,
         points: splitSkeleton(it.skeleton),
         answer: it.answer || (it.answerCh && chapters[it.answerCh] ? chapters[it.answerCh].text : ''),
         answerFrom: it.answerFrom || (it.answerCh && chapters[it.answerCh]
@@ -471,6 +539,7 @@
       var tpl = METRIC_TEMPLATES[i % METRIC_TEMPLATES.length];
       result.metric.push({
         type: 'metric',
+        stage: 'result',
         q: tpl.replace('{metric}', m.value),
         points: metricScoringPoints(m),
         answer: metricReferenceAnswer(m),
@@ -482,6 +551,7 @@
     if (!result.metric.length) {
       result.metric.push({
         type: 'metric',
+        stage: 'result',
         q: '你简历里的项目，有哪些可以量化的结果？具体数字是多少、怎么测的？',
         points: [
           '能给出具体数字（不是"提升了效果"这类空话）',
@@ -504,6 +574,7 @@
     HR_TEMPLATES.slice(0, counts.hr).forEach(function (h) {
       result.hr.push({
         type: 'hr',
+        stage: 'hr',
         q: h.q.replace('{years}', hrVars.years).replace('{jobs}', hrVars.jobs).replace('{techCount}', hrVars.techCount),
         points: hrScoringPoints(h.tag),
         answer: hrReferenceAnswer(h.tag),
@@ -511,6 +582,12 @@
         source: 'HR 风险 · ' + h.tag
       });
     });
+
+    // 最终整体按「需求 → 架构 → 实现 → 效果」重排，类别不交叉
+    result.biz = sortByStage(result.biz);
+    result.tech = sortByStage(result.tech, catRank);
+    result.metric = sortByStage(result.metric);
+    result.hr = sortByStage(result.hr);
 
     return result;
   }
@@ -732,8 +809,35 @@ function bizScoringPoints(bizName, tech) {
   global.ResumeInterview = {
     parseResume: parseResume,
     generate: generate,
+    orderAll: orderAll,
+    stages: STAGE_NAME,
     extractTechs: extractTechs,
     extractBusinesses: extractBusinesses,
     extractMetrics: extractMetrics
   };
+
+  /**
+   * 把各类题目合并成一条「需求 → 架构 → 实现 → 效果」的线，
+   * 同阶段内按 业务 → 技术 → 数字 → HR 排，编号连续，类别不交叉。
+   */
+  function orderAll(result) {
+    var TYPE_RANK = { biz: 0, tech: 1, metric: 2, hr: 3 };
+    var out = [];
+    ['biz', 'tech', 'metric', 'hr'].forEach(function (k) {
+      (result[k] || []).forEach(function (it, i) {
+        out.push({
+          item: it,
+          type: k,
+          stage: it.stage || 'impl',
+          _i: out.length
+        });
+      });
+    });
+    out.sort(function (a, b) {
+      var sa = STAGE_ORDER[a.stage] == null ? 9 : STAGE_ORDER[a.stage];
+      var sb = STAGE_ORDER[b.stage] == null ? 9 : STAGE_ORDER[b.stage];
+      return (sa - sb) || (TYPE_RANK[a.type] - TYPE_RANK[b.type]) || (a._i - b._i);
+    });
+    return out.map(function (x) { return x.item; });
+  }
 })(window);
