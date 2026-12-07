@@ -4,7 +4,7 @@
  *   local —— 本地规则出题（2300+ 题库匹配，不联网）
  *   ai    —— 通过本地桥接调用 cc-switch，基于简历细节生成
  *
- * 排序原则：所有题目统一按「需求与业务 → 架构与流程 → 技术实现 → 效果与风险」
+ * 排序原则：所有题目统一按「需求与业务 → 架构与流程 → 技术实现 → 效果与边界」
  * 一条线排下来，同类题目不再各自成段、来回跳。
  */
 (function () {
@@ -393,7 +393,7 @@
     lines.push('# 面试题（简历出题器）');
     lines.push('');
     lines.push('> 生成时间：' + new Date().toLocaleString('zh-CN')
-      + ' · 排序：需求与业务 → 架构与流程 → 技术实现 → 效果与风险');
+      + ' · 排序：需求与业务 → 架构与流程 → 技术实现 → 效果与边界');
     lines.push('');
 
     var total = 0;
@@ -501,7 +501,7 @@
       + '@media print{body{padding:0}.card{page-break-inside:avoid}}'
       + '</style></head><body>';
     doc += '<h1>面试题</h1><div class="meta">生成时间：' + esc(new Date().toLocaleString('zh-CN'))
-      + ' · 排序：需求与业务 → 架构与流程 → 技术实现 → 效果与风险</div>';
+      + ' · 排序：需求与业务 → 架构与流程 → 技术实现 → 效果与边界</div>';
     doc += body + '</body></html>';
 
     download('面试题-' + stamp() + '.html', doc, 'text/html');

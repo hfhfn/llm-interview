@@ -20,11 +20,14 @@
   ];
 
   function normalizeText(raw) {
-    return raw
+    var t = raw
       .replace(/\r/g, '')
       .replace(/[ \t]+/g, ' ')
       .replace(/\n{2,}/g, '\n')
       .trim();
+    // PDF 里加粗标签常被提取两遍：「技术栈：技术栈：Python」
+    t = t.replace(/([一-鿿]{2,8}[：:])\s*\1/g, '$1');
+    return t;
   }
 
   /** 把简历文本切成「章节 -> 行」的结构 */
@@ -116,6 +119,66 @@
       if (found) hits.push(kw);
     });
     return hits;
+  }
+
+/** 从项目块里解析技术栈；兼容「技术栈：」独占一行、值在下一行的情况 */
+  function parseTechStack(text) {
+    var lines = text.split('\n');
+    var idx = -1;
+    for (var i = 0; i < lines.length; i++) {
+      if (/技术栈\s*[：:]/.test(lines[i])) { idx = i; break; }
+    }
+    if (idx < 0) return [];
+
+    var raw = lines[idx].replace(/^.*?技术栈\s*[：:]\s*/, '').replace(/^技术栈\s*[：:]\s*/, '');
+    // 标签后没有内容（或只剩标签）时，取后续行，直到遇到下一个标签
+    if (!raw.trim()) {
+      for (var j = idx + 1; j < lines.length && j <= idx + 3; j++) {
+        var ln = lines[j].trim();
+        if (!ln) continue;
+        if (/^[一-鿿]{2,8}[：:]/.test(ln)) break;  // 下一个字段
+        raw = ln;
+        break;
+      }
+    }
+    return splitTechList(raw);
+  }
+
+  /** 「Python 3.11 / FastAPI（REST + SSE）/ LangChain 1.2.10」→ 数组 */
+  function splitTechList(raw) {
+    var s = String(raw || '')
+      .replace(/^技术栈\s*[：:]\s*/, '')
+      .replace(/^[\s、,，;；/|]+/, '')
+      .trim();
+    if (!s) return [];
+    var out = [];
+    s.split(/\s*[、,，;；/|]\s*/).forEach(function (seg) {
+      var x = seg.trim();
+      if (!x) return;
+      // 「FastAPI（REST + SSE）」这类带括号的保留括号前的主体
+      var head = x.replace(/[（(][^)）]*[)）]?/g, '').trim();
+      // 去掉版本号：Python 3.11 → Python，LangChain 1.2.10 → LangChain
+      head = head.replace(/\s+v?\d+(?:\.\d+)+[A-Za-z]*$/i, '').trim();
+      head = head.replace(/\s+\d+$/, '').trim();
+      if (!head) return;
+      if (head.length > 24) {
+        // 太长的片段按空格再切一次
+        head.split(/\s+/).forEach(function (w) {
+          if (w && w.length < 24 && /[A-Za-z一-鿿]/.test(w)) out.push(w);
+        });
+        return;
+      }
+      if (/[A-Za-z一-鿿]/.test(head)) out.push(head);
+    });
+    // 去重
+    var seen = {}, res = [];
+    out.forEach(function (t) {
+      var k = t.toLowerCase();
+      if (seen[k]) return;
+      seen[k] = 1;
+      res.push(t);
+    });
+    return res;
   }
 
   /** 识别业务场景 */
@@ -230,10 +293,8 @@
 
     var mapped = blocks.map(function (b) {
       var text = b.lines.join('\n');
-      var stackLine = text.match(/技术栈[：:]\s*(.+)/);
-      var techStack = stackLine
-        ? stackLine[1].split(/[、,，;；\s]+/).filter(function (x) { return x && x.length < 20 && /[A-Za-z\u4e00-\u9fff]/.test(x); })
-        : [];
+      // 技术栈可能跨行，且 PDF 常把标签重复提取（「技术栈：技术栈：X」）
+      var techStack = parseTechStack(text);
       var allTech = extractTechs(text, lexicon && lexicon.tech);
       var biz = extractBusinesses(text, lexicon);
       return {
@@ -267,9 +328,18 @@
 
   /** 提取量化数字（用于数字追问） */
   function extractMetrics(text) {
-    var out = [];
-    var seen = {};
-    // 百分比、倍数、毫秒、QPS、万/亿、条数
+    // 按句子切分，数字上下文直接取所在句子，避免截到半句
+    var sents = [];
+    var buf = '';
+    for (var i = 0; i < text.length; i++) {
+      var ch = text.charAt(i);
+      buf += ch;
+      if (ch === '。' || ch === '；' || ch === ';' || ch === '\n') {
+        sents.push(buf); buf = '';
+      }
+    }
+    if (buf.trim()) sents.push(buf);
+
     var patterns = [
       { re: /(\d+(?:\.\d+)?)\s*%/g, unit: '%' },
       { re: /(\d+(?:\.\d+)?)\s*(?:倍)/g, unit: '倍' },
@@ -279,42 +349,81 @@
       { re: /(\d+(?:\.\d+)?)\s*(?:万|亿)(?:条|份|次|人|元|篇)?/g, unit: '量级' },
       { re: /(\d+(?:\.\d+)?)\s*(?:TOPS|token\/s|tokens\/s)/gi, unit: 'token/s' }
     ];
-    patterns.forEach(function (p) {
-      var m;
-      while ((m = p.re.exec(text)) !== null) {
-        var full = m[0].trim();
-        if (seen[full]) continue;
-        seen[full] = 1;
-        // 取上下文：优先截到最近的句子边界
-        var sIdx = Math.max(0, m.index - 40);
-        var eIdx = Math.min(text.length, m.index + full.length + 25);
-        var ctx = text.slice(sIdx, eIdx);
-        var nl = ctx.lastIndexOf('\n');
-        if (nl > 0) ctx = ctx.slice(nl + 1);
-        ctx = ctx.replace(/\s+/g, ' ').trim();
-        if (ctx.length > 70) ctx = ctx.slice(0, 70) + '…';
-        out.push({ value: full, num: parseFloat(m[1]), unit: p.unit, context: ctx });
-      }
+
+    var out = [];
+    var seenVal = {};
+
+    sents.forEach(function (sent, si) {
+      patterns.forEach(function (p) {
+        p.re.lastIndex = 0;
+        var m;
+        while ((m = p.re.exec(sent)) !== null) {
+          var full = m[0].trim();
+          var start = m.index;
+          var num = parseFloat(m[1]);
+
+          // 假阳性过滤
+          if (num === 0) continue;
+          // 区间下界：「3–5%」里的 3
+          if (/[–—~-]\s*$/.test(sent.slice(Math.max(0, start - 2), start))) continue;
+          // 年份：2025-10
+          if (num >= 1900 && num <= 2100 && /^\d{4}$/.test(m[1])) continue;
+          // 章节号：2.分层 —— 数字后紧跟中文且本身不带单位
+          if (p.unit === '%' && /^\d+$/.test(m[1]) && /^[一-鿿]/.test(sent.charAt(start + full.length))) {
+            if (!/个百分点/.test(sent.slice(start, start + full.length + 6))) continue;
+          }
+          // 同一个数值只保留一次（避免 86% 出现多遍）
+          if (seenVal[full]) continue;
+          seenVal[full] = 1;
+
+          var ctx = sent.replace(/\s+/g, ' ').trim();
+          if (ctx.length > 90) {
+            // 太长时以数字为中心截取
+            var rel = Math.max(0, ctx.indexOf(full) - 30);
+            ctx = (rel > 0 ? '…' : '') + ctx.slice(rel, rel + 90) + '…';
+          }
+          out.push({ value: full, num: num, unit: p.unit, context: ctx, at: si * 1000 + start });
+        }
+      });
     });
+
+    out.sort(function (a, b) { return a.at - b.at; });
+    out.forEach(function (m) { delete m.at; });
     return out.slice(0, 24);
   }
 
+
   // ---------- 2. 出题 ----------
 
-  /** 业务场景题模板：结合简历里的业务与技术 */
+  /** 业务题模板：结合简历里的业务与技术 */
   var BIZ_TEMPLATES = [
     '你简历里的「{biz}」项目，{tech} 在其中解决了什么具体业务问题？如果没有这套技术方案，原来的流程是怎么做的、慢在哪？',
     '{biz}场景下，{tech} 的选型你是怎么定的？对比过哪些方案，最后为什么选它？',
     '如果 {biz} 业务量翻 10 倍，你现在的 {tech} 方案第一个撑不住的地方会是哪里？怎么改？',
     '「{biz}」业务里有哪些情况是 {tech} 处理不了的？这些情况你怎么兜底？',
-    '{biz}行业对准确率/合规的要求通常很高，你的 {tech} 方案怎么保证结果可信、可追溯？'
+    '{biz}行业对准确率/合规的要求通常很高，你的 {tech} 方案怎么保证结果可信、可追溯？',
+    '「{biz}」这条链路上，{tech} 之前和之后分别由什么承担？换掉它会怎样？',
+    '如果让你从零重做「{biz}」，{tech} 还会是同样的选择吗？会改哪里？'
   ];
+
+  // 与 BIZ_TEMPLATES 一一对应的阶段
+  var BIZ_STAGE = ['need', 'arch', 'arch', 'impl', 'result', 'impl', 'arch'];
 
   var METRIC_TEMPLATES = [
     '简历里提到「{metric}」，这个数字具体是怎么测出来的？样本量多大、口径是什么、基线是多少？',
     '「{metric}」这个指标，如果换一批数据或换一个客户，还能保持吗？你怎么验证它的稳定性？',
-    '为了把「{metric}」做到这个水平，你具体改了哪几处？如果只允许改一处，你改哪个？'
+    '为了把「{metric}」做到这个水平，你具体改了哪几处？如果只允许改一处，你改哪个？',
+    '「{metric}」背后对应的是哪段链路？请按「数据 → 处理 → 结果」把这段链路讲清楚。'
   ];
+
+  /** 一个数字配一个不同的模板，避免同一套问法重复出现 */
+  function pickMetricTemplate(i, used) {
+    for (var k = 0; k < METRIC_TEMPLATES.length; k++) {
+      var idx = (i + k) % METRIC_TEMPLATES.length;
+      if (!used[idx]) { used[idx] = 1; return METRIC_TEMPLATES[idx]; }
+    }
+    return METRIC_TEMPLATES[i % METRIC_TEMPLATES.length];
+  }
 
   var HR_TEMPLATES = [
     { q: '看你的经历是 {years}，中间换过 {jobs} 段，能说说每次变动的考虑吗？', tag: '稳定性' },
@@ -327,17 +436,38 @@
   // 面试叙述顺序：需求 → 架构 → 实现 → 效果
   // 业务题按模板顺序推进（原流程/痛点 → 选型/扩容 → 兜底 → 质量要求）
   // 技术题按分类归入对应阶段，同一阶段内按 CAT_ORDER 从全局到细节
-  var BIZ_STAGE = ['need', 'arch', 'arch', 'impl', 'result'];
 
   // 业务题里不该拿来当「核心方案」的通用项：语言、框架、基础组件
   var GENERIC_TECH = /^(Python|Java|Spring|MySQL|PostgreSQL|Redis|Kafka|Celery|MQTT|Docker|K8s|Nginx|JWT|RBAC|FastAPI|PyTorch|Transformers|机器学习|深度学习|NLP|微服务|高并发|多线程|协程|限流|缓存|SSE|流式)/i;
 
-  /** 从项目技术栈里挑一个最能代表「方案」的技术 */
-  function pickBizTech(projTech, fallback, k) {
+  /** 从项目技术栈里挑一个最能代表「方案」的技术，同一项目内尽量不重复 */
+  function pickBizTech(projTech, fallback, k, used) {
     var strong = projTech.filter(function (t) { return !GENERIC_TECH.test(String(t).trim()); });
     var pool = strong.length ? strong : projTech;
     if (!pool.length) pool = fallback;
-    return pool[k % Math.max(1, pool.length)];
+    if (!pool.length) return '';
+    for (var d = 0; d < pool.length; d++) {
+      var t = pool[(k + d) % pool.length];
+      var key = String(t).toLowerCase();
+      if (!used || !used[key]) { if (used) used[key] = 1; return t; }
+    }
+    return pool[k % pool.length];
+  }
+
+  /** 按顺序挑一个还没用过的业务题模板 */
+  function pickBizTemplate(k, used) {
+    var n = BIZ_TEMPLATES.length;
+    for (var d = 0; d < n; d++) {
+      var i = (k + d) % n;
+      if (!used[i]) { used[i] = 1; return i; }
+    }
+    return k % n;
+  }
+
+  /** 指定模板；已用过则返回任意未用模板 */
+  function takeTemplate(i, used) {
+    if (!used[i]) { used[i] = 1; return i; }
+    return pickBizTemplate(0, used);
   }
 
   var CAT_STAGE = {
@@ -407,6 +537,9 @@
       // 每个项目分到的题数
       var perProject = Math.max(1, Math.floor(bizQuota / projects.length));
       var bizIdx = 0;
+      var tplUsed = {};    // 非首题用的模板，全局去重
+      var bizSeen = {};    // 题干去重
+      var techUsed = {};   // 全局已用的技术，跨项目也不重复
 
       projects.forEach(function (proj, pi) {
         var projTech = proj.techStack.length ? proj.techStack : proj.techs;
@@ -415,12 +548,18 @@
         n = Math.max(0, n);
 
         for (var k = 0; k < n && bizIdx < BIZ_TEMPLATES.length + 3; k++) {
-          var tech = pickBizTech(projTech, techSample, k);
-          var tpl = BIZ_TEMPLATES[k % BIZ_TEMPLATES.length];
+          var tech = pickBizTech(projTech, techSample, k, techUsed);
+          // 每个项目的第 1 题固定问「原流程与痛点」，保证每个项目都有需求阶段的题
+          var ti = (k === 0) ? 0 : pickBizTemplate(k, tplUsed);
+          var tpl = BIZ_TEMPLATES[ti];
+          var qText = '【' + proj.name + '】' + tpl.replace('{biz}', projBiz).replace('{tech}', tech);
+          // 题干去重：完全相同的题不再重复出
+          if (bizSeen[qText]) { continue; }
+          bizSeen[qText] = 1;
           result.biz.push({
             type: 'biz',
-            stage: BIZ_STAGE[k % BIZ_STAGE.length],
-            q: '【' + proj.name + '】' + tpl.replace('{biz}', projBiz).replace('{tech}', tech),
+            stage: BIZ_STAGE[ti] || 'impl',
+            q: qText,
             points: bizScoringPoints(projBiz, tech),
             answer: bizReferenceAnswer(proj, projBiz, tech),
             answerFrom: '基于简历项目描述 + ' + projBiz + ' 业务常识',
@@ -533,10 +672,30 @@
     // ---- 数字追问 ----
     var metrics = resume.metrics.filter(function (m) {
       return ['%', '倍', 'ms', '秒', 'QPS'].indexOf(m.unit) !== -1;
+    });
+    // 同一句话里的多个数字合并成一组，避免「86%」「6%」各问一遍同一件事
+    var metricGroups = [];
+    metrics.forEach(function (m) {
+      var key = String(m.context || '').slice(0, 24);
+      var g = null;
+      for (var i = 0; i < metricGroups.length; i++) {
+        if (metricGroups[i].key === key) { g = metricGroups[i]; break; }
+      }
+      if (!g) { g = { key: key, items: [] }; metricGroups.push(g); }
+      g.items.push(m);
+    });
+    // 每组只取一个数字提问，上下文里其他数字自然成为追问素材
+    var picked = metricGroups.map(function (g) { return g.items[0]; });
+    var seenQ = {};
+    metrics = picked.filter(function (m) {
+      if (seenQ[m.value]) return false;
+      seenQ[m.value] = 1;
+      return true;
     }).slice(0, counts.metric);
 
+    var tplUsed = {};
     metrics.forEach(function (m, i) {
-      var tpl = METRIC_TEMPLATES[i % METRIC_TEMPLATES.length];
+      var tpl = pickMetricTemplate(i, tplUsed);
       result.metric.push({
         type: 'metric',
         stage: 'result',
@@ -567,11 +726,18 @@
       return /\d{4}[.\-\/年]/.test(l);
     }).length || 2;
     var hrVars = {
-      years: resume.years.total ? resume.years.total + ' 年' : '这些年',
+      years: resume.years.total ? resume.years.total + ' 年' : '',
       jobs: jobCount,
       techCount: resume.techs.length
     };
-    HR_TEMPLATES.slice(0, counts.hr).forEach(function (h) {
+    // HR 题：年限未知时跳过依赖年限的题，用后面的题补足数量
+    var hrPicked = [];
+    HR_TEMPLATES.forEach(function (h) {
+      if (hrPicked.length >= counts.hr) return;
+      if (!hrVars.years && /\{years\}/.test(h.q)) return;
+      hrPicked.push(h);
+    });
+    hrPicked.forEach(function (h) {
       result.hr.push({
         type: 'hr',
         stage: 'hr',
