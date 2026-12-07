@@ -110,6 +110,7 @@ nav:
     - "其他资料":
       - "论文速览":
         - "本周顶级AI论文速览": 04-FDE/05-其他资料/论文速览/本周顶级AI论文速览.md
+  - "简历出题器": interview-generator/index.md
   - "VibeCoding":
     - "目录说明": 05-VibeCoding/README.md
     - "SOP 规范": 05-VibeCoding/01-SOP/VC-SOP-v1.0.md
