@@ -48,3 +48,50 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Cloudflare Pages：llm.hfhfn.dpdns.org
+  # site_url 与 GitHub Pages 不同，所以单独构建一次
+  # 未配置 CLOUDFLARE_API_TOKEN 时自动跳过，不影响 GitHub Pages 部署
+  deploy-cloudflare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Cloudflare token
+        id: cf
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::未配置 CLOUDFLARE_API_TOKEN，跳过 Cloudflare Pages 部署"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.cf.outputs.ready == 'true'
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        if: steps.cf.outputs.ready == 'true'
+        with:
+          python-version: '3.11'
+          cache: pip
+
+      - name: Install dependencies
+        if: steps.cf.outputs.ready == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Build site
+        if: steps.cf.outputs.ready == 'true'
+        env:
+          SITE_URL: https://llm.hfhfn.dpdns.org/
+        run: mkdocs build
+
+      - name: Publish to Cloudflare Pages
+        if: steps.cf.outputs.ready == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name=llm-interview --branch=master
