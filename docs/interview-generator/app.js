@@ -325,6 +325,15 @@
         h += '<div class="ig-answer-src">来源：' + escapeHtml(item.answerFrom) + '</div>';
       }
       h += '</div></details>';
+    } else {
+      // 题库里仍有一小部分题没有整理答案（约 17%）。不隐藏题目本身，
+      // 但要说清原因，并提示可以用 AI 生成补答，避免用户以为页面坏了。
+      h += '<details class="ig-answer">';
+      h += '<summary>参考答案 <span class="ig-answer-hint">（暂无，可点开看提示）</span></summary>';
+      h += '<div class="ig-answer-body">';
+      h += '<p>这道题已收录为真题，但题库尚未整理标准答案。</p>';
+      h += '<p>可以切到「AI 生成」标签，让模型针对这道题现场作答。</p>';
+      h += '</div></details>';
     }
 
     h += '<div class="ig-score">';
